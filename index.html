@@ -4274,37 +4274,24 @@ Ziv Zaifman|86h A Million Dreams
     return answer;
   }
 
-  // Reliable iTunes lookup: races JSONP & fetch on first call, with gentle pacing for background tiles so Apple never rate-limits Search or Reading.
-  let itunesMode = null; // 'jsonp' | 'fetch' | null
+  // Apple's catalog. iPhones hand every address with media=music in it to the Music app, so it is asked without.
+  // Apple also answers only so often per minute. Covers in the background get a small share, searches the rest.
   let itunesCooldown = 0;
   const itunesCalls = [];
   function itunes(path, { timeout = 4200, background = false } = {}) {
-    const url = `https://itunes.apple.com/${path}`;
+    const url = `https://itunes.apple.com/${path.replace('&media=music', '')}`;
     return remember(url, async () => {
       const now = Date.now();
       while (itunesCalls.length && now - itunesCalls[0] >= 60000) itunesCalls.shift();
-      if (background && (now < itunesCooldown || itunesCalls.length >= 12)) throw new Error('iTunes pacing');
+      if (background && (now < itunesCooldown || itunesCalls.length >= 5)) throw new Error('iTunes pacing');
       itunesCalls.push(now);
-      const viaJsonp = () => jsonp(url, timeout).then((d) => { itunesMode = 'jsonp'; return d; });
-      const viaFetch = () => request(url, { timeout }).then((d) => { itunesMode = 'fetch'; return d; });
-      if (!itunesMode) {
-        return await new Promise((resolve, reject) => {
-          let left = 2;
-          let lastErr = null;
-          [viaJsonp(), viaFetch()].forEach((p) => p.then(resolve).catch((e) => {
-            lastErr = e;
-            if (e?.status === 403 || e?.status === 429) itunesCooldown = Date.now() + 25000;
-            if (--left === 0) reject(lastErr || new Error('iTunes unreachable'));
-          }));
-        });
-      }
-      const primary = itunesMode === 'jsonp' ? viaJsonp : viaFetch;
-      const fallback = itunesMode === 'jsonp' ? viaFetch : viaJsonp;
+      if (window.origin === 'null') return jsonp(url, timeout); // opened as a file: only a script tag gets an answer
       try {
-        return await primary();
+        return await request(url, { timeout });
       } catch (err) {
-        if (err?.status === 403 || err?.status === 429) itunesCooldown = Date.now() + 25000;
-        return await fallback();
+        if (err?.status === 403 || err?.status === 429) itunesCooldown = Date.now() + 60000;
+        if (err?.status || err?.name === 'AbortError') throw err;
+        return jsonp(url, timeout);
       }
     });
   }
