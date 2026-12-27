@@ -1,0 +1,16 @@
+{
+  // The app and its server in one place. Prices are in cents.
+  "name": "acewave",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "READINGS" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4021", "simple": { "limit": 20, "period": 60 } }],
+  "vars": {
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "PRICE_MONTH_CENTS": "499",
+    "PRICE_YEAR_CENTS": "3999",
+    "PRICE_CURRENCY": "usd"
+  }
+}

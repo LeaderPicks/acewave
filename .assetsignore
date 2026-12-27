@@ -1,0 +1,9 @@
+.git
+.github
+.wrangler
+.assetsignore
+node_modules
+server
+wrangler.jsonc
+README.md
+.gitignore
