@@ -2497,8 +2497,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   // switch them on for everyone who opens this file, or add a key in Settings to
   // keep it on one device. Without a key, ACEWAVE reads lyrics on the device.
   const apiKey = "";
-  // Optional deployed ACEWAVE server URL (e.g. "https://acewave.<you>.workers.dev") so static hosts like GitHub Pages use live AI + global cache
-  const SERVER_URL = "";
+  // Deployed ACEWAVE Google Cloud Run server URL (shared Firestore cache + 5-dimension calibrated engine)
+  const SERVER_URL = "https://acewave-626006167957.us-east1.run.app";
 
   const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
@@ -12293,6 +12293,7 @@ Reply with JSON only, using exactly these keys:
           lyricExamples: checkQuotes(raw.lyricExamples, lyrics.text, score, seedOf(songKey(track.title, track.artist))),
           ...(curated ? { hz: local.hz } : {})
         };
+        if (raw.dimensions) server.saveCache(track, reading);
       } catch { /* the on-device reading stands */ }
     } else if (lyrics.text && (local.foreign || (curated && !(local.lyricExamples || []).length && isForeign(readSong(lyrics.text))))) {
       const translated = await translateLyricsToEnglish(lyrics.text).catch(() => null);
@@ -14785,7 +14786,9 @@ void main(){
   const server = (() => {
     const readings = new Map();
     let restUntil = 0;
-    const base = String(SERVER_URL || '').trim().replace(/\/+$/, '');
+    const configured = String(SERVER_URL || '').trim().replace(/\/+$/, '');
+    const sameOriginServer = /^https?:$/.test(location.protocol) && /\.(?:run\.app|cloud\.run|workers\.dev)$/i.test(location.hostname);
+    const base = sameOriginServer || (configured && location.origin === configured) ? '' : configured;
     async function ask(path, body, timeout = 15000) {
       const control = new AbortController();
       const timer = setTimeout(() => control.abort(), timeout);
@@ -14811,6 +14814,10 @@ void main(){
           if (err.message === 'resting') restUntil = Date.now() + 15 * 60000; else if (err.message === 'busy') restUntil = Date.now() + 20000;
         });
         return reading;
+      },
+      saveCache(track, reading) {
+        if (!s.reader || !reading?.dimensions) return;
+        ask('cache', { title: songName(track.title), artist: track.artist, reading }, 8000).catch(() => {});
       }
     };
     const canProbe = Boolean(base) || (/^https?:$/.test(location.protocol) && !/\.github\.io$/.test(location.hostname) && window.self === window.top);

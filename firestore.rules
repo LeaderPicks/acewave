@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection readings_v2 (ID: normalized songKey "<baseTitle>|<primaryArtist>") ->
+//     fields: auraScore (number 1..100), verdictLabel (string <= 120), summary (string <= 800),
+//             emotionalResidue (string <= 400), manifestation (string <= 320), takeaway (string <= 400),
+//             hz (string <= 20), matchHz (number), themes (list <= 3), positiveParts (list <= 4),
+//             negativeParts (list <= 4), lyricExamples (list <= 3), meters (map), engine (string <= 80),
+//             dimensions (map, optional), flags (map, optional), updatedAt (timestamp)
+// Access Matrix:
+//   Collection readings_v2 ->
+//     get/list/create/update/delete: Cloud Run server SDK only (Admin/Server ADC bypasses client rules).
+//     All direct client/browser reads and writes are explicitly denied to prevent cache poisoning or abuse.
+//   All other paths -> denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /readings_v2/{songId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
