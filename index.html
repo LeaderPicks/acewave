@@ -2497,8 +2497,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   // switch them on for everyone who opens this file, or add a key in Settings to
   // keep it on one device. Without a key, ACEWAVE reads lyrics on the device.
   const apiKey = "";
-  // Deployed ACEWAVE Google Cloud Run server URL (shared Firestore cache + 5-dimension calibrated engine)
-  const SERVER_URL = "https://acewave-626006167957.us-east1.run.app";
+  // Live ACEWAVE Cloudflare Workers AI backend (native multilingual AI + global KV cache)
+  const SERVER_URL = "https://acewave.leaderpicks.workers.dev";
 
   const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
@@ -11273,8 +11273,11 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     let score = Number.isFinite(rawScore) ? rawScore * 0.62 + dimScore * 0.38 : dimScore;
 
     // Guardrail A: Active curses, occult devotion, sadistic violence, or active suicidal despair
-    if (flags.cursed || flags.suicidal || flags.sadistic || m >= 72) {
-      const cap = flags.sadistic ? 9 : flags.cursed || flags.suicidal || m >= 76 ? 14 : 18;
+    const isSadistic = Boolean(flags.sadistic) && m >= 55;
+    const isCursed = Boolean(flags.cursed) && m >= 45;
+    const isSuicidal = Boolean(flags.suicidal) && m >= 45;
+    if (isCursed || isSuicidal || isSadistic || m >= 72) {
+      const cap = isSadistic ? 9 : isCursed || isSuicidal || m >= 76 ? 14 : 18;
       score = Math.min(score, cap - Math.max(0, (m - 80) * 0.25));
     } else if (m >= 52) {
       // Clear spell/hex/demon celebration or heavy wishing-ill thread
@@ -11284,7 +11287,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     }
 
     // Guardrail B: Non-cursed aggressive/shock-hype tracks never crash into the 1-15 cursed gutter
-    const genuinelyCursed = Boolean(flags.cursed || flags.suicidal || flags.sadistic || m >= 48);
+    const genuinelyCursed = Boolean(isCursed || isSuicidal || isSadistic || m >= 48);
     if (!genuinelyCursed) {
       const floor = flags.hype || w >= 4 ? 23 : 19;
       if (score < floor) score = floor + Math.min(6, Math.max(0, w * 0.35 + u * 0.05));
@@ -14835,7 +14838,7 @@ void main(){
     const readings = new Map();
     let restUntil = 0;
     const configured = String(SERVER_URL || '').trim().replace(/\/+$/, '');
-    const sameOriginServer = /^https?:$/.test(location.protocol) && /\.(?:run\.app|cloud\.run|workers\.dev)$/i.test(location.hostname);
+    const sameOriginServer = /^https?:$/.test(location.protocol) && /\.workers\.dev$/i.test(location.hostname);
     const base = sameOriginServer || (configured && location.origin === configured) ? '' : configured;
     async function ask(path, body, timeout = 15000) {
       const control = new AbortController();
