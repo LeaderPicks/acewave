@@ -4382,7 +4382,7 @@ Ziv Zaifman|86h A Million Dreams
   // ============================================================
   // 6. MATCHING SONGS ACROSS SOURCES
   // ============================================================
-  const LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ł: 'l', ð: 'd', þ: 'th' };
+  const LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ł: 'l', ð: 'd', þ: 'th', ı: 'i' };
 
   // Lowercase, no accents, no punctuation. Keeps letters from every alphabet.
   function plain(text) {
@@ -4390,7 +4390,7 @@ Ziv Zaifman|86h A Million Dreams
       .toLowerCase()
       .replace(/([a-z])(\$+)|(\$+)(?=[a-z])/g, (all, letter = '', after = '', before = '') => letter + 's'.repeat(after.length + before.length)) // Ke$ha, A$AP, $ign
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[øæœßđłðþ]/g, (c) => LETTERS[c])
+      .replace(/[øæœßđłðþı]/g, (c) => LETTERS[c])
       .replace(/['’`]/g, '')
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
@@ -9818,11 +9818,11 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     const wantsJunk = ASKS_FOR_COVERS.test(typed);
     const wantsVersion = OTHER_VERSION.test(asked.text);
     const answered = (list) => list.filter((s) => s.status === 'fulfilled').flatMap((s) => s.value);
-    const played = deezer(`search?q=${encodeURIComponent(asked.query)}&limit=40`, 3000).then((d) => (d?.data || []).map(fromDeezer));
+    const played = deezer(`search?q=${encodeURIComponent(asked.query)}&limit=40`, 4200).then((d) => (d?.data || []).map(fromDeezer));
     // Apple answers late when it is busy, so the other catalog waits for it only a moment
     const store = Promise.race([
-      itunes(`search?term=${encodeURIComponent(asked.query)}&media=music&entity=song&limit=40`, { timeout: 3800, spare: 5 }).then((d) => (d?.results || []).map((r, place) => ({ ...fromItunes(r), place }))),
-      played.then((hits) => wait(hits.length ? 900 : 3800), () => wait(3800)).then(() => { throw new Error('Too slow'); })
+      itunes(`search?term=${encodeURIComponent(asked.query)}&media=music&entity=song&limit=40`, { timeout: 4200, spare: 5 }).then((d) => (d?.results || []).map((r, place) => ({ ...fromItunes(r), place }))),
+      played.then((hits) => wait(hits.length ? 900 : 4200), () => wait(4200)).then(() => { throw new Error('Too slow'); })
     ]);
     const main = await Promise.allSettled([store, played, names.load()]);
     main.pop();
@@ -9832,12 +9832,14 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     let live = answered(main);
     let reachable = main.some((s) => s.status === 'fulfilled');
     const localHits = searchLocal(asked.words, asked.text);
+    const deezerEmpty = main[1]?.status !== 'fulfilled' || !main[1].value?.length;
     const hasStrongHit = byName[0]?.sure > 105 || [...localHits, ...live].some((item) => {
       if (!plain(item.title) || !plain(item.artist) || (!wantsJunk && isJunk(item))) return false;
       const variant = isOtherVersion(item.title);
+      if (variant && !wantsVersion) return false;
       return matchOf([...new Set([...titleForms(item.title), ...(variant ? [plain(item.title)] : [])])], item.artist, asked, plain(item.album)).covered >= 0.75;
     });
-    if (!live.length || !hasStrongHit) {
+    if (!live.length || !hasStrongHit || (deezerEmpty && asked.words.length >= 2)) {
       const spare = await Promise.allSettled([searchLrclib(asked.query), searchMusicBrainz(asked.query)]);
       live = [...live, ...answered(spare)];
       reachable ||= spare.some((s) => s.status === 'fulfilled');
@@ -9857,7 +9859,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
       const { rank, covered, fame, seenIn, place, sure, ...song } = foldVersions(versions);
       const places = versions.map((v) => v.item.place).filter((p) => p !== undefined);
       const known = (fame || 0) * 62 + (places.length ? Math.max(0, 14 - Math.min(...places)) : 0) + (seenIn.has('curated') ? 14 : seenIn.has('names') ? 6 : 0) + (seenIn.has('itunes') && seenIn.has('deezer') ? 6 : 0);
-      return { song, covered, known, rank: rank + known - (variant && !wantsVersion ? 55 : 0) + (variant && wantsVersion ? 30 : 0) };
+      return { song, covered, known, rank: rank + known - (variant && !wantsVersion ? 75 : 0) + (variant && wantsVersion ? 30 : 0) };
     }).sort((a, b) => b.rank - a.rank);
     const full = found.some((f) => f.covered === 1);
     const minCov = full || asked.words.length >= 3 ? 0.5 : 0.01;
@@ -9989,17 +9991,155 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     return Boolean(url) && (!match || Number(match[1]) * 1000 > Date.now() + 60000);
   }
 
-  const bestMatch = (hits, track) => hits.find((h) => baseTitle(h.title) === baseTitle(track.title) && artistsMatch(h.artist, track.artist))
-    || hits.find((h) => titlesMatch(h.title, track.title) && artistsMatch(h.artist, track.artist)) || null;
+  const bestMatch = (hits, track) => {
+    const wantVar = isOtherVersion(track.title);
+    const pool = wantVar ? hits : hits.filter((h) => !isOtherVersion(h.title) && !isOtherVersion(h.album));
+    return pool.find((h) => baseTitle(h.title) === baseTitle(track.title) && artistsMatch(h.artist, track.artist))
+      || pool.find((h) => titlesMatch(h.title, track.title) && artistsMatch(h.artist, track.artist)) || null;
+  };
 
   const spotifyIdIn = (text) => /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})|spotify:track:([A-Za-z0-9]{22})/.exec(String(text || ''))?.slice(1).find(Boolean) || null;
 
   // A Spotify id is only used after Spotify itself confirms the title, so a wrong song can never open
-  async function confirmSpotifyId(id, title) {
+  async function confirmSpotifyId(id, title, { trustOnNetworkError = false } = {}) {
     try {
       const data = await request(`https://open.spotify.com/oembed?url=${encodeURIComponent(PLATFORMS.spotify.track(id))}`, { timeout: 4000 });
       return Boolean(data?.title) && titlesMatch(data.title, title);
-    } catch { return false; }
+    } catch (err) {
+      return trustOnNetworkError && !err?.status;
+    }
+  }
+
+  const spIdCache = new Map();
+  const spAttempted = new Set();
+  const cleanSpotifyId = (val) => {
+    const s = String(val || '').trim();
+    return /^[A-Za-z0-9]{22}$/.test(s) ? s : spotifyIdIn(s);
+  };
+
+  function spotifyMetaVariants(track, compact = false) {
+    const title = String(track?.title || '').trim();
+    const artist = String(track?.artist || '').trim();
+    if (!title || isUnknownArtist(artist)) return [];
+    const bareTitle = title.replace(/\s*[([{][^)\]}]*[)\]}]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    const featArtist = artist.replace(/\s*(?:&|,|\/|\bx\b)\s*/gi, ' feat. ').replace(/\s+/g, ' ').trim();
+    const firstArtist = artist.split(ARTIST_SPLIT)[0].trim();
+    const seen = new Set();
+    const out = [];
+    const push = (a, t) => {
+      if (!a || !t) return;
+      const k = `${plain(a)}|${plain(t)}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push({ artist_name: a, track_name: t, release_name: '' });
+    };
+    push(artist, title);
+    if (!compact && featArtist !== artist) push(featArtist, title);
+    if (firstArtist && firstArtist !== artist) push(firstArtist, title);
+    if (!compact && bareTitle && bareTitle !== title) {
+      push(artist, bareTitle);
+      if (firstArtist && firstArtist !== artist) push(firstArtist, bareTitle);
+    }
+    return out;
+  }
+
+  async function spotifyBatchMetadata(tracks, { compact = false } = {}) {
+    const reqs = [];
+    const owners = [];
+    for (const track of tracks) {
+      const key = songKey(track.title, track.artist);
+      for (const v of spotifyMetaVariants(track, compact)) {
+        reqs.push(v);
+        owners.push(key);
+      }
+    }
+    const found = new Map();
+    if (!reqs.length) return { found, ok: true };
+    let ok = false;
+    for (let i = 0; i < reqs.length; i += 24) {
+      const slice = reqs.slice(i, i + 24);
+      const data = await request('https://labs.api.listenbrainz.org/spotify-id-from-metadata/json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(slice),
+        timeout: 6000
+      }).catch(() => null);
+      if (!Array.isArray(data)) continue;
+      ok = true;
+      for (const row of data) {
+        const ids = (Array.isArray(row?.spotify_track_ids) ? row.spotify_track_ids : []).map(cleanSpotifyId).filter(Boolean);
+        if (!ids.length) continue;
+        const rArtist = plain(row.artist_name);
+        const rTrack = plain(row.track_name);
+        for (let j = i; j < Math.min(i + 24, reqs.length); j += 1) {
+          if (plain(reqs[j].artist_name) === rArtist && plain(reqs[j].track_name) === rTrack) {
+            const k = owners[j];
+            const list = found.get(k) || [];
+            for (const id of ids) if (!list.includes(id)) list.push(id);
+            found.set(k, list);
+          }
+        }
+      }
+    }
+    return { found, ok };
+  }
+
+  async function spotifyIdsFromLbSearch(title, artist) {
+    if (!title || isUnknownArtist(artist)) return [];
+    const query = `${title} ${primaryArtist(artist)}`.trim();
+    const recs = await request('https://labs.api.listenbrainz.org/recording-search/json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ query }]),
+      timeout: 4000
+    }).catch(() => null);
+    if (!Array.isArray(recs) || !recs.length) return [];
+    const mbids = [];
+    for (const r of recs) {
+      if (!r?.recording_mbid || mbids.includes(r.recording_mbid)) continue;
+      if (titlesMatch(r.recording_name || '', title) && artistsMatch(r.artist_credit_name || '', artist)) {
+        mbids.push(r.recording_mbid);
+        if (mbids.length >= 4) break;
+      }
+    }
+    if (!mbids.length) return [];
+    const mapped = await request('https://labs.api.listenbrainz.org/spotify-id-from-mbid/json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mbids.map((recording_mbid) => ({ recording_mbid }))),
+      timeout: 4000
+    }).catch(() => null);
+    if (!Array.isArray(mapped)) return [];
+    const ids = [];
+    for (const row of mapped) {
+      for (const raw of (Array.isArray(row?.spotify_track_ids) ? row.spotify_track_ids : [])) {
+        const id = cleanSpotifyId(raw);
+        if (id && !ids.includes(id)) ids.push(id);
+      }
+    }
+    return ids;
+  }
+
+  async function spotifyIdFromListenBrainz(title, artist, { verify = true } = {}) {
+    if (!title || isUnknownArtist(artist)) return null;
+    const key = songKey(title, artist);
+    const cached = links.get(title, artist)?.spotifyTrackId;
+    if (cached) return cached;
+    if (spIdCache.has(key)) return spIdCache.get(key);
+    const job = (async () => {
+      let candidates = (await spotifyBatchMetadata([{ title, artist }])).found.get(key) || [];
+      if (!candidates.length) candidates = await spotifyIdsFromLbSearch(title, artist);
+      if (!candidates.length) return null;
+      if (!verify) return candidates[0];
+      for (const id of candidates.slice(0, 3)) {
+        if (await confirmSpotifyId(id, title, { trustOnNetworkError: true })) return id;
+      }
+      return null;
+    })();
+    spIdCache.set(key, job);
+    const id = await job;
+    if (!id) spIdCache.delete(key);
+    return id;
   }
 
   async function deezerDetails(track, fresh = false) {
@@ -10071,7 +10211,11 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     if (media.spotifyTrackId && track.directPlatform !== 'spotify' && !cached.spotifyTrackId) {
       jobs.push(confirmSpotifyId(media.spotifyTrackId, track.title).then((ok) => { if (!ok) media.spotifyTrackId = null; }));
     } else if (!media.spotifyTrackId) {
-      jobs.push(spotifyIdFromWikidata(track.title, track.artist).then(async (id) => { if (id && await confirmSpotifyId(id, track.title)) media.spotifyTrackId = id; }));
+      jobs.push(spotifyIdFromListenBrainz(track.title, track.artist).then(async (id) => {
+        if (id) { media.spotifyTrackId = id; return; }
+        const wd = await spotifyIdFromWikidata(track.title, track.artist).catch(() => null);
+        if (wd && await confirmSpotifyId(wd, track.title)) media.spotifyTrackId = wd;
+      }));
     }
     await Promise.allSettled(jobs);
     if (!media.artwork) {
@@ -11090,7 +11234,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
       return { l, worth: best && words >= 4 && words <= 13 && l.line.length <= 70 && !used.has(lineCode(l.line)) ? best + Math.min(4, l.times - 1) * 0.6 : 0 };
     }).sort((a, b) => b.worth - a.worth)[0];
     if (!fit?.worth) return '';
-    const line = `“${fit.l.line.replace(/[,;:\s]+$/, '')}”`;
+    const line = `“${fit.l.line.replace(/[.,;:\s]+$/, '')}”`;
     return ` ${oneOf(fit.l.times > 2 ? [`It keeps coming back to ${line}.`, `The line it returns to most is ${line}.`, `Listen for ${line}, it comes around more than once.`] : [`You hear it in ${line}.`, `Listen for ${line}.`], seed, 4)}`;
   }
 
@@ -11767,6 +11911,94 @@ Reply with JSON only, using exactly these keys:
     scores.set(track.title, track.artist, { score: reading.auraScore, reason: reasonOf(reading), fullAnalysis: reading });
   }
 
+  const translationCache = new Map();
+
+  async function translateLyricsToEnglish(rawLyrics) {
+    const clean = unstar(String(rawLyrics || '')).replace(/\r\n?/g, '\n');
+    const allLines = clean.split('\n').map((l) => l.trim()).filter((l) => l && !/^\[[^\]]{1,40}\]$/.test(l));
+    if (allLines.length < 4) return null;
+    const cacheKey = `${allLines.length}:${allLines[0].slice(0, 40)}:${allLines[Math.floor(allLines.length / 2)].slice(0, 40)}`;
+    if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+    const job = (async () => {
+      const unique = [];
+      const seen = new Set();
+      for (const line of allLines) {
+        if (seen.has(line)) continue;
+        seen.add(line);
+        unique.push(line);
+        if (unique.length >= 75) break;
+      }
+      const chunks = [];
+      for (let i = 0; i < unique.length; i += 15) chunks.push(unique.slice(i, i + 15));
+      let lang = '';
+      const origToEn = new Map();
+      const enToOrig = new Map();
+      const pairs = [];
+      const parts = await Promise.all(chunks.map(async (chunk) => {
+        const data = await request('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: new URLSearchParams({ q: chunk.join('\n') }).toString(),
+          timeout: 5500
+        }).catch(() => null);
+        if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
+        if (!lang && typeof data[2] === 'string') lang = data[2];
+        const joined = data[0].map((seg) => (Array.isArray(seg) ? seg[0] || '' : '')).join('');
+        const lines = joined.split('\n').map((s) => s.trim());
+        return { chunk, lines, lang: typeof data[2] === 'string' ? data[2] : '' };
+      }));
+      let ok = 0;
+      for (const part of parts) {
+        if (!part) continue;
+        const partLang = part.lang || lang;
+        for (let i = 0; i < part.chunk.length; i += 1) {
+          const orig = part.chunk[i];
+          let en = (part.lines[i] || '').trim();
+          if (!en) continue;
+          if (partLang === 'tr' && /\b(?:vay|hey|ey|ver|of|ah)\s+anam\b/i.test(orig)) {
+            en = en.replace(/\b(?:wow|hey|oh|ey|ooh|give it to me),?\s+(?:my\s+)?(?:mom|mother|mama)\b/gi, 'oh man');
+          }
+          origToEn.set(orig, en);
+          const code = lineCode(en);
+          if (code && !enToOrig.has(code)) enToOrig.set(code, orig);
+          pairs.push({ orig, en });
+          ok += 1;
+        }
+      }
+      if (ok < Math.max(4, Math.floor(unique.length * 0.45))) return null;
+      const text = allLines.map((l) => origToEn.get(l) || l).join('\n');
+      if (isForeign(readSong(text))) return null;
+      return { text, lang: lang || 'auto', enToOrig, pairs };
+    })();
+    translationCache.set(cacheKey, job);
+    const res = await job;
+    if (!res) translationCache.delete(cacheKey);
+    return res;
+  }
+
+  function mapTranslatedQuotes(quotes, translated) {
+    if (!Array.isArray(quotes) || !translated) return quotes || [];
+    return quotes.map((q) => {
+      const code = lineCode(q.line);
+      let orig = translated.enToOrig.get(code);
+      if (!orig) {
+        const words = new Set(plain(q.line).split(' ').filter((w) => w.length > 2));
+        let best = null;
+        let bestHit = 0;
+        for (const p of translated.pairs) {
+          const pWords = plain(p.en).split(' ').filter((w) => w.length > 2);
+          const hit = pWords.filter((w) => words.has(w)).length;
+          if (hit > bestHit) { bestHit = hit; best = p.orig; }
+        }
+        if (best && bestHit >= 2) orig = best;
+      }
+      if (!orig || plain(orig) === plain(q.line)) return q;
+      const enClean = q.line.replace(/[,;:\s]+$/, '');
+      const enSent = /[.!?]$/.test(enClean) ? enClean : `${enClean}.`;
+      return { ...q, line: orig, why: `In English: “${enSent}” ${q.why}` };
+    });
+  }
+
   const DEEP_READ = 'ACEWAVE AI, line by line';
   async function analyze(track, { onStep = () => {}, lyricsText = '', fresh = false } = {}) {
     const known = knownScore(track.title, track.artist);
@@ -11785,7 +12017,7 @@ Reply with JSON only, using exactly these keys:
     const asked = lyricsText ? { text: lyricsText, instrumental: false } : fetchLyrics(track.title, track.artist);
     const lyrics = await ((lock && !AI.ready) || deeper ? Promise.race([asked, wait(LYRICS_WAIT).then(() => NO_LYRICS)]) : asked);
     onStep('meaning');
-    const local = curated ? readCurated(track, curated, lyrics) : readOnDevice(track, lyrics, lock);
+    let local = curated ? readCurated(track, curated, lyrics) : readOnDevice(track, lyrics, lock);
     let reading = local;
 
     const deep = await reads;
@@ -11810,6 +12042,26 @@ Reply with JSON only, using exactly these keys:
           ...(curated ? { hz: local.hz } : {})
         };
       } catch { /* the on-device reading stands */ }
+    } else if (lyrics.text && (local.foreign || (curated && !(local.lyricExamples || []).length && isForeign(readSong(lyrics.text))))) {
+      const translated = await translateLyricsToEnglish(lyrics.text).catch(() => null);
+      if (translated) {
+        if (curated) {
+          const curTr = readCurated(track, curated, { text: translated.text, instrumental: false });
+          curTr.lyricExamples = mapTranslatedQuotes(curTr.lyricExamples, translated);
+          local = curTr;
+          reading = curTr;
+        } else {
+          const trRead = readSong(translated.text);
+          const { score, confidence } = scoreSong(trRead, track.title);
+          const trReading = readWithLyrics({
+            ...track, score: lock?.score ?? score, acts: rankActs(trRead),
+            engine: 'Lyrics, translated and read on this device', confidence: lock ? 'solid' : confidence
+          }, trRead);
+          trReading.lyricExamples = mapTranslatedQuotes(trReading.lyricExamples, translated);
+          local = trReading;
+          reading = trReading;
+        }
+      }
     }
 
     const base = reading === local || local.auraScore === reading.auraScore ? local : null;
@@ -14824,10 +15076,97 @@ void main(){
     back: goBack,
     'close-sheet': () => sheet?.close()
   };
+  function patchSpotifyAnchors(key, id) {
+    if (!id) return;
+    const url = PLATFORMS.spotify.track(id);
+    $$('[data-play]').forEach((a) => {
+      const plat = a.dataset.playPlatform || state.platform;
+      if (plat !== 'spotify') return;
+      const track = songFrom(a) || (a.closest('[data-view="reading"]') ? state.reading : null);
+      if (!track || songKey(track.title, track.artist) !== key) return;
+      track.spotifyTrackId = id;
+      if (a.dataset.play === 'hero') {
+        a.outerHTML = heroPlay(track);
+      } else {
+        a.href = url;
+        a.setAttribute('aria-label', `Play ${track.title} on Spotify`);
+        a.title = 'Play on Spotify';
+      }
+    });
+  }
+
+  const spInFlight = new Set();
+
+  async function resolveSpotifyBatch(tracks) {
+    if (!Array.isArray(tracks) || !tracks.length) return;
+    const seen = new Set();
+    const todo = [];
+    for (const t of tracks) {
+      if (!t?.title || isUnknownArtist(t.artist)) continue;
+      const key = songKey(t.title, t.artist);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const cached = t.spotifyTrackId || spotifyIdIn(t.directUrl) || links.get(t.title, t.artist)?.spotifyTrackId;
+      if (cached) { patchSpotifyAnchors(key, cached); continue; }
+      if (spAttempted.has(key) || spInFlight.has(key)) continue;
+      spInFlight.add(key);
+      todo.push(t);
+    }
+    if (!todo.length) return;
+    const batch = todo.slice(0, 16);
+    for (const t of todo.slice(16)) spInFlight.delete(songKey(t.title, t.artist));
+    try {
+      const { found, ok } = await spotifyBatchMetadata(batch, { compact: true }).catch(() => ({ found: new Map(), ok: false }));
+      for (const t of batch) {
+        const key = songKey(t.title, t.artist);
+        if (ok) spAttempted.add(key);
+        const id = found.get(key)?.[0];
+        if (!id) continue;
+        links.set(t.title, t.artist, { spotifyTrackId: id });
+        patchSpotifyAnchors(key, id);
+      }
+    } finally {
+      for (const t of batch) spInFlight.delete(songKey(t.title, t.artist));
+    }
+  }
+
   document.addEventListener('click', (e) => {
     if (menu && !menu.el.contains(e.target) && !menu.anchor.contains(e.target)) closeMenu();
     const nav = e.target.closest('a[data-nav]');
     if (nav) { e.preventDefault(); go(nav.dataset.nav); return; }
+    const playAnchor = e.target.closest('a[data-play]');
+    if (playAnchor) {
+      const plat = playAnchor.dataset.playPlatform || state.platform;
+      if (plat === 'spotify' && !spotifyIdIn(playAnchor.getAttribute('href'))) {
+        const track = songFrom(playAnchor) || (playAnchor.closest('[data-view="reading"]') ? state.reading : null);
+        if (track && !isUnknownArtist(track.artist)) {
+          const cachedId = track.spotifyTrackId || links.get(track.title, track.artist)?.spotifyTrackId;
+          if (cachedId) {
+            playAnchor.href = PLATFORMS.spotify.track(cachedId);
+          } else {
+            e.preventDefault();
+            const fallbackUrl = playAnchor.href;
+            const tab = window.open('', '_blank');
+            if (tab) { try { tab.opener = null; } catch {} }
+            spotifyIdFromListenBrainz(track.title, track.artist).then((id) => {
+              const target = id ? PLATFORMS.spotify.track(id) : fallbackUrl;
+              if (id) {
+                links.set(track.title, track.artist, { spotifyTrackId: id });
+                patchSpotifyAnchors(songKey(track.title, track.artist), id);
+                if (state.reading && songKey(state.reading.title, state.reading.artist) === songKey(track.title, track.artist)) {
+                  state.reading.spotifyTrackId = id;
+                  const listen = $('#reading .listen');
+                  if (listen) listen.outerHTML = listenCard(state.reading);
+                }
+              }
+              if (tab && !tab.closed) tab.location.href = target;
+              else window.location.href = target;
+            });
+            return;
+          }
+        }
+      }
+    }
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
     const run = actions[el.dataset.act];
@@ -14938,6 +15277,7 @@ void main(){
     resultsBox.innerHTML = html;
     paintSound();
     if (covers) artFinder.watch(resultsBox, { priority: true });
+    if (kind === 'songs' && !found.local && state.platform === 'spotify' && shown.length) resolveSpotifyBatch(shown);
   }
 
   function albumRow(album) {
@@ -15253,6 +15593,7 @@ void main(){
     paintRecent();
     runGauges(byId('homeDay'));
     paintSound();
+    if (state.platform === 'spotify') resolveSpotifyBatch([day]);
     loadCharts();
     paintReach();
     setTimeout(paintReach, 5000);
@@ -15263,6 +15604,7 @@ void main(){
     byId('homeRecent').hidden = !list.length;
     byId('homeRecentRows').innerHTML = `<ul class="rows">${list.map((h) => songRow(h, { sub: timeAgo(h.at || Date.now()), act: 'open-scan', trail: ring(h.score) })).join('')}</ul>`;
     artFinder.watch(byId('homeRecentRows'));
+    if (state.platform === 'spotify' && list.length) resolveSpotifyBatch(list);
   }
 
   function paintPlatform() {
@@ -15276,10 +15618,16 @@ void main(){
     store.write(KEYS.platform, platform);
     paintPlatform();
     // Update every play button already on the page
+    const visible = [];
     $$('[data-play]').forEach((a) => {
+      if (a.dataset.play === 'listen') return;
       const track = songFrom(a) || (a.closest('[data-view="reading"]') ? state.reading : null);
-      if (track) a.outerHTML = a.dataset.play === 'hero' ? heroPlay(track) : playButton(track, { small: a.dataset.play === 'row' });
+      if (track) {
+        visible.push(track);
+        a.outerHTML = a.dataset.play === 'hero' ? heroPlay(track) : playButton(track, { small: a.dataset.play === 'row' });
+      }
     });
+    if (platform === 'spotify' && visible.length) resolveSpotifyBatch(visible);
     announce(`Songs now open in ${PLATFORMS[platform].name}`);
   }
 
@@ -15567,7 +15915,7 @@ void main(){
     const embed = r.spotifyTrackId && !window.claude ? `<iframe title="Spotify player for ${esc(r.title)}" src="https://open.spotify.com/embed/track/${encodeURIComponent(r.spotifyTrackId)}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : '';
     return `<section class="card card-pad listen" aria-labelledby="h-listen">
       <h2 class="h2" id="h-listen">Listen</h2>${embed}
-      <div class="listen-links">${Object.keys(PLATFORMS).map((p) => { const { url, exact } = playLink(r, p); return `<a class="btn press" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${exact ? 'Play' : 'Find'} ${esc(r.title)} on ${PLATFORMS[p].name}">${glyph(p)}<span class="truncate">${{ spotify: 'Spotify', youtube: 'YouTube', apple: 'Apple' }[p]}</span></a>`; }).join('')}</div>
+      <div class="listen-links">${Object.keys(PLATFORMS).map((p) => { const { url, exact } = playLink(r, p); return `<a class="btn press" data-play="listen" data-play-platform="${p}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${exact ? 'Play' : 'Find'} ${esc(r.title)} on ${PLATFORMS[p].name}">${glyph(p)}<span class="truncate">${{ spotify: 'Spotify', youtube: 'YouTube', apple: 'Apple' }[p]}</span></a>`; }).join('')}</div>
     </section>`;
   }
 
@@ -15690,6 +16038,10 @@ void main(){
     paintSound();
     onScroll();
     preview.getReady(r);
+    if (state.platform === 'spotify') {
+      const extras = [...$$('#swapPicksCard [data-song]', box).map((el) => songFrom(el)).filter(Boolean), ...state.others];
+      if (extras.length) resolveSpotifyBatch(extras);
+    }
   }
 
   function sourceNote(r) {
@@ -15701,6 +16053,7 @@ void main(){
       Instrumental: 'No words to score, so this reading is based on the track being instrumental.',
       'Title only': 'The lyrics were not found, so there is no score yet.',
       'Locked score': 'This score was set the first time the song was read here, and it stays the same.',
+      'Lyrics, translated and read on this device': 'Translated from the original lyrics and scored on this device from what they say and how they leave you. The score is locked in, so it stays the same on every scan.',
       'Lyrics, read on this device': server.reader && !r.pasted ? 'A quick reading for now. ACEWAVE reads this song line by line the next time you open it, and the score can still change then.' : `Scored on this device from what the lyrics say and how they leave you. ${r.confidence === 'low' ? 'This one is a close call, so treat it as a rough guide. ' : ''}The score is locked in, so it stays the same on every scan.`
     }[r.engine];
     return guess + (how || (/AI/.test(r.engine || '') ? `Read by ACEWAVE${/lyrics/i.test(r.engine) ? ' from the lyrics' : ''}. The score is locked in, so it stays the same on every scan.` : 'Saved from an earlier scan on this device.'));
@@ -15736,8 +16089,10 @@ void main(){
       const html = swapPicksCard(r, seen);
       if (!html) return;
       box.outerHTML = html;
-      artFinder.watch(byId('swapPicksCard'));
+      const next = byId('swapPicksCard');
+      artFinder.watch(next);
       paintSound();
+      if (state.platform === 'spotify' && next) resolveSpotifyBatch($$('[data-song]', next).map((el) => songFrom(el)).filter(Boolean));
     },
     trio: (el) => {
       choose(el.parentElement, (b) => b === el);
@@ -16212,6 +16567,7 @@ void main(){
     } else box.innerHTML = `<div class="card p-2"><ul class="rows">${list.map(row).join('')}</ul></div>`;
     artFinder.watch(box);
     paintSound();
+    if (state.platform === 'spotify' && list.length) resolveSpotifyBatch(list.slice(0, 24));
   }
 
   function removeScan(track) {
@@ -16264,6 +16620,7 @@ void main(){
       </section></div>`;
     artFinder.watch(box);
     paintSound();
+    if (state.platform === 'spotify' && p.tracks.length) resolveSpotifyBatch(p.tracks.slice(0, 24));
   }
 
   const changedPlaylists = () => { savePlaylists(); paintSideLists(); paintSaved(); if (current === 'vault' && state.vaultTab === 'lists') paintPlaylists(); if (current === 'audit') paintAudit(); };
@@ -16850,6 +17207,7 @@ void main(){
     paintSaved(byId('manifestList'));
     paintGoalPicks();
     artFinder.watch(byId('manifestList'));
+    if (state.platform === 'spotify' && list.length) resolveSpotifyBatch(list.slice(0, 24));
   }
 
   function paintGoalPicks() {
@@ -16859,6 +17217,7 @@ void main(){
     box.innerHTML = `<p class="h3 mb-3">For “${esc(state.goalPicks.goal)}”</p><div class="picks">${state.goalPicks.list.map(pickCard).join('')}</div>`;
     paintSaved(box);
     artFinder.watch(box);
+    if (state.platform === 'spotify' && state.goalPicks.list.length) resolveSpotifyBatch(state.goalPicks.list);
   }
 
   // Without AI, a goal is matched to the library by its words
