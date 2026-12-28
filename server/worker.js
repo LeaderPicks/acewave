@@ -45,6 +45,7 @@ function corsHeaders(request, env) {
   const allowedExtra = String(env?.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   const ok = origin === url.origin
     || origin === 'https://leaderpicks.github.io'
+    || /^https:\/\/[a-z0-9.-]+\.(?:cloud\.run|run\.app)$/i.test(origin)
     || /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin)
     || allowedExtra.includes(origin);
   return ok ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'vary': 'Origin' } : {};
@@ -87,7 +88,7 @@ function plain(str) {
   return String(str || '')
     .toLowerCase()
     .replace(/([a-z])(\$+)|(\$+)(?=[a-z])/g, (all, letter = '', after = '', before = '') => letter + 's'.repeat(after.length + before.length)) // Ke$ha, A$AP, $ign
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '')
     .replace(/[øæœßđłðþı]/g, (c) => LETTERS[c])
     .replace(/['’`]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
@@ -161,7 +162,8 @@ async function findLyrics(env, title, artist) {
     if (!res.ok) throw new Error(`Lyrics ${res.status}`);
     return res.json();
   };
-  const fits = (r) => r?.plainLyrics && titlesMatch(r.trackName, title) && artistsMatch(r.artistName, artist);
+  const lyricsOf = (r) => String(r?.plainLyrics || r?.syncedLyrics || '').replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim();
+  const fits = (r) => lyricsOf(r).length > 40 && titlesMatch(r.trackName, title) && artistsMatch(r.artistName, artist);
   const tries = [
     `search?track_name=${encodeURIComponent(baseTitle(title))}&artist_name=${encodeURIComponent(who)}`,
     `search?q=${encodeURIComponent(`${baseTitle(title)} ${who}`)}`,
@@ -172,8 +174,8 @@ async function findLyrics(env, title, artist) {
     // The plain version of a song is the one most uploads agree on, never the shortest cut or a false instrumental
     const hits = (Array.isArray(rows) ? rows : []).filter(fits).sort((a, b) => plain(a.trackName).length - plain(b.trackName).length);
     if (!hits.length) continue;
-    const same = hits.filter((h) => plain(h.trackName).length === plain(hits[0].trackName).length).sort((a, b) => a.plainLyrics.length - b.plainLyrics.length);
-    if (same.length) return same[same.length >> 1].plainLyrics;
+    const same = hits.filter((h) => plain(h.trackName).length === plain(hits[0].trackName).length).sort((a, b) => lyricsOf(a).length - lyricsOf(b).length);
+    if (same.length) return lyricsOf(same[same.length >> 1]);
   }
   return '';
 }

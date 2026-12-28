@@ -2,8 +2,13 @@
 .github
 .wrangler
 .assetsignore
+.gcloudignore
+.gitignore
+.firebaserc
+firestore.rules
+package.json
+package-lock.json
 node_modules
 server
 wrangler.jsonc
 README.md
-.gitignore
