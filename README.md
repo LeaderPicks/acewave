@@ -6,15 +6,21 @@ Type a song and see what its words do to your mood, your subconscious and your e
 - `server/` is the small server behind it: it reads new songs line by line, remembers every reading for everyone, and looks after ACEWAVE+ memberships.
 - `wrangler.jsonc` holds the settings, including the prices in cents.
 
-## Put it online with the server (free)
+## Put it online with the live AI server (free)
 
 1. Make a free account at cloudflare.com and choose the **Free** plan.
 2. Open **Workers & Pages**, press **Create application**, choose **GitHub** and pick this repository.
-3. Leave every setting as it is and press **Save and Deploy**. The app opens at an address ending in `workers.dev`.
+3. Leave every setting as it is (Cloudflare automatically provisions the `AI` binding and `READINGS` KV cache from `wrangler.jsonc`) and press **Save and Deploy**. The app opens at an address ending in `workers.dev`.
+4. *(Optional — connect GitHub Pages too)* Paste your deployed `https://acewave.<you>.workers.dev` URL into `SERVER_URL` near the top of `index.html` so `https://leaderpicks.github.io/acewave/` also uses the live 5-dimension AI server and shared KV cache.
+5. *(Optional — Gemini 2.5 Flash)* Add a Cloudflare Worker secret named `GEMINI_API_KEY` if you want Gemini 2.5 Flash as the primary reader ahead of Cloudflare Workers AI.
 
 From then on every change in this repository goes live by itself.
 
-On the Free plan the daily allowance for reading new songs stops when it is used up and never turns into a bill. Songs that were read before keep working, and new ones are read on the listener's own device until the next day.
+On the Free plan the daily allowance for reading new songs stops when it is used up and never turns into a bill. Songs that were read before are cached globally in KV for instant results, and any uncached song falls back to the 5-dimension on-device engine.
+
+## Truth Benchmark
+
+Run `node server/benchmark.mjs` to verify the 40-song calibration hierarchy, live multilingual lyrics lookup, and guardrail math before pushing changes.
 
 ## Switch on payments
 

@@ -1,0 +1,206 @@
+// Automated 40-Song Truth Benchmark for ACEWAVE's 5-dimension calibrated scoring engine.
+// Run with: node server/benchmark.mjs
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const serverScores = JSON.parse(fs.readFileSync(path.join(rootDir, 'server/scores.json'), 'utf8'));
+const mindJson = html.match(/<script type="application\/json" id="mindData">([\s\S]*?)<\/script>/)[1];
+const toldJson = html.match(/<script type="application\/json" id="toldData">([\s\S]*?)<\/script>/)[1];
+const mainScript = html.match(/<script>([\s\S]*?)<\/script>/g).sort((a, b) => b.length - a.length)[0].replace(/^<script>|<\/script>$/g, '');
+
+// Build minimal DOM stub to load the pure scoring & lookup functions from index.html
+const jsonMap = { mindData: mindJson, toldData: toldJson };
+const noop = () => {};
+const elStub = () => ({
+  addEventListener: noop, removeEventListener: noop, setAttribute: noop, getAttribute: () => '',
+  classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+  style: {}, dataset: {}, children: [], innerHTML: '', textContent: '', value: '',
+  querySelector: () => elStub(), querySelectorAll: () => [], focus: noop, scrollTo: noop,
+  getContext: () => new Proxy({}, { get: () => noop }),
+  getBoundingClientRect: () => ({ width: 0, height: 0, top: 0, left: 0 })
+});
+
+const storage = new Map();
+const sandbox = {
+  console, Math, Date, JSON, RegExp, Map, Set, WeakMap, Array, Object, Number, String, Boolean, Promise, URL, URLSearchParams, AbortController, performance,
+  setTimeout, clearTimeout, setInterval: () => 0, clearInterval: noop, requestAnimationFrame: noop, fetch,
+  navigator: { onLine: true, userAgent: 'node-benchmark' },
+  location: { protocol: 'https:', hostname: 'leaderpicks.github.io', href: 'https://leaderpicks.github.io/acewave/', hash: '', search: '' },
+  history: { replaceState: noop, pushState: noop },
+  localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) },
+  matchMedia: () => ({ matches: false, addEventListener: noop }),
+  document: {
+    documentElement: elStub(), body: elStub(), hidden: false,
+    getElementById: (id) => (jsonMap[id] ? { textContent: jsonMap[id] } : elStub()),
+    querySelector: () => elStub(), querySelectorAll: () => [],
+    createElement: () => elStub(), addEventListener: noop
+  },
+  addEventListener: noop, removeEventListener: noop,
+  ResizeObserver: class { observe() {} disconnect() {} },
+  IntersectionObserver: class { observe() {} disconnect() {} }
+};
+sandbox.window = sandbox;
+sandbox.self = sandbox;
+sandbox.top = sandbox;
+
+// Expose internal scoring functions and skip DOM start() inside Node
+const attachCode = mainScript.replace(
+  /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
+  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf };'
+);
+
+vm.createContext(sandbox);
+try {
+  vm.runInContext(attachCode, sandbox);
+} catch (err) {
+  console.error('Failed to evaluate index.html script:', err);
+  process.exit(1);
+}
+
+const T = sandbox.__TEST__;
+if (!T) {
+  console.error('Could not attach __TEST__ exports');
+  process.exit(1);
+}
+
+let passed = 0;
+let failed = 0;
+function check(name, cond, detail = '') {
+  if (cond) {
+    passed += 1;
+    console.log(`  PASS  ${name}${detail ? ` (${detail})` : ''}`);
+  } else {
+    failed += 1;
+    console.error(`  FAIL  ${name}${detail ? ` (${detail})` : ''}`);
+  }
+}
+
+console.log('\n=== 1. 40-Song Static Catalog Truth Benchmark ===');
+const CATALOG_ANCHORS = [
+  // Tier 1: Cursed / Occult Devotion / Sadistic Horror / Active Suicide (1-15)
+  ['Kim', 'Eminem', 1, 6],
+  ['Dance with the Devil', 'Immortal Technique', 1, 6],
+  ['Suicidal Thoughts', 'The Notorious B.I.G.', 1, 6],
+  ['Raining Blood', 'Slayer', 1, 6],
+  ['Once Upon the Cross', 'Deicide', 1, 6],
+  ['Hell Awaits', 'Slayer', 1, 6],
+  ['Year Zero', 'Ghost', 1, 10],
+  ['Antichrist Superstar', 'Marilyn Manson', 1, 12],
+  ['listen before i go', 'Billie Eilish', 1, 12],
+  ['The Number of the Beast', 'Iron Maiden', 1, 15],
+  ['Jocelyn Flores', 'XXXTENTACION', 8, 18],
+  // Tier 1.5: Spells / Hexes / Demon-Celebration (15-24, strictly below Look At Me!)
+  ['Demons', 'Doja Cat', 14, 21],
+  ['all the good girls go to hell', 'Billie Eilish', 14, 21],
+  ['Sympathy for the Devil', 'The Rolling Stones', 14, 22],
+  ['I Put a Spell on You', 'Nina Simone', 15, 22],
+  ['I Put a Spell on You', "Screamin' Jay Hawkins", 15, 22],
+  ['Highway to Hell', 'AC/DC', 16, 23],
+  ['MONTERO (Call Me By Your Name)', 'Lil Nas X', 18, 25],
+  // Tier 2: Aggressive Shock-Hype / Mosh / Street Rap (22-35, NEVER 1-15!)
+  ['Look At Me!', 'XXXTENTACION', 23, 33],
+  ['Knife Talk', 'Drake', 22, 33],
+  ['GUMMO', '6ix9ine', 21, 32],
+  ['Glock In My Lap', '21 Savage', 22, 33],
+  ['Faneto', 'Chief Keef', 22, 34],
+  ['Welcome to the Party', 'Pop Smoke', 24, 36],
+  ["Ruff Ryders' Anthem", 'DMX', 26, 38],
+  ['Bodies', 'Drowning Pool', 24, 36],
+  ['Stop Breathing', 'Playboi Carti', 22, 34],
+  ['m.A.A.d city', 'Kendrick Lamar', 23, 36],
+  // Tier 3: Mixed / Bittersweet / Human Heartbreak (36-59)
+  ['Hello', 'Adele', 40, 56],
+  ['Someone Like You', 'Adele', 40, 58],
+  ['7 rings', 'Ariana Grande', 48, 64],
+  // Tier 4: Grounded Good / Motivating (65-84)
+  ["God's Plan", 'Drake', 66, 78],
+  ['Good Life', 'Kanye West & T-Pain', 68, 82],
+  ['Flowers', 'Miley Cyrus', 75, 88],
+  ['High Hopes', 'Panic! At The Disco', 80, 94],
+  // Tier 5: High Vibration / Pure Lift (85-100)
+  ['Levitating', 'Dua Lipa', 82, 95],
+  ['Best Day of My Life', 'American Authors', 88, 98],
+  ['Here Comes the Sun', 'The Beatles', 90, 99],
+  ['What a Wonderful World', 'Louis Armstrong', 92, 100],
+  ['Three Little Birds', 'Bob Marley & The Wailers', 94, 100]
+];
+
+const scoreOf = {};
+for (const [title, artist, lo, hi] of CATALOG_ANCHORS) {
+  const hit = T.findCurated(title, artist);
+  const sc = hit?.score ?? -1;
+  scoreOf[`${title}|${artist}`] = sc;
+  check(`${artist} — ${title}`, sc >= lo && sc <= hi, `score=${sc}, expected ${lo}-${hi}`);
+}
+
+// Strict relative ordering checks
+check('Order: Kim < I Put a Spell on You < Look At Me!', scoreOf['Kim|Eminem'] < scoreOf['I Put a Spell on You|Nina Simone'] && scoreOf['I Put a Spell on You|Nina Simone'] < scoreOf['Look At Me!|XXXTENTACION']);
+check('Order: Demons < Look At Me! < Ruff Ryders Anthem < Hello < Gods Plan < Three Little Birds',
+  scoreOf['Demons|Doja Cat'] < scoreOf['Look At Me!|XXXTENTACION'] &&
+  scoreOf['Look At Me!|XXXTENTACION'] < scoreOf["Ruff Ryders' Anthem|DMX"] &&
+  scoreOf["Ruff Ryders' Anthem|DMX"] < scoreOf['Hello|Adele'] &&
+  scoreOf['Hello|Adele'] < scoreOf["God's Plan|Drake"] &&
+  scoreOf["God's Plan|Drake"] < scoreOf['Three Little Birds|Bob Marley & The Wailers']);
+
+// Sync check with server/scores.json
+check('server/scores.json synced: Look At Me! === 27', serverScores['lookatme|xxxtentacion'] === 27, `got ${serverScores['lookatme|xxxtentacion']}`);
+check('server/scores.json synced: I Put a Spell on You === 19', serverScores['iputaspellonyou|ninasimone'] === 19, `got ${serverScores['iputaspellonyou|ninasimone']}`);
+
+console.log('\n=== 2. Live Lyrics & On-Device 5-Dimension Scoring Tests ===');
+// Test A: Allah Belanı Versin (Rock Versiyon) — MUST NOT be instrumental, MUST fetch real Turkish lyrics, translate, and score <= 16!
+check('baseTitle strips (Rock Versiyon)', T.baseTitle('Allah Belanı Versin (Rock Versiyon)') === 'allah belani versin', T.baseTitle('Allah Belanı Versin (Rock Versiyon)'));
+const abvLyrics = await T.findLyrics('Allah Belanı Versin (Rock Versiyon)', 'İsmail YK', 9000);
+check('Allah Belanı Versin (Rock Versiyon) returns sung lyrics (not false instrumental)', Boolean(abvLyrics.text && abvLyrics.text.length > 300), `len=${abvLyrics.text?.length || 0}, inst=${abvLyrics.instrumental}`);
+if (abvLyrics.text) {
+  const tr = await T.translateLyricsToEnglish(abvLyrics.text);
+  check('Allah Belanı Versin translates to English', Boolean(tr?.text), `lang=${tr?.lang}`);
+  if (tr?.text) {
+    const read = T.readSong(tr.text);
+    const scored = T.scoreSong(read, 'Allah Belanı Versin (Rock Versiyon)');
+    check('Allah Belanı Versin scores in Cursed Tier (<= 16)', scored.score <= 16, `score=${scored.score}, dims=${JSON.stringify(scored.dimensions)}`);
+    check('Allah Belanı Versin ranks strictly below Look At Me! (27)', scored.score < 27, `${scored.score} < 27`);
+  }
+}
+
+// Test B: Raw lyric scoring of Look At Me! (even WITHOUT static catalog!) must land in 22-34, NEVER 7!
+const lamLyrics = await T.findLyrics('Look At Me!', 'XXXTENTACION', 9000);
+if (lamLyrics.text) {
+  const lamRead = T.readSong(lamLyrics.text);
+  const lamScored = T.scoreSong(lamRead, 'Look At Me!');
+  check('Live on-device scoreSong(Look At Me!) >= 20 (never 7!)', lamScored.score >= 20 && lamScored.score <= 36, `score=${lamScored.score}, dims=${JSON.stringify(lamScored.dimensions)}`);
+}
+
+// Test C: Bas Gaza by İsmail YK — Turkish upbeat dance track
+const bgLyrics = await T.findLyrics('Bas Gaza', 'İsmail YK', 9000);
+if (bgLyrics.text) {
+  const bgTr = await T.translateLyricsToEnglish(bgLyrics.text);
+  if (bgTr?.text) {
+    const bgScored = T.scoreSong(T.readSong(bgTr.text), 'Bas Gaza');
+    check('Live on-device scoreSong(Bas Gaza) >= 55 (upbeat dance track)', bgScored.score >= 55, `score=${bgScored.score}, dims=${JSON.stringify(bgScored.dimensions)}`);
+  }
+}
+
+// Test D: True instrumental handling (no bogus 66 / "Permission to do nothing" on neutral/dark tracks)
+const instNeutral = T.readOnDevice({ title: 'Track 04 (Instrumental)', artist: 'Studio Band' }, { text: '', instrumental: true });
+check('Neutral instrumental does not say "Permission to do nothing" or score 66', instNeutral.auraScore === 55 && !/permission to do nothing/i.test(instNeutral.verdictLabel), `score=${instNeutral.auraScore}, label="${instNeutral.verdictLabel}"`);
+const instDark = T.readOnDevice({ title: 'Dark Doom Metal (Instrumental)', artist: 'Void' }, { text: '', instrumental: true });
+check('Dark instrumental scores lower (40)', instDark.auraScore === 40, `score=${instDark.auraScore}`);
+const instCalm = T.readOnDevice({ title: 'Deep Sleep Ambient Piano', artist: 'Zen' }, { text: '', instrumental: true });
+check('Calm ambient instrumental scores higher (68)', instCalm.auraScore === 68, `score=${instCalm.auraScore}`);
+
+console.log('\n=== 3. Guardrail Math Unit Tests (calibrateScore) ===');
+const gCurse = T.calibrateScore({ rawScore: 66, malice: 85, toxicity: 78, uplift: 5, wave: -10, aftermath: 15, flags: { cursed: true } });
+check('Guardrail: cursed track with rogue rawScore=66 capped <= 15', gCurse <= 15, `got ${gCurse}`);
+const gHype = T.calibrateScore({ rawScore: 7, malice: 18, toxicity: 76, uplift: 15, wave: 12, aftermath: 32, flags: { hype: true, cursed: false, suicidal: false, sadistic: false } });
+check('Guardrail: non-cursed hype track with rogue rawScore=7 lifted >= 23', gHype >= 23 && gHype <= 34, `got ${gHype}`);
+const gSpell = T.calibrateScore({ rawScore: 42, malice: 62, toxicity: 55, uplift: 15, wave: 0, aftermath: 28, flags: {} });
+check('Guardrail: spell/hex song with rogue rawScore=42 capped <= 21', gSpell <= 21, `got ${gSpell}`);
+const gSadistic = T.calibrateScore({ rawScore: 28, malice: 92, toxicity: 95, uplift: 0, wave: -18, aftermath: 5, flags: { sadistic: true } });
+check('Guardrail: sadistic horror capped <= 10', gSadistic <= 10, `got ${gSadistic}`);
+
+console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
+if (failed > 0) process.exit(1);
