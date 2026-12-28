@@ -81,6 +81,7 @@ function titlesMatch(a, b) {
 
 const ARTIST_SPLIT = /\s*(?:,|&|\+|\/|;|\bfeat\.?(?=\s)|\bft\.?(?=\s)|\bfeaturing\b|\bwith\b|\band\b|\bx\b)\s*/i;
 const ARTIST_ALIASES = { ye: ['kanye west'], kanye: ['kanye west'], 'kanye west': ['ye', 'kanye'], 'p nk': ['pink'], pink: ['p nk'] };
+const GENERIC_ARTIST_PARTS = new Set(['machine', 'creator', 'band', 'orchestra', 'ensemble', 'choir', 'project', 'experience', 'collective', 'quartet', 'trio', 'duo', 'friends', 'company', 'crew', 'gang', 'boys', 'girls', 'brothers', 'sisters']);
 const artistNames = (artist) => String(artist || '').split(ARTIST_SPLIT).map((n) => plain(n).replace(/^the /, '')).filter(Boolean);
 const primaryArtist = (artist) => artistNames(artist)[0] || plain(artist);
 const isUnknownArtist = (artist) => !artist || /^(unknown artist|spotify track|apple music track|youtube|recommended track|artist)$/i.test(String(artist).trim());
@@ -88,11 +89,19 @@ const isUnknownArtist = (artist) => !artist || /^(unknown artist|spotify track|a
 function artistsMatch(a, b) {
   if (isUnknownArtist(a) || isUnknownArtist(b)) return false;
   const whole = [plain(a).replace(/^the /, ''), plain(b).replace(/^the /, '')];
-  if (whole[0] === whole[1]) return true;
-  for (const left of artistNames(a)) {
-    for (const right of artistNames(b)) {
-      if (left === right || (ARTIST_ALIASES[left] || []).includes(right)) return true;
-      if (left.length >= 4 && right.length >= 4 && (` ${left} `.includes(` ${right} `) || ` ${right} `.includes(` ${left} `))) return true;
+  if (whole[0] === whole[1] || (ARTIST_ALIASES[whole[0]] || []).includes(whole[1])) return true;
+  const lefts = artistNames(a);
+  const rights = artistNames(b);
+  for (let i = 0; i < lefts.length; i += 1) {
+    const left = lefts[i];
+    for (let j = 0; j < rights.length; j += 1) {
+      const right = rights[j];
+      if (left === right || (ARTIST_ALIASES[left] || []).includes(right)) {
+        if ((i > 0 || j > 0) && GENERIC_ARTIST_PARTS.has(left)) continue;
+        return true;
+      }
+      const [short, long] = left.length <= right.length ? [left, right] : [right, left];
+      if (short.includes(' ') && ` ${long} `.includes(` ${short} `)) return true;
     }
   }
   return false;
