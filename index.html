@@ -2604,7 +2604,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
     shield: 'acewave_shield_v2',
     queue: 'acewave_queue_v2',
     playlists: 'acewave_playlists_v3',
-    links: 'acewave_direct_links_v6',
+    links: 'acewave_direct_links_v7',
     scores: 'acewave_canonical_scores_v5',
     locks: 'acewave_locked_scores_v4',
     history: 'acewave_history_v1',
@@ -4422,18 +4422,32 @@ Ziv Zaifman|86h A Million Dreams
       .trim();
   }
 
-  const VERSION_TAG = /\b(?:remix|mix|sped[ -]?up|slowed|reverb|nightcore|acoustic|akustik|demo|instrumental|karaoke|remaster(?:ed)?|edit|version|versiyon|versi[oó]n|versione|ver\.?|mono|stereo|extended|sessions?|performance|cover|re-?recorded|anniversary|deluxe|bonus|explicit|clean|official|audio|video|visuali[sz]er|lyrics?|hd|hq|4k|unplugged|canl[ıi]|en vivo|ao vivo|orijinal|original|live (?:at|from|in|on))\b|^live$|^(?:feat|ft|featuring|with|from|prod)\b/i;
+  const VERSION_TAG = /\b(?:remix|mix|rework|remake|bootleg|mash[ -]?up|megamix|sped[ -]?up|slowed|reverb|nightcore|acoustic|akustik|acustica|demo|instrumental|karaoke|remaster(?:ed)?|edit|version|versiyon|versi[oó]n|versione|ver|mono|stereo|extended|sessions?|performance|cover|re[ -]?recorded|anniversary|deluxe|bonus|explicit|clean|official|audio|video|visuali[sz]er|lyrics?|hd|hq|4k|unplugged|canl[ıi]|en vivo|ao vivo|en directo|konser|orijinal|original|synthwave|vaporwave|retrowave|phonk|dubstep|hardstyle|techno|trance|lo[ -]?fi|8[ -]?bit|8d|a ?cappella|acapella|orchestral?|symphonic|medley|tribute|parody|rendition|live (?:at|from|in|on|concert|recording|version|versiyon))\b|^(?:live\b|rock|metal|punk|club|trap|drill|house|edm|reggae|jazz|bossa|piano|guitar|violin|cello|choir|classical|dj|vip|dub|flip)(?:\s+(?:version|versiyon|versi[oó]n|versione|ver|mix|remix|cover|edit|remake|rework|cut|take|session|edition|\d+))?$|^(?:live|feat|ft|featuring|with|from|prod)\b/i;
   const VARIANT_WORDS = ['live', 'remix', 'acoustic', 'sped up', 'slowed', 'instrumental', 'karaoke', 'demo', 'cover'];
 
   // The song itself, without "(Remastered 2011)", "- Live at Wembley", "feat. Someone"
   function baseTitle(title) {
     let text = String(title || '')
-      .replace(/[([{]([^)\]}]*)[)\]}]/g, (all, inner) => (VERSION_TAG.test(inner.trim()) ? ' ' : all))
-      .replace(/\s+[-–—]\s+([^-–—]+)$/, (all, tail) => (VERSION_TAG.test(tail.trim()) ? '' : all))
+      .replace(/[([{]([^)\]}]*)[)\]}]/g, (all, inner) => (VERSION_TAG.test(plain(inner)) ? ' ' : all))
+      .replace(/\s+[-–—]\s+([^-–—]+)$/, (all, tail) => (VERSION_TAG.test(plain(tail)) ? '' : all))
       .replace(/\s(?:feat\.?|ft\.?|featuring)\s.*$/i, '');
     text = plain(text);
     return text || plain(title);
   }
+
+  // Live, remix, rock/synthwave remake, acoustic and international version tags, judged only by the bracket/dash suffix
+  const OTHER_VERSION = /\b(?:live|remix|mix|rework|remake|bootleg|mash ?up|megamix|flip|vip|dub|edit|extended|radio|club|acoustic|akustik|unplugged|canl[ıi]|en vivo|ao vivo|en directo|konser|sped up|slowed|reverb|nightcore|instrumental|karaoke|demo|cover|synthwave|vaporwave|retrowave|rock|metal|punk|techno|house|trance|trap|drill|phonk|dubstep|dnb|hardstyle|edm|electro(?:nic)?|reggae|jazz|bossa|symphonic|orchestral?|classical|piano|violin|cello|guitar|choir|a ?cappella|acapella|lo ?fi|lofi|8 ?bit|8d|version|versiyon|versi[oó]n|versione|ver|sessions?|performance|rendition|tribute|parody|medley|dj)\b/;
+  const ORIGINAL_NOTE = /^\s*(?:original|orijinal|album|studio|single|standard|explicit|clean|official)\s*(?:version|versiyon|versi[oó]n|versione|mix|audio|master)?\s*$/;
+  const WANTS_VERSION = /\b(?:live|remix|acoustic|akustik|unplugged|canl[ıi]|en vivo|ao vivo|en directo|sped up|slowed|reverb|nightcore|instrumental|karaoke|demo|cover|synthwave|vaporwave|phonk|mash ?up|bootleg|rework|remake|lo ?fi|lofi|8 ?bit|8d|version|versiyon|versi[oó]n|versione|ver \d+|sessions?|rendition|tribute|parody|a ?cappella|acapella|rock version|rock versiyon|metal version|metal versiyon|club mix|radio edit|extended mix|piano version|guitar version|violin version|orchestral version)\b/;
+  const REMIX_ARTIST = /\b(?:remix(?:es)?|karaoke|tribute|cover band|lullaby|ringtone|music box|8-?bit|type beat|sped up|slowed|nightcore)\b/i;
+  const isOtherVersion = (title) => {
+    const base = baseTitle(title);
+    const whole = plain(title);
+    if (whole === base) return false;
+    const extra = whole.replace(base, ' ').trim();
+    if (!extra || ORIGINAL_NOTE.test(extra)) return false;
+    return OTHER_VERSION.test(extra);
+  };
 
   // "Stronger (What Doesn't Kill You)" is also known as "Stronger"
   function titleForms(title) {
@@ -4478,7 +4492,7 @@ Ziv Zaifman|86h A Million Dreams
 
   const songKey = (title, artist) => `${baseTitle(title).replace(/ /g, '')}|${primaryArtist(artist).replace(/ /g, '')}`;
   const songId = (title, artist) => `track-${baseTitle(title)}-${plain(artist)}`;
-  const linkKey = (title, artist) => `${baseTitle(title)}::${plain(artist)}`;
+  const linkKey = (title, artist) => `${isOtherVersion(title) ? plain(title) : baseTitle(title)}::${plain(artist)}`;
 
   const JUNK = ['karaoke', 'originally performed by', 'originally recorded by', 'made popular by', 'made famous by', 'in the style of', 'tribute to', 'tribute version', 'backing version', 'backing track', 'party tyme', 'type beat', 'kidz bop', 'ringtone', '8-bit', 'lullaby rendition', 'lullaby version', 'instrumental tribute', 'music box version', 'piano tribute', 'piano cover', 'workout mix', 'cover version'];
   const isJunk = (t) => { const hay = `${t.title} ${t.artist} ${t.album || ''}`.toLowerCase(); return JUNK.some((j) => hay.includes(j)); };
@@ -4698,7 +4712,7 @@ Ziv Zaifman|86h A Million Dreams
     const url = `https://api.deezer.com/${path}${path.includes('?') ? '&' : '?'}output=jsonp`;
     return remember(url, async () => {
       let data = await jsonp(url, timeout);
-      if (data?.error?.code === 4) { await wait(2000); data = await jsonp(url, timeout); } // asked too quickly
+      if (data?.error?.code === 4) { await wait(800); data = await jsonp(url, timeout); } // asked too quickly
       if (data?.error) throw new Error(data.error.message || 'Deezer error');
       return data;
     }, fresh);
@@ -4771,14 +4785,6 @@ Ziv Zaifman|86h A Million Dreams
     return { query, text, words: main.length ? main : words, names: main.filter((w) => w !== 'the').join(' ') };
   }
 
-  // Live, piano, sped-up and similar versions, judged by the part in brackets or after a dash
-  const OTHER_VERSION = /\b(?:live|remix|mix|acoustic|sped up|slowed|reverb|nightcore|instrumental|karaoke|demo|cover|piano|violin|cello|guitar|orchestral?|choir|lo ?fi|8 ?bit|8d|techno|version|sessions?|performance|rendition|tribute|parody)\b/;
-  const isOtherVersion = (title) => {
-    const base = baseTitle(title);
-    const whole = plain(title);
-    return whole !== base && OTHER_VERSION.test(whole.replace(base, ' '));
-  };
-
   // The same song in two catalogs: same title, and at least one artist in common
   function sameSong(a, b) {
     if (!artistsMatch(a.artist, b.artist)) return false;
@@ -4810,7 +4816,7 @@ Ziv Zaifman|86h A Million Dreams
   // Several versions of one song become one result. The words typed decide first, then the plainest title,
   // so "Hotel California" is shown before "Hotel California (2013 Remaster)". The others only fill gaps.
   function foldVersions(versions) {
-    const best = [...versions].sort((a, b) => a.variant - b.variant || b.covered - a.covered || versionNote(a.item.title) - versionNote(b.item.title) || b.rank - a.rank);
+    const best = [...versions].sort((a, b) => a.variant - b.variant || b.covered - a.covered || versionNote(a.item.title) - versionNote(b.item.title) || (b.item.previewUrl ? 1 : 0) - (a.item.previewUrl ? 1 : 0) || (b.item.fame || 0) - (a.item.fame || 0) || b.rank - a.rank);
     return {
       ...Object.assign({}, ...best.reverse().map((v) => stripEmpty(v.item))),
       rank: Math.max(...versions.map((v) => v.rank)),
@@ -9842,9 +9848,10 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
   async function searchSongs(typed) {
     const asked = readQuery(typed);
     const wantsJunk = ASKS_FOR_COVERS.test(typed);
-    const wantsVersion = OTHER_VERSION.test(asked.text);
+    const wantsVersion = WANTS_VERSION.test(asked.text);
+    const isVariant = (item) => isOtherVersion(item.title) || isOtherVersion(item.album) || REMIX_ARTIST.test(item.artist || '');
     const answered = (list) => list.filter((s) => s.status === 'fulfilled').flatMap((s) => s.value);
-    const played = deezer(`search?q=${encodeURIComponent(asked.query)}&limit=40`, 4200).then((d) => (d?.data || []).map(fromDeezer));
+    const played = deezer(`search?q=${encodeURIComponent(asked.query)}&limit=40`, 4200).then((d) => (d?.data || []).map((r, dzPlace) => ({ ...fromDeezer(r), dzPlace })));
     // Apple answers late when it is busy, so the other catalog waits for it only a moment
     const store = Promise.race([
       itunes(`search?term=${encodeURIComponent(asked.query)}&media=music&entity=song&limit=40`, { timeout: 4200, spare: 5 }).then((d) => (d?.results || []).map((r, place) => ({ ...fromItunes(r), place }))),
@@ -9854,14 +9861,14 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     main.pop();
     // "levitating remix" still has to find the song itself
     const byName = names.find(typed, 24);
-    if (wantsVersion && !byName.length) byName.push(...names.find(asked.text.replace(new RegExp(OTHER_VERSION.source, 'g'), ' '), 6));
+    if (wantsVersion && !byName.length) byName.push(...names.find(asked.text.replace(new RegExp(WANTS_VERSION.source, 'g'), ' '), 6));
     let live = answered(main);
     let reachable = main.some((s) => s.status === 'fulfilled');
     const localHits = searchLocal(asked.words, asked.text);
     const deezerEmpty = main[1]?.status !== 'fulfilled' || !main[1].value?.length;
     const hasStrongHit = byName[0]?.sure > 105 || [...localHits, ...live].some((item) => {
       if (!plain(item.title) || !plain(item.artist) || (!wantsJunk && isJunk(item))) return false;
-      const variant = isOtherVersion(item.title);
+      const variant = isVariant(item);
       if (variant && !wantsVersion) return false;
       return matchOf([...new Set([...titleForms(item.title), ...(variant ? [plain(item.title)] : [])])], item.artist, asked, plain(item.album)).covered >= 0.75;
     });
@@ -9875,18 +9882,24 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     const groups = [];
     for (const item of [...localHits, ...byName, ...live]) {
       if (!plain(item.title) || !plain(item.artist) || (!wantsJunk && isJunk(item))) continue;
-      const variant = isOtherVersion(item.title);
+      const variant = isVariant(item);
       const match = matchOf([...new Set([...titleForms(item.title), ...(variant ? [plain(item.title)] : [])])], item.artist, asked, plain(item.album));
       const version = { item, variant: variant ? 1 : 0, covered: item.sure ? Math.max(1, match.covered) : match.covered, rank: Math.max(match.sure, item.sure || 0) };
       const group = groups.find((g) => g.variant === variant && (variant ? plain(g.first.title) === plain(item.title) && artistsMatch(g.first.artist, item.artist) : sameSong(g.first, item)));
       if (group) group.versions.push(version); else groups.push({ variant, first: item, versions: [version] });
     }
     const found = groups.map(({ variant, versions }) => {
-      const { rank, covered, fame, seenIn, place, sure, ...song } = foldVersions(versions);
+      const { rank, covered, fame, seenIn, place, dzPlace, sure, ...song } = foldVersions(versions);
       const places = versions.map((v) => v.item.place).filter((p) => p !== undefined);
-      const known = (fame || 0) * 62 + (places.length ? Math.max(0, 14 - Math.min(...places)) : 0) + (seenIn.has('curated') ? 14 : seenIn.has('names') ? 6 : 0) + (seenIn.has('itunes') && seenIn.has('deezer') ? 6 : 0);
-      return { song, covered, known, rank: rank + known - (variant && !wantsVersion ? 75 : 0) + (variant && wantsVersion ? 30 : 0) };
-    }).sort((a, b) => b.rank - a.rank);
+      const dzPlaces = versions.map((v) => v.item.dzPlace).filter((p) => p !== undefined);
+      const fameBoost = (fame || 0) * 70 + Math.sqrt(fame || 0) * 18;
+      const placeBoost = Math.max(
+        places.length ? Math.max(0, 12 - Math.min(...places)) : 0,
+        dzPlaces.length ? Math.max(0, 10 - Math.min(...dzPlaces)) : 0
+      );
+      const known = fameBoost + placeBoost + (seenIn.has('curated') ? 14 : seenIn.has('names') ? 6 : 0) + (seenIn.has('itunes') && seenIn.has('deezer') ? 4 : 0);
+      return { song, variant, covered, known, rank: rank + known - (variant && !wantsVersion ? 140 : 0) + (variant && wantsVersion ? 30 : 0) };
+    }).sort((a, b) => (!wantsVersion && a.covered >= 0.75 && b.covered >= 0.75 && a.variant !== b.variant ? a.variant - b.variant : 0) || b.rank - a.rank);
     const full = found.some((f) => f.covered === 1);
     const minCov = full || asked.words.length >= 3 ? 0.5 : 0.01;
     const kept = found.filter((f) => f.covered >= minCov && (wantsJunk || !found.some((other) => other !== f && other.known >= f.known && isCopy(f.song, other.song))));
@@ -10019,9 +10032,12 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
 
   const bestMatch = (hits, track) => {
     const wantVar = isOtherVersion(track.title);
-    const pool = wantVar ? hits : hits.filter((h) => !isOtherVersion(h.title) && !isOtherVersion(h.album));
-    return pool.find((h) => baseTitle(h.title) === baseTitle(track.title) && artistsMatch(h.artist, track.artist))
-      || pool.find((h) => titlesMatch(h.title, track.title) && artistsMatch(h.artist, track.artist)) || null;
+    const pool = wantVar
+      ? hits.filter((h) => plain(h.title) === plain(track.title) || isOtherVersion(h.title))
+      : hits.filter((h) => !isOtherVersion(h.title) && !isOtherVersion(h.album) && !REMIX_ARTIST.test(h.artist || ''));
+    const ranked = [...pool].sort((a, b) => (b.fame || 0) - (a.fame || 0));
+    return ranked.find((h) => baseTitle(h.title) === baseTitle(track.title) && artistsMatch(h.artist, track.artist))
+      || ranked.find((h) => titlesMatch(h.title, track.title) && artistsMatch(h.artist, track.artist)) || null;
   };
 
   const spotifyIdIn = (text) => /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})|spotify:track:([A-Za-z0-9]{22})/.exec(String(text || ''))?.slice(1).find(Boolean) || null;
@@ -10169,8 +10185,15 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
   }
 
   async function deezerDetails(track, fresh = false) {
-    const id = track.deezerId || bestMatch(await searchDeezer(`${track.title} ${isUnknownArtist(track.artist) ? '' : primaryArtist(track.artist)}`.trim(), 12, fresh), track)?.deezerId;
-    if (!id) return null;
+    let id = track.deezerId;
+    if (!id) {
+      const hit = bestMatch(await searchDeezer(`${track.title} ${isUnknownArtist(track.artist) ? '' : primaryArtist(track.artist)}`.trim(), 12, fresh), track);
+      if (!hit?.deezerId) return null;
+      if (!fresh && hit.isrc && previewIsFresh(hit.previewUrl)) {
+        return { deezerId: hit.deezerId, isrc: hit.isrc, previewUrl: hit.previewUrl, artwork: hit.artwork || null };
+      }
+      id = hit.deezerId;
+    }
     const d = await deezer(`track/${id}`, 4000, fresh);
     return { deezerId: id, isrc: d.isrc || null, previewUrl: d.preview || null, artwork: d.album?.cover_medium || null };
   }
@@ -10229,7 +10252,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     const jobs = [];
     if (!media.appleUrl || !media.previewUrl || !media.artwork || !media.genre) {
       jobs.push(searchItunes(`${track.title} ${isUnknownArtist(track.artist) ? '' : track.artist}`.trim(), 20).then((hits) => {
-        const hit = bestMatch(hits, track) || (isUnknownArtist(track.artist) ? hits.find((h) => h.artwork && titlesMatch(h.title, track.title)) : null);
+        const hit = bestMatch(hits, track) || (isUnknownArtist(track.artist) ? hits.find((h) => h.artwork && !isOtherVersion(h.title) && !isOtherVersion(h.album) && titlesMatch(h.title, track.title)) : null);
         if (hit) fill({ appleUrl: hit.appleUrl, previewUrl: hit.previewUrl, artwork: hit.artwork, genre: hit.genre });
       }));
     }
@@ -14116,7 +14139,7 @@ void main(){
     const queue = [];
     const inflight = new Map();
     let busy = 0;
-    const pickArt = (hits, track) => bestMatch(hits, track) || (isUnknownArtist(track.artist) ? hits.find((h) => h.artwork && titlesMatch(h.title, track.title)) : null) || null;
+    const pickArt = (hits, track) => bestMatch(hits, track) || (isUnknownArtist(track.artist) ? hits.find((h) => h.artwork && !isOtherVersion(h.title) && !isOtherVersion(h.album) && titlesMatch(h.title, track.title)) : null) || null;
     const firstWin = (promises) => new Promise((resolve) => {
       let pending = promises.length;
       if (!pending) return resolve(null);

@@ -50,7 +50,7 @@ sandbox.top = sandbox;
 // Expose internal scoring functions and skip DOM start() inside Node
 const attachCode = mainScript.replace(
   /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf };'
+  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain };'
 );
 
 vm.createContext(sandbox);
@@ -213,6 +213,24 @@ const gSpell = T.calibrateScore({ rawScore: 42, malice: 62, toxicity: 55, uplift
 check('Guardrail: spell/hex song with rogue rawScore=42 capped <= 21', gSpell <= 21, `got ${gSpell}`);
 const gSadistic = T.calibrateScore({ rawScore: 28, malice: 92, toxicity: 95, uplift: 0, wave: -18, aftermath: 5, flags: { sadistic: true } });
 check('Guardrail: sadistic horror capped <= 10', gSadistic <= 10, `got ${gSadistic}`);
+
+console.log('\n=== 4. Original-First Search & Preview Integrity Checks ===');
+check('isOtherVersion flags Turkish (Rock Versiyon)', T.isOtherVersion('Allah Belanı Versin (Rock Versiyon)') === true);
+check('isOtherVersion flags (Version 2)', T.isOtherVersion('Allah Belanı Versin (Version 2)') === true);
+check('isOtherVersion flags (Synthwave Cover)', T.isOtherVersion('Bas Gaza (Synthwave Cover)') === true);
+check('isOtherVersion flags Turkish (Canlı)', T.isOtherVersion('Allah Belanı Versin (Canlı)') === true);
+check('isOtherVersion flags (Live JMC Festival 2023)', T.isOtherVersion('Yumain O Leila (Live JMC Festival 2023)') === true);
+check('isOtherVersion keeps plain original false', T.isOtherVersion('Allah Belanı Versin') === false);
+check('isOtherVersion keeps (Original Version) false', T.isOtherVersion('Allah Belanı Versin (Original Version)') === false);
+check('isOtherVersion keeps (2013 Remaster) false', T.isOtherVersion('Hotel California (2013 Remaster)') === false);
+check('isOtherVersion keeps "We Will Rock You" false', T.isOtherVersion('We Will Rock You') === false);
+check('WANTS_VERSION does not trigger on "We Will Rock You"', T.WANTS_VERSION.test(T.plain('We Will Rock You')) === false);
+check('WANTS_VERSION triggers on explicit "rock versiyon" query', T.WANTS_VERSION.test(T.plain('Allah Belani Versin rock versiyon')) === true);
+check('linkKey separates original from (Rock Versiyon)', T.linkKey('Allah Belanı Versin', 'Ismail YK') !== T.linkKey('Allah Belanı Versin (Rock Versiyon)', 'İsmail YK'));
+const rockOnly = [{ title: 'Allah Belanı Versin (Rock Versiyon)', artist: 'İsmail YK', album: 'Allah Belanı Versin (Rock Versiyon) - Single', previewUrl: 'https://example.com/metal.m4a', source: 'itunes' }];
+check('bestMatch rejects (Rock Versiyon) preview for original track', T.bestMatch(rockOnly, { title: 'Allah Belanı Versin', artist: 'Ismail YK' }) === null);
+const synthOnly = [{ title: 'Bas Gaza (Synthwave Cover)', artist: 'İsmail YK', album: 'Bas Gaza (Synthwave Cover) - Single', previewUrl: 'https://example.com/synth.m4a', source: 'itunes' }];
+check('bestMatch rejects (Synthwave Cover) preview for original track', T.bestMatch(synthOnly, { title: 'Bas Gaza', artist: 'Ismail YK' }) === null);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
