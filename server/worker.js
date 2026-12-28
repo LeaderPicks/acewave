@@ -185,26 +185,33 @@ function findJson(answer) {
   return JSON.parse(clean.slice(clean.indexOf('{'), clean.lastIndexOf('}') + 1));
 }
 
+const MEM_CACHE = new Map();
+
 async function runModel(env, messages, attempt) {
-  // Primary: Cloudflare Workers AI (free tier built-in) if bound; Fallback / alternative: Gemini 2.5 Flash via GEMINI_API_KEY
+  // 1. Primary: Gemini 2.5 Flash -> Gemini 2.5 Flash Lite (smartest multilingual/cultural nuance, free AI Studio key)
   if (env.GEMINI_API_KEY) {
-    const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(20000),
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: messages[0].content }] },
-        contents: [{ role: 'user', parts: [{ text: messages[1].content }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: attempt ? 0.25 : 0 }
-      })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const out = (data?.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
-      if (out) return out;
+    const models = [...new Set([env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean))];
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          signal: AbortSignal.timeout(20000),
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: messages[0].content }] },
+            contents: [{ role: 'user', parts: [{ text: messages[1].content }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: attempt ? 0.25 : 0 }
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const out = (data?.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+          if (out) return out;
+        }
+      } catch { /* try next model */ }
     }
   }
+  // 2. Built-in free fallback: Cloudflare Workers AI (no API key required)
   if (env.AI) {
     return env.AI.run(env.AI_MODEL || '@cf/google/gemma-4-26b-a4b-it', {
       messages,
@@ -254,14 +261,14 @@ function shape(raw, words) {
 
 async function readSong(request, env, ctx, cors) {
   const hasAI = Boolean(env.AI || env.GEMINI_API_KEY);
-  if (!hasAI || !env.READINGS) return json({ error: 'off' }, 503, cors);
+  if (!hasAI) return json({ error: 'off' }, 503, cors);
   const body = await request.json().catch(() => null);
   const title = text(body?.title, 120);
   const artist = text(body?.artist, 120);
   const song = songKey(title, artist);
   if (!title || !artist || song.startsWith('|') || song.endsWith('|')) return json({ error: 'song' }, 400, cors);
   const place = `${EDITION}:${song}`.slice(0, 500);
-  const held = await env.READINGS.get(place, 'json');
+  const held = env.READINGS ? await env.READINGS.get(place, 'json').catch(() => null) : MEM_CACHE.get(place) || null;
   if (held) return json(held, 200, cors);
   if (body.peek) return json({ error: 'unread' }, 404, cors);
   if (env.LIMIT) {
@@ -285,7 +292,8 @@ async function readSong(request, env, ctx, cors) {
     try { reading = shape(findJson(answer), words); } catch { /* asked once more */ }
   }
   if (!reading) return json({ error: 'unclear' }, 502, cors);
-  ctx.waitUntil(env.READINGS.put(place, JSON.stringify(reading)).catch(() => {}));
+  MEM_CACHE.set(place, reading);
+  if (env.READINGS) ctx.waitUntil(env.READINGS.put(place, JSON.stringify(reading)).catch(() => {}));
   return json(reading, 200, cors);
 }
 
@@ -364,7 +372,7 @@ export default {
     if (origin && !cors['access-control-allow-origin']) return json({ error: 'origin' }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const pays = Boolean(env.STRIPE_SECRET_KEY);
-    const hasAI = Boolean((env.AI || env.GEMINI_API_KEY) && env.READINGS);
+    const hasAI = Boolean(env.AI || env.GEMINI_API_KEY);
     try {
       if (url.pathname === '/api/status') return json({ reader: hasAI, edition: EDITION, plans: pays ? { month: centsOf(env, 'month'), year: centsOf(env, 'year'), currency: (env.PRICE_CURRENCY || 'usd').toLowerCase() } : null }, 200, cors);
       if (request.method !== 'POST') return json({ error: 'method' }, 405, cors);
