@@ -89,26 +89,26 @@ function calibrateScore({ rawScore, malice = 0, toxicity = 0, uplift = 0, wave =
 // ------------------------------------------------------------
 // Song names, written the same way as in the app
 // ------------------------------------------------------------
-const LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ł: 'l', ð: 'd', þ: 'th', ı: 'i' };
+const LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ł: 'l', ð: 'd', þ: 'th', ı: 'i', ٱ: 'ا', أ: 'ا', إ: 'ا', آ: 'ا', ى: 'ي', ة: 'ه' };
 function plain(str) {
   return String(str || '')
     .toLowerCase()
     .replace(/([a-z])(\$+)|(\$+)(?=[a-z])/g, (all, letter = '', after = '', before = '') => letter + 's'.repeat(after.length + before.length)) // Ke$ha, A$AP, $ign
-    .normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '')
-    .replace(/[øæœßđłðþı]/g, (c) => LETTERS[c])
+    .normalize('NFD').replace(/[\u0300-\u036f\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\uFEFF]/g, '')
+    .replace(/[øæœßđłðþıٱأإآىة]/g, (c) => LETTERS[c])
     .replace(/['’`]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
 
-const VERSION_TAG = /\b(?:remix|mix|sped[ -]?up|slowed|reverb|nightcore|acoustic|akustik|demo|instrumental|karaoke|remaster(?:ed)?|edit|version|versiyon|versi[oó]n|versione|ver\.?|mono|stereo|extended|sessions?|performance|cover|re-?recorded|anniversary|deluxe|bonus|explicit|clean|official|audio|video|visuali[sz]er|lyrics?|hd|hq|4k|unplugged|canl[ıi]|en vivo|ao vivo|orijinal|original|live (?:at|from|in|on))\b|^live$|^(?:feat|ft|featuring|with|from|prod)\b/i;
+const VERSION_TAG = /\b(?:remix|mix|rework|remake|bootleg|mash[ -]?up|megamix|sped[ -]?up|slowed|reverb|nightcore|acoustic|akustik|acustica|demo|instrumental|karaoke|remaster(?:ed)?|edit|version|versiyon|versi[oó]n|versione|ver|mono|stereo|extended|sessions?|performance|cover|re[ -]?recorded|anniversary|deluxe|bonus|explicit|clean|official|audio|video|visuali[sz]er|lyrics?|hd|hq|4k|unplugged|canl[ıi]|en vivo|ao vivo|en directo|konser|orijinal|original|synthwave|vaporwave|retrowave|phonk|dubstep|hardstyle|techno|trance|lo[ -]?fi|8[ -]?bit|8d|a ?cappella|acapella|orchestral?|symphonic|medley|tribute|parody|rendition|live (?:at|from|in|on|concert|recording|version|versiyon))\b|^(?:live\b|rock|metal|punk|club|trap|drill|house|edm|reggae|jazz|bossa|piano|guitar|violin|cello|choir|classical|dj|vip|dub|flip)(?:\s+(?:version|versiyon|versi[oó]n|versione|ver|mix|remix|cover|edit|remake|rework|cut|take|session|edition|\d+))?$|^(?:live|feat|ft|featuring|with|from|prod)\b/i;
 
-// The song itself, without "(Remastered 2011)", "- Live at Wembley", "(Rock Versiyon)", "feat. Someone"
+// The song itself, without "(Remastered 2011)", "- Live at Wembley", "(Rock Versiyon)", "(prod. X)", "feat. Someone"
 function baseTitle(title) {
   let out = String(title || '')
-    .replace(/[([{]([^)\]}]*)[)\]}]/g, (all, inner) => (VERSION_TAG.test(inner.trim()) ? ' ' : all))
-    .replace(/\s+[-–—]\s+([^-–—]+)$/, (all, tail) => (VERSION_TAG.test(tail.trim()) ? '' : all))
-    .replace(/\s(?:feat\.?|ft\.?|featuring)\s.*$/i, '');
+    .replace(/[([{]([^)\]}]*)[)\]}]/g, (all, inner) => (VERSION_TAG.test(plain(inner)) ? ' ' : all))
+    .replace(/\s+[-–—]\s+([^-–—]+)$/, (all, tail) => (VERSION_TAG.test(plain(tail)) ? '' : all))
+    .replace(/\s(?:feat\.?|ft\.?|featuring|prod\.?)\s.*$/i, '');
   out = plain(out);
   return out || plain(title);
 }
@@ -127,7 +127,7 @@ function titlesMatch(a, b) {
 }
 
 const ARTIST_SPLIT = /\s*(?:,|&|\+|\/|;|\bfeat\.?(?=\s)|\bft\.?(?=\s)|\bfeaturing\b|\bwith\b|\band\b|\bx\b)\s*/i;
-const ARTIST_ALIASES = { ye: ['kanye west'], kanye: ['kanye west'], 'kanye west': ['ye', 'kanye'], 'p nk': ['pink'], pink: ['p nk'] };
+const ARTIST_ALIASES = { ye: ['kanye west'], kanye: ['kanye west'], 'kanye west': ['ye', 'kanye'], 'p nk': ['pink'], pink: ['p nk'], makaveli: ['2pac', 'tupac', 'makaveligodd'], '2pac': ['makaveli', 'tupac'] };
 const GENERIC_ARTIST_PARTS = new Set(['machine', 'creator', 'band', 'orchestra', 'ensemble', 'choir', 'project', 'experience', 'collective', 'quartet', 'trio', 'duo', 'friends', 'company', 'crew', 'gang', 'boys', 'girls', 'brothers', 'sisters']);
 const artistNames = (artist) => String(artist || '').split(ARTIST_SPLIT).map((n) => plain(n).replace(/^the /, '')).filter(Boolean);
 const primaryArtist = (artist) => artistNames(artist)[0] || plain(artist);
@@ -154,34 +154,224 @@ function artistsMatch(a, b) {
   return false;
 }
 
+function artistsClose(a, b) {
+  if (artistsMatch(a, b)) return true;
+  const x = primaryArtist(a).replace(/ /g, '');
+  const y = primaryArtist(b).replace(/ /g, '');
+  if (!x || !y) return false;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  return short.length >= 5 && (long.startsWith(short) || long.includes(short));
+}
+
 const songKey = (title, artist) => `${baseTitle(title).replace(/ /g, '')}|${primaryArtist(artist).replace(/ /g, '')}`;
 
 // ------------------------------------------------------------
-// Reading a song
+// Reading a song — Multi-source lyrics finder
 // ------------------------------------------------------------
-async function findLyrics(env, title, artist) {
-  const who = primaryArtist(artist);
-  const bare = baseTitle(String(title).replace(/[([{][^)\]}]*[)\]}]/g, ' '));
+const QURAN_ARTIST_HINT = /\b(?:quran|qur.?an|coran|kuran|koran|qari|recit|sheikh|shaykh|imam|mishary|mashary|afasy|alafasy|sudais|shuraim|abdul ?basit|husary|minshawi|ghamdi|muaiqly|dosari|ajmi|jibreel|islam|islamic|surah|surat)\b/i;
+const QURAN_TITLE_HINT = /^(?:surah|surat|sura|سوره|سورة|ayat)\b|\b(?:fatiha|faatiha|fatihah|baqara|baqarah|kursi|ikhlas|ikhlaas|falaq|kafirun|kaafiroon|kawthar|kausar|waqiah|waqia|kahf|mulk|yasin|yaseen|rahman|rahmaan|muzammil|muddathir|duha|inshirah|sharh|qadr|zalzalah|qariah|takathur|humazah|maun|masad|lahab|nasr|quraish|quraysh|buruj|tariq|alaq|tin|shams|layl|fajr|balad|ghashiyah|ghashiya|aala|infitar|mutaffifin|inshiqaq|abasa|naziat|naba|mursalat|qiyamah|maarij|haqqah|qalam|الفاتحه|البقره|يس|الرحمن|الملك|الكهف|الاخلاص|الفلق|الناس)\b/i;
+
+let QURAN_SURAHS = null;
+function surahStem(s) {
+  return plain(String(s || '').replace(/[([{][^)\]}]*[)\]}]/g, ' '))
+    .replace(/^(?:surah|surat|sura|سوره)\s+/, '')
+    .replace(/^(?:al|el|an|ar|as|at|az|ash|ad|aal i)\s+/, '')
+    .replace(/aa+/g, 'a').replace(/ee+/g, 'i').replace(/oo+/g, 'u').replace(/ou/g, 'u')
+    .replace(/ah$/g, 'a').replace(/h$/g, '').replace(/[^a-z\u0600-\u06ff]/g, '');
+}
+
+async function findQuranText(title, artist) {
+  const tPlain = plain(title);
+  if (!QURAN_ARTIST_HINT.test(plain(artist)) && !QURAN_TITLE_HINT.test(tPlain)) return '';
+  if (/kursi|الكرسي/.test(tPlain)) {
+    try {
+      const res = await fetch('https://api.alquran.cloud/v1/ayah/2:255/editions/quran-uthmani,en.sahih', { signal: AbortSignal.timeout(4500) });
+      if (res.ok) {
+        const d = await res.json();
+        const ar = d?.data?.[0]?.text || '';
+        const en = d?.data?.[1]?.text || '';
+        if (ar && en) return `${ar}\n${en}`;
+      }
+    } catch { /* fall through */ }
+  }
+  try {
+    if (!QURAN_SURAHS) {
+      const res = await fetch('https://api.alquran.cloud/v1/surah', { signal: AbortSignal.timeout(4500) });
+      if (res.ok) {
+        const d = await res.json();
+        if (Array.isArray(d?.data) && d.data.length) {
+          QURAN_SURAHS = d.data.map((s) => ({ num: s.number, stem: surahStem(s.englishName), ar: surahStem(s.name) }));
+        }
+      }
+    }
+    if (!QURAN_SURAHS) return '';
+    const stem = surahStem(title);
+    if (!stem || stem.length < 2) return '';
+    const hit = QURAN_SURAHS.find((s) => s.stem === stem || (s.ar && s.ar === stem));
+    if (!hit) return '';
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${hit.num}/editions/quran-uthmani,en.sahih`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return '';
+    const d = await res.json();
+    const arList = d?.data?.[0]?.ayahs || [];
+    const enList = d?.data?.[1]?.ayahs || [];
+    if (!arList.length) return '';
+    const lines = [];
+    for (let i = 0; i < Math.min(arList.length, 24); i += 1) {
+      if (arList[i]?.text) lines.push(arList[i].text.trim());
+      if (enList[i]?.text) lines.push(enList[i].text.trim());
+    }
+    return lines.join('\n').trim();
+  } catch { return ''; }
+}
+
+function decodeHtml(s) {
+  return String(s || '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
+}
+
+function extractGeniusLyrics(html) {
+  if (!html || !html.includes('data-lyrics-container')) return '';
+  const chunks = [];
+  const re = /<div[^>]*data-lyrics-container="true"[^>]*>([\s\S]*?)<\/div>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const cleaned = m[1]
+      .replace(/<div[^>]*data-exclude-from-selection="true"[^>]*>[\s\S]*?<\/div>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|li)>/gi, '\n')
+      .replace(/<[^>]+>/g, '');
+    chunks.push(decodeHtml(cleaned));
+  }
+  return chunks.join('\n').replace(/^\s*\[[^\]]+\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+async function findGeniusLyrics(title, artist) {
+  const bare = baseTitle(String(title).replace(/[([{][^)\]}]*[)\]}]/g, ' ')) || baseTitle(title);
+  const who = isUnknownArtist(artist) ? '' : primaryArtist(artist);
+  const queries = [...new Set([`${bare} ${who}`.trim(), bare].filter(Boolean))];
+  const headers = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', accept: 'application/json,text/html' };
+  for (const q of queries) {
+    try {
+      const res = await fetch(`https://genius.com/api/search/multi?q=${encodeURIComponent(q)}`, { headers, signal: AbortSignal.timeout(4000) });
+      if (!res.ok || !/json/i.test(res.headers.get('content-type') || '')) continue;
+      const data = await res.json();
+      const hits = (data?.response?.sections || [])
+        .filter((s) => s.type === 'song' || s.type === 'top_hit')
+        .flatMap((s) => s.hits || [])
+        .filter((h) => h.type === 'song' && h.result?.url)
+        .map((h) => h.result);
+      const distinctive = bare.length >= 10 || bare.split(' ').length >= 2;
+      const picked = hits.find((h) => titlesMatch(h.title, title) && artistsClose(h.primary_artist?.name || h.artist_names || '', artist))
+        || (distinctive ? hits.find((h) => baseTitle(h.title) === bare) : null);
+      if (!picked?.url) continue;
+      const page = await fetch(picked.url, { headers, signal: AbortSignal.timeout(4500) });
+      if (!page.ok) continue;
+      const lyrics = extractGeniusLyrics(await page.text());
+      if (lyrics.length > 60) return lyrics;
+    } catch { /* try next query */ }
+  }
+  return '';
+}
+
+async function findLyricsOvh(title, artist) {
+  if (isUnknownArtist(artist)) return '';
+  const bare = baseTitle(String(title).replace(/[([{][^)\]}]*[)\]}]/g, ' ')) || baseTitle(title);
+  try {
+    const res = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(primaryArtist(artist))}/${encodeURIComponent(bare)}`, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return '';
+    const data = await res.json();
+    const out = String(data?.lyrics || '').replace(/^Paroles de la chanson .+?\n/i, '').trim();
+    return out.length > 60 ? out : '';
+  } catch { return ''; }
+}
+
+async function findNetEaseLyrics(title, artist) {
+  const bare = baseTitle(String(title).replace(/[([{][^)\]}]*[)\]}]/g, ' ')) || baseTitle(title);
+  const who = isUnknownArtist(artist) ? '' : primaryArtist(artist);
+  try {
+    const res = await fetch(`https://music.163.com/api/search/get?s=${encodeURIComponent(`${bare} ${who}`.trim())}&type=1&limit=6`, {
+      headers: { 'user-agent': 'Mozilla/5.0', referer: 'https://music.163.com/' }, signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) return '';
+    const data = await res.json();
+    const songs = data?.result?.songs || [];
+    const hit = songs.find((s) => titlesMatch(s.name, title) && (s.artists || []).some((a) => artistsClose(a.name, artist)));
+    if (!hit?.id) return '';
+    const lr = await fetch(`https://music.163.com/api/song/lyric?id=${hit.id}&lv=1`, {
+      headers: { 'user-agent': 'Mozilla/5.0', referer: 'https://music.163.com/' }, signal: AbortSignal.timeout(4000)
+    });
+    if (!lr.ok) return '';
+    const ld = await lr.json();
+    const out = String(ld?.lrc?.lyric || '').replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim();
+    return out.length > 60 ? out : '';
+  } catch { return ''; }
+}
+
+async function findSoundCloudDescription(directUrl) {
+  if (!directUrl || !/^https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\//i.test(directUrl)) return '';
+  try {
+    const res = await fetch(directUrl, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(4500) });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const m = /"description"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(html);
+    if (!m) return '';
+    const desc = JSON.parse(`"${m[1]}"`).trim();
+    const lines = desc.split('\n').map((l) => l.trim()).filter((l) => l && !/^https?:\/\//i.test(l) && !/^(?:ig|insta|instagram|twitter|tiktok|spotify|apple|prod|mixed|mastered|follow|subscribe|download|buy|link|stream)\b/i.test(l));
+    return lines.length >= 6 && lines.join('\n').length >= 120 ? lines.join('\n') : '';
+  } catch { return ''; }
+}
+
+async function findLyrics(env, title, artist, directUrl = '') {
+  // 1. Official Quran text for any Quran Surah / Ayat al-Kursi
+  const quran = await findQuranText(title, artist);
+  if (quran.length > 40) return quran;
+
+  // 2. LRCLIB (strict artist+title first, then relaxed title match for reciters/compilations/SoundCloud aliases)
+  const who = isUnknownArtist(artist) ? '' : primaryArtist(artist);
+  const bare = baseTitle(String(title).replace(/[([{][^)\]}]*[)\]}]/g, ' ')) || baseTitle(title);
   const ask = async (query) => {
-    const res = await fetch(`${env.LYRICS_API || 'https://lrclib.net'}/api/${query}`, { headers: { 'user-agent': 'acewave-reader/2.0' }, signal: AbortSignal.timeout(9000) });
+    const res = await fetch(`${env.LYRICS_API || 'https://lrclib.net'}/api/${query}`, { headers: { 'user-agent': 'acewave-reader/2.0' }, signal: AbortSignal.timeout(6500) });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Lyrics ${res.status}`);
     return res.json();
   };
   const lyricsOf = (r) => String(r?.plainLyrics || r?.syncedLyrics || '').replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim();
-  const fits = (r) => lyricsOf(r).length > 40 && titlesMatch(r.trackName, title) && artistsMatch(r.artistName, artist);
+  const fitsStrict = (r) => lyricsOf(r).length > 40 && titlesMatch(r.trackName, title) && artistsClose(r.artistName, artist);
+  const distinctive = bare.length >= 10 || bare.split(' ').length >= 2;
+  const fitsRelaxed = (r) => lyricsOf(r).length > 60 && (baseTitle(r.trackName) === bare || titlesMatch(r.trackName, title)) && (isUnknownArtist(artist) || distinctive);
   const tries = [
-    `search?track_name=${encodeURIComponent(baseTitle(title))}&artist_name=${encodeURIComponent(who)}`,
-    `search?q=${encodeURIComponent(`${baseTitle(title)} ${who}`)}`,
-    ...(bare && bare !== baseTitle(title) ? [`search?q=${encodeURIComponent(`${bare} ${who}`)}`] : [])
+    ...(who ? [`search?track_name=${encodeURIComponent(baseTitle(title))}&artist_name=${encodeURIComponent(who)}`, `search?q=${encodeURIComponent(`${baseTitle(title)} ${who}`)}`] : []),
+    ...(bare && bare !== baseTitle(title) ? [`search?q=${encodeURIComponent(`${bare} ${who}`.trim())}`] : []),
+    `search?q=${encodeURIComponent(bare)}`
   ];
-  for (const query of tries) {
-    const rows = await ask(query);
-    // The plain version of a song is the one most uploads agree on, never the shortest cut or a false instrumental
-    const hits = (Array.isArray(rows) ? rows : []).filter(fits).sort((a, b) => plain(a.trackName).length - plain(b.trackName).length);
-    if (!hits.length) continue;
-    const same = hits.filter((h) => plain(h.trackName).length === plain(hits[0].trackName).length).sort((a, b) => lyricsOf(a).length - lyricsOf(b).length);
-    if (same.length) return lyricsOf(same[same.length >> 1]);
+  let relaxedFallback = '';
+  for (const query of [...new Set(tries)]) {
+    let rows = null;
+    try { rows = await ask(query); } catch { continue; }
+    const list = Array.isArray(rows) ? rows : [];
+    const hits = list.filter(fitsStrict).sort((a, b) => plain(a.trackName).length - plain(b.trackName).length);
+    if (hits.length) {
+      const same = hits.filter((h) => plain(h.trackName).length === plain(hits[0].trackName).length).sort((a, b) => lyricsOf(a).length - lyricsOf(b).length);
+      if (same.length) return lyricsOf(same[same.length >> 1]);
+    }
+    if (!relaxedFallback) {
+      const loose = list.filter(fitsRelaxed).sort((a, b) => lyricsOf(b).length - lyricsOf(a).length);
+      if (loose.length) relaxedFallback = lyricsOf(loose[0]);
+    }
+  }
+  if (relaxedFallback) return relaxedFallback;
+
+  // 3. Parallel secondary lyrics databases (Genius + lyrics.ovh + NetEase + SoundCloud description)
+  const extras = await Promise.allSettled([
+    findGeniusLyrics(title, artist),
+    findLyricsOvh(title, artist),
+    findNetEaseLyrics(title, artist),
+    findSoundCloudDescription(directUrl)
+  ]);
+  for (const r of extras) {
+    if (r.status === 'fulfilled' && r.value && r.value.length > 60) return r.value;
   }
   return '';
 }
@@ -233,7 +423,7 @@ async function runModel(env, messages, attempt) {
 
 // Turns the answer into the shape the app shows, applying deterministic 5-dimension calibration guardrails
 const SCALE = /truly mixed|gently sad|leans? heavy|leaning good|rough edges|small catch|noticeable flaws|rock bottom|(?:strongly|deeply|spotless).*uplifting|clearly positive|good energy/i;
-function shape(raw, words) {
+function shape(raw, words, { fromKnowledge = false } = {}) {
   const rawScore = range(raw.score, 1, 100);
   const message = text(raw.message, 600);
   if (rawScore === null || message.length < 30) throw new Error('Incomplete reading');
@@ -251,11 +441,22 @@ function shape(raw, words) {
     hype: Boolean(raw.flags.hype)
   } : {};
   const score = dims ? calibrateScore({ rawScore, ...dims, flags }) : rawScore;
-  const sheet = new Map(words.split('\n').map((l) => [plain(l), l.trim()]));
+  const sheet = new Map(words ? words.split('\n').map((l) => [plain(l), l.trim()]) : []);
   const seen = new Set();
   const lines = (Array.isArray(raw.lines) ? raw.lines : []).map((l) => ({ line: text(l?.line, 200), up: /up/i.test(l?.side), why: text(l?.why, 320) }))
-    .filter((l) => { const key = plain(l.line); const real = key && ([...sheet.keys()].some((s) => s && (s === key || (key.length > 8 && s.includes(key)))) || plain(words).includes(key)); if (!real || !l.why || seen.has(key)) return false; seen.add(key); return true; })
-    .slice(0, 3).map((l) => ({ line: sheet.get(plain(l.line)) || l.line, impact: l.up ? 'high' : 'low', why: l.why }));
+    .filter((l) => {
+      const key = plain(l.line);
+      if (!key || !l.why || seen.has(key)) return false;
+      if (fromKnowledge) {
+        if (l.line.length < 6 || l.why.length < 12) return false;
+      } else {
+        const real = [...sheet.keys()].some((s) => s && (s === key || (key.length > 8 && s.includes(key)))) || plain(words).includes(key);
+        if (!real) return false;
+      }
+      seen.add(key);
+      return true;
+    })
+    .slice(0, fromKnowledge ? 2 : 3).map((l) => ({ line: sheet.get(plain(l.line)) || l.line, impact: l.up ? 'high' : 'low', why: l.why }));
   const points = (list) => (Array.isArray(list) ? list : [list]).map((p) => text(p, 300)).filter((p) => p.length > 8 && !/^none\b/i.test(p)).slice(0, 3);
   const label = text(raw.label, 60).replace(/[.!]+$/, '');
   const themes = (Array.isArray(raw.themes) ? raw.themes : []).map((t) => String(t).toLowerCase().trim()).filter((t) => THEMES.includes(t)).slice(0, 3);
@@ -263,7 +464,8 @@ function shape(raw, words) {
   return {
     auraScore: score, ...(dims ? { dimensions: dims, flags } : {}), verdictLabel: SCALE.test(label) ? '' : label, summary: message, lyricExamples: lines, positiveParts: points(raw.up), negativeParts: points(raw.down),
     emotionalResidue: text(raw.after, 320), manifestation: text(raw.often, 260), takeaway: text(raw.advice, 320),
-    meters: { weight: range(raw.weight, 1, 99), lift: range(raw.lift, 1, 99), strain: range(raw.strain, 1, 99) }, themes, ...(dark ? { dark } : {})
+    meters: { weight: range(raw.weight, 1, 99), lift: range(raw.lift, 1, 99), strain: range(raw.strain, 1, 99) }, themes, ...(dark ? { dark } : {}),
+    ...(fromKnowledge ? { engine: 'ACEWAVE AI, deep knowledge', confidence: 'fair' } : {})
   };
 }
 
@@ -273,36 +475,74 @@ async function readSong(request, env, ctx, cors) {
   const body = await request.json().catch(() => null);
   const title = text(body?.title, 120);
   const artist = text(body?.artist, 120);
-  const song = songKey(title, artist);
-  if (!title || !artist || song.startsWith('|') || song.endsWith('|')) return json({ error: 'song' }, 400, cors);
+  const directUrl = typeof body?.directUrl === 'string' ? body.directUrl.trim().slice(0, 400) : '';
+  const pastedLyrics = typeof body?.lyrics === 'string' ? body.lyrics.trim().slice(0, 6000) : '';
+  const song = songKey(title, artist || 'unknown');
+  if (!title || (!pastedLyrics && (!artist || song.startsWith('|') || song.endsWith('|')))) return json({ error: 'song' }, 400, cors);
   const place = `${EDITION}:${song}`.slice(0, 500);
-  const held = env.READINGS ? await env.READINGS.get(place, 'json').catch(() => null) : MEM_CACHE.get(place) || null;
-  if (held) return json(held, 200, cors);
-  if (body.peek) return json({ error: 'unread' }, 404, cors);
+  if (!pastedLyrics) {
+    const held = env.READINGS ? await env.READINGS.get(place, 'json').catch(() => null) : MEM_CACHE.get(place) || null;
+    if (held) return json(held, 200, cors);
+    if (body.peek) return json({ error: 'unread' }, 404, cors);
+  }
   if (env.LIMIT) {
     const { success } = await env.LIMIT.limit({ key: request.headers.get('cf-connecting-ip') || 'unknown' });
     if (!success) return json({ error: 'busy' }, 429, cors);
   }
-  let lyrics = '';
-  try { lyrics = await findLyrics(env, title, artist); } catch { return json({ error: 'busy' }, 503, cors); }
-  const words = [...new Set(lyrics.split('\n').map((l) => l.trim()).filter(Boolean))].join('\n').slice(0, 4200);
-  if (words.length < 60) return json({ error: 'words' }, 404, cors);
-  const ref = SCORES[song] ?? null;
-  const messages = [
-    { role: 'system', content: PROMPT },
-    { role: 'user', content: `Read "${title}" by ${artist}.${ref === null ? '' : ` Reference baseline from our catalog is around ${ref}, but judge honestly from the lyrics and the 5 dimensions.`}\n\n<lyrics>\n${words.replace(/<\/?lyrics>/gi, '')}\n</lyrics>` }
-  ];
-  let reading = null;
-  for (let attempt = 0; attempt < 2 && !reading; attempt++) {
-    let answer;
-    // The free daily allowance ends with an error here, never with a bill. The app then reads the song on the phone.
-    try { answer = await runModel(env, messages, attempt); } catch { return json({ error: 'resting' }, 503, cors); }
-    try { reading = shape(findJson(answer), words); } catch { /* asked once more */ }
+  let lyrics = pastedLyrics;
+  if (!lyrics) {
+    try { lyrics = await findLyrics(env, title, artist, directUrl); } catch { lyrics = ''; }
   }
-  if (!reading) return json({ error: 'unclear' }, 502, cors);
-  MEM_CACHE.set(place, reading);
-  if (env.READINGS) ctx.waitUntil(env.READINGS.put(place, JSON.stringify(reading)).catch(() => {}));
-  return json(reading, 200, cors);
+  const words = [...new Set(lyrics.split('\n').map((l) => l.trim()).filter(Boolean))].join('\n').slice(0, 4200);
+  const ref = SCORES[song] ?? null;
+
+  // Path A: We have the real lyrics (from Quran API, LRCLIB, Genius, lyrics.ovh, NetEase, SoundCloud, or user-pasted)
+  if (words.length >= 60) {
+    const messages = [
+      { role: 'system', content: PROMPT },
+      { role: 'user', content: `Read "${title}" by ${artist || 'Unknown Artist'}.${ref === null ? '' : ` Reference baseline from our catalog is around ${ref}, but judge honestly from the lyrics and the 5 dimensions.`}\n\n<lyrics>\n${words.replace(/<\/?lyrics>/gi, '')}\n</lyrics>` }
+    ];
+    let reading = null;
+    for (let attempt = 0; attempt < 2 && !reading; attempt++) {
+      let answer;
+      // The free daily allowance ends with an error here, never with a bill. The app then reads the song on the phone.
+      try { answer = await runModel(env, messages, attempt); } catch { return json({ error: 'resting' }, 503, cors); }
+      try { reading = shape(findJson(answer), words); } catch { /* asked once more */ }
+    }
+    if (!reading) return json({ error: 'unclear' }, 502, cors);
+    if (!pastedLyrics) {
+      MEM_CACHE.set(place, reading);
+      if (env.READINGS) ctx.waitUntil(env.READINGS.put(place, JSON.stringify(reading)).catch(() => {}));
+    }
+    return json(reading, 200, cors);
+  }
+
+  // Path B: No lyrics database returned a sheet — ask the AI honestly whether it genuinely knows this track/text.
+  // Never guess from the title alone or fabricate lyrics for an obscure/unknown track.
+  const knowledgeMessages = [
+    {
+      role: 'system',
+      content: `${PROMPT}\n\nSPECIAL RULE WHEN NO LYRICS SHEET WAS FETCHED:\n- First decide honestly whether you GENUINELY know the real lyrics/text, themes, and meaning of this specific song, recitation, prayer, hymn, or track (not guessing from the title!).\n- If you do NOT genuinely know this specific track (for example, an obscure underground/SoundCloud track you have never heard), reply ONLY with: {"known":false}\n- If you DO genuinely know it well (e.g. a known song in any language, a famous prayer/surah/hymn, or a recognized track by a known artist), include "known":true alongside the full JSON reading. In "lines", include 1 to 3 iconic authentic lines ONLY if you are 100% certain of the exact wording; otherwise set "lines":[]. NEVER invent fake lyrics.`
+    },
+    {
+      role: 'user',
+      content: `No lyric sheet was found in our databases for "${title}" by ${artist}.${ref === null ? '' : ` Reference baseline from our catalog is around ${ref}.`}\nDo you genuinely know this specific song or text? If yes, return {"known":true, ...full ACEWAVE JSON reading}. If not, return {"known":false}.`
+    }
+  ];
+  let knowledgeReading = null;
+  for (let attempt = 0; attempt < 2 && !knowledgeReading; attempt++) {
+    let answer;
+    try { answer = await runModel(env, knowledgeMessages, attempt); } catch { return json({ error: 'resting' }, 503, cors); }
+    try {
+      const parsed = findJson(answer);
+      if (parsed && parsed.known === false) return json({ error: 'words' }, 404, cors);
+      if (parsed && parsed.known === true) knowledgeReading = shape(parsed, '', { fromKnowledge: true });
+    } catch { /* try once more */ }
+  }
+  if (!knowledgeReading) return json({ error: 'words' }, 404, cors);
+  MEM_CACHE.set(place, knowledgeReading);
+  if (env.READINGS) ctx.waitUntil(env.READINGS.put(place, JSON.stringify(knowledgeReading)).catch(() => {}));
+  return json(knowledgeReading, 200, cors);
 }
 
 // ------------------------------------------------------------

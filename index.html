@@ -4430,7 +4430,7 @@ Ziv Zaifman|86h A Million Dreams
     let text = String(title || '')
       .replace(/[([{]([^)\]}]*)[)\]}]/g, (all, inner) => (VERSION_TAG.test(plain(inner)) ? ' ' : all))
       .replace(/\s+[-–—]\s+([^-–—]+)$/, (all, tail) => (VERSION_TAG.test(plain(tail)) ? '' : all))
-      .replace(/\s(?:feat\.?|ft\.?|featuring)\s.*$/i, '');
+      .replace(/\s(?:feat\.?|ft\.?|featuring|prod\.?)\s.*$/i, '');
     text = plain(text);
     return text || plain(title);
   }
@@ -12330,9 +12330,9 @@ Reply with JSON only, using exactly these keys:
     const lock = canRecompute ? null : known ? { score: known.score, themes: known.lock?.themes || known.saved?.fullAnalysis?.themes || [] } : Number(track.lockedScore) ? { score: Number(track.lockedScore) } : null;
     const written = curated && (curated.kind === 'vault' || toldOf(curated.entry.title, curated.entry.artist));
     await server.ready;
-    const deeper = server.reader && !written && !lyricsText && !isUnknownArtist(track.artist);
+    const deeper = server.reader && (!written || Boolean(lyricsText)) && (!isUnknownArtist(track.artist) || Boolean(lyricsText));
     if (lock && saved && saved.auraScore === lock.score && !fresh && !lyricsText && !(deeper && saved.engine !== DEEP_READ && !saved.pasted)) return saved;
-    const reads = deeper ? server.read(track).catch(() => null) : null;
+    const reads = deeper ? server.read(track, { lyrics: lyricsText }).catch(() => null) : null;
     if (deeper && lock && saved && saved.auraScore === lock.score && !fresh && !(await reads)) return saved;
 
     onStep('lyrics');
@@ -14877,14 +14877,21 @@ void main(){
     const s = {
       reader: false, plans: null, ask,
       // One request per song, shared by the search list and the reading page
-      read(track, { peek = false } = {}) {
-        const key = songKey(track.title, track.artist);
-        if (readings.has(key)) return readings.get(key);
-        if (!s.reader || (!peek && Date.now() < restUntil)) return Promise.reject(new Error('Resting'));
-        const reading = ask('read', { title: songName(track.title), artist: track.artist, ...(peek ? { peek } : {}) }, 28000);
-        readings.set(key, reading);
+      read(track, { peek = false, lyrics = '' } = {}) {
+        const key = songKey(track.title, track.artist || 'unknown');
+        if (!lyrics && readings.has(key)) return readings.get(key);
+        if (!s.reader || (!peek && !lyrics && Date.now() < restUntil)) return Promise.reject(new Error('Resting'));
+        const payload = {
+          title: songName(track.title),
+          artist: track.artist || '',
+          ...(track.directUrl ? { directUrl: track.directUrl } : {}),
+          ...(lyrics ? { lyrics } : {}),
+          ...(peek ? { peek } : {})
+        };
+        const reading = ask('read', payload, 34000);
+        if (!lyrics) readings.set(key, reading);
         reading.catch((err) => {
-          readings.delete(key);
+          if (!lyrics) readings.delete(key);
           if (err.message === 'resting') restUntil = Date.now() + 15 * 60000; else if (err.message === 'busy') restUntil = Date.now() + 20000;
         });
         return reading;
