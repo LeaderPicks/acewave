@@ -13,8 +13,8 @@ import { Firestore } from '@google-cloud/firestore';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
 const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || 'acewave-db';
-const EDITION = 'v2';
-const COLLECTION = 'readings_v2';
+const EDITION = 'v3';
+const COLLECTION = 'readings_v3';
 
 // Load static assets into memory once for fast serving
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
@@ -282,17 +282,16 @@ async function computeServerReading(title, artist) {
     const rawRead = ENGINE.readSong(lyrics.text);
     if (ENGINE.isForeign(rawRead)) {
       const tr = await ENGINE.translateLyricsToEnglish(lyrics.text).catch(() => null);
-      if (tr?.text) {
-        const trRead = ENGINE.readSong(tr.text);
-        const { score, confidence, dimensions } = ENGINE.scoreSong(trRead, title);
-        const r = ENGINE.readWithLyrics({
-          ...track, score, acts: ENGINE.rankActs(trRead),
-          engine: 'ACEWAVE Cloud, 5-dimension calibrated', confidence
-        }, trRead);
-        r.lyricExamples = ENGINE.mapTranslatedQuotes(r.lyricExamples, tr);
-        r.dimensions = dimensions;
-        return ENGINE.completeReading(r, track);
-      }
+      if (!tr?.text) return null; // never return or cache an untranslated "Not in English" reading
+      const trRead = ENGINE.readSong(tr.text);
+      const { score, confidence, dimensions } = ENGINE.scoreSong(trRead, title);
+      const r = ENGINE.readWithLyrics({
+        ...track, score, acts: ENGINE.rankActs(trRead),
+        engine: 'ACEWAVE Cloud, 5-dimension calibrated', confidence
+      }, trRead);
+      r.lyricExamples = ENGINE.mapTranslatedQuotes(r.lyricExamples, tr);
+      r.dimensions = dimensions;
+      return ENGINE.completeReading(r, track);
     }
     const { score, confidence, dimensions } = ENGINE.scoreSong(rawRead, title);
     const r = ENGINE.readWithLyrics({

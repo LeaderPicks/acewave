@@ -184,6 +184,18 @@ if (bgLyrics.text) {
   }
 }
 
+// Test C2: Arabic song (Yumain O Leila by JadaL) — must translate and score with real Arabic quotes
+const arLyrics = await T.findLyrics('Yumain O Leila', 'JadaL', 9000);
+check('Yumain O Leila (Arabic) returns sung lyrics', Boolean(arLyrics.text && arLyrics.text.length > 200), `len=${arLyrics.text?.length || 0}`);
+if (arLyrics.text) {
+  const arTr = await T.translateLyricsToEnglish(arLyrics.text);
+  check('Yumain O Leila translates from Arabic to English', Boolean(arTr?.text), `lang=${arTr?.lang}`);
+  if (arTr?.text) {
+    const arScored = T.scoreSong(T.readSong(arTr.text), 'Yumain O Leila');
+    check('Live on-device scoreSong(Yumain O Leila) produces real non-50 heartbreak reading', arScored.score !== 50 && arScored.score >= 30 && arScored.score <= 60, `score=${arScored.score}`);
+  }
+}
+
 // Test D: True instrumental handling (no bogus 66 / "Permission to do nothing" on neutral/dark tracks)
 const instNeutral = T.readOnDevice({ title: 'Track 04 (Instrumental)', artist: 'Studio Band' }, { text: '', instrumental: true });
 check('Neutral instrumental does not say "Permission to do nothing" or score 66', instNeutral.auraScore === 55 && !/permission to do nothing/i.test(instNeutral.verdictLabel), `score=${instNeutral.auraScore}, label="${instNeutral.verdictLabel}"`);

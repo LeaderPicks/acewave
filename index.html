@@ -2605,8 +2605,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
     queue: 'acewave_queue_v2',
     playlists: 'acewave_playlists_v3',
     links: 'acewave_direct_links_v6',
-    scores: 'acewave_canonical_scores_v4',
-    locks: 'acewave_locked_scores_v3',
+    scores: 'acewave_canonical_scores_v5',
+    locks: 'acewave_locked_scores_v4',
     history: 'acewave_history_v1',
     platform: 'acewave_platform_v1',
     player: 'acewave_player_v1',
@@ -2637,7 +2637,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   };
 
   // Readings from before the scoring rules changed explain numbers that no longer apply
-  ['acewave_canonical_scores_v1', 'acewave_canonical_scores_v2', 'acewave_canonical_scores_v3', 'acewave_locked_scores_v1', 'acewave_locked_scores_v2'].forEach(store.remove);
+  ['acewave_canonical_scores_v1', 'acewave_canonical_scores_v2', 'acewave_canonical_scores_v3', 'acewave_canonical_scores_v4', 'acewave_locked_scores_v1', 'acewave_locked_scores_v2', 'acewave_locked_scores_v3'].forEach(store.remove);
 
   function loadPlaylists() {
     const clean = (list) => (Array.isArray(list) ? list : [])
@@ -12173,27 +12173,74 @@ Reply with JSON only, using exactly these keys:
         if (unique.length >= 75) break;
       }
       const chunks = [];
-      for (let i = 0; i < unique.length; i += 15) chunks.push(unique.slice(i, i + 15));
+      for (let i = 0; i < unique.length; i += 10) chunks.push(unique.slice(i, i + 10));
       let lang = '';
+      const guessLang = (s) => {
+        if (/[\p{Script=Arabic}]/u.test(s)) return 'ar';
+        if (/[\p{Script=Hebrew}]/u.test(s)) return 'he';
+        if (/[\p{Script=Cyrillic}]/u.test(s)) return 'ru';
+        if (/[\p{Script=Hangul}]/u.test(s)) return 'ko';
+        if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s)) return 'ja';
+        if (/[\p{Script=Han}]/u.test(s)) return 'zh';
+        if (/[\p{Script=Greek}]/u.test(s)) return 'el';
+        if (/[\p{Script=Devanagari}]/u.test(s)) return 'hi';
+        if (/[\p{Script=Thai}]/u.test(s)) return 'th';
+        if (/[ğşıİĞŞçÇöÖüÜ]/.test(s)) return 'tr';
+        if (/[ñ¡¿áéíóú]/i.test(s)) return 'es';
+        return 'auto';
+      };
+      const translateChunk = async (chunk) => {
+        const joinedIn = chunk.join('\n');
+        // 1. clients5.google.com (works reliably from Cloud Run datacenter IPs and browsers)
+        const c5 = await request(`https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=en&q=${encodeURIComponent(joinedIn)}`, {
+          timeout: 6000
+        }).catch(() => null);
+        if (Array.isArray(c5) && Array.isArray(c5[0]) && typeof c5[0][0] === 'string') {
+          const detected = typeof c5[0][1] === 'string' ? c5[0][1] : '';
+          return { chunk, lines: c5[0][0].split('\n').map((s) => s.trim()), lang: detected };
+        }
+        // 2. translate.googleapis.com (fast browser fallback)
+        const gtx = await request('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: new URLSearchParams({ q: joinedIn }).toString(),
+          timeout: 5500
+        }).catch(() => null);
+        if (Array.isArray(gtx) && Array.isArray(gtx[0])) {
+          const joined = gtx[0].map((seg) => (Array.isArray(seg) ? seg[0] || '' : '')).join('');
+          return { chunk, lines: joined.split('\n').map((s) => s.trim()), lang: typeof gtx[2] === 'string' ? gtx[2] : '' };
+        }
+        // 3. MyMemory API fallback (splits cleanly under 450 chars per call)
+        const src = guessLang(joinedIn);
+        if (src !== 'auto') {
+          const outLines = [];
+          let batch = [];
+          let len = 0;
+          const flush = async () => {
+            if (!batch.length) return;
+            const mm = await request(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(batch.join('\n'))}&langpair=${src}|en`, { timeout: 6000 }).catch(() => null);
+            const t = mm?.responseData?.translatedText || '';
+            const split = t.split('\n').map((s) => s.trim());
+            batch.forEach((orig, idx) => outLines.push(split[idx] || orig));
+            batch = []; len = 0;
+          };
+          for (const line of chunk) {
+            if (len + line.length + 1 > 420 && batch.length) await flush();
+            batch.push(line); len += line.length + 1;
+          }
+          await flush();
+          if (outLines.length === chunk.length) return { chunk, lines: outLines, lang: src };
+        }
+        return null;
+      };
       const origToEn = new Map();
       const enToOrig = new Map();
       const pairs = [];
-      const parts = await Promise.all(chunks.map(async (chunk) => {
-        const data = await request('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-          body: new URLSearchParams({ q: chunk.join('\n') }).toString(),
-          timeout: 5500
-        }).catch(() => null);
-        if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
-        if (!lang && typeof data[2] === 'string') lang = data[2];
-        const joined = data[0].map((seg) => (Array.isArray(seg) ? seg[0] || '' : '')).join('');
-        const lines = joined.split('\n').map((s) => s.trim());
-        return { chunk, lines, lang: typeof data[2] === 'string' ? data[2] : '' };
-      }));
+      const parts = await Promise.all(chunks.map(translateChunk));
       let ok = 0;
       for (const part of parts) {
         if (!part) continue;
+        if (!lang && part.lang) lang = part.lang;
         const partLang = part.lang || lang;
         for (let i = 0; i < part.chunk.length; i += 1) {
           const orig = part.chunk[i];
@@ -12271,11 +12318,12 @@ Reply with JSON only, using exactly these keys:
 
     const deep = await reads;
     const pinnedScore = curated && ['vault', 'library'].includes(curated.kind) ? curated.score : null;
-    if (deep) {
+    const usableDeep = deep && !deep.foreign && !/not in english/i.test(deep.summary || '');
+    if (usableDeep) {
       const deepScore = pinnedScore ?? (deep.dimensions ? calibrateScore({ rawScore: Number(deep.auraScore), ...deep.dimensions, flags: deep.flags || {} }) : Math.round(clamp(Number(deep.auraScore), 1, 100)));
       reading = {
-        ...deep, auraScore: deepScore, engine: DEEP_READ, confidence: 'solid',
-        lyricExamples: lyrics.text ? checkQuotes(deep.lyricExamples, lyrics.text, deepScore, seedOf(songKey(track.title, track.artist)), true) : deep.lyricExamples,
+        ...deep, auraScore: deepScore, engine: deep.engine || DEEP_READ, confidence: deep.confidence || 'solid',
+        lyricExamples: lyrics.text && !(deep.lyricExamples || []).length ? checkQuotes(deep.lyricExamples, lyrics.text, deepScore, seedOf(songKey(track.title, track.artist)), true) : deep.lyricExamples,
         ...(curated ? { hz: local.hz } : {})
       };
     // Vault readings written by hand stay exactly as they were written
