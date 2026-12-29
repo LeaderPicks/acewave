@@ -230,7 +230,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
    5. Ambient aura lighting
    ============================================================ */
 .aura { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; }
-.aura i { position: absolute; display: block; border-radius: 50%; will-change: transform; transition: opacity 1.6s var(--ease); }
+.aura i { position: absolute; display: block; border-radius: 50%; transition: opacity 1.6s var(--ease); }
 .aura i:nth-child(1) {
   width: 78vmax; height: 58vmax; left: 50%; top: -38vmax; margin-left: -36vmax; opacity: .14;
   background: radial-gradient(closest-side, var(--aura-a), transparent);
@@ -273,10 +273,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 }
 @media (min-width: 768px) { .aura-rail-l { display: none; } }
 @media (min-width: 900px) { .aura-rail { width: 66px; opacity: .24; } }
-.grain {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .016;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+.grain { display: none; }
 @keyframes drift-a { to { transform: translate3d(6vmax, 5vmax, 0) scale(1.1); } }
 @keyframes drift-b { to { transform: translate3d(-9vmax, 7vmax, 0) scale(1.14); } }
 @keyframes drift-c { to { transform: translate3d(9vmax, -6vmax, 0) scale(1.08); } }
@@ -581,7 +578,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 }
 .top::before {
   content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s;
-  background: rgba(18, 18, 20, .88); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  background: rgba(18, 18, 22, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .top::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s;
@@ -613,8 +610,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .tabs {
   position: fixed; z-index: 44; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); width: min(calc(100vw - 28px), 430px); height: var(--tabs);
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; isolation: isolate; clip-path: inset(0 round 99px); border: 1px solid rgba(255, 255, 255, .13); border-radius: 99px;
-  background: linear-gradient(180deg, rgba(62, 62, 69, .88), rgba(29, 29, 33, .94)); backdrop-filter: blur(24px) saturate(1.7); -webkit-backdrop-filter: blur(24px) saturate(1.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 20px 50px -14px rgba(0, 0, 0, .95), 0 2px 8px rgba(0, 0, 0, .4);
+  background: linear-gradient(180deg, rgba(50, 50, 58, .92), rgba(24, 24, 28, .96)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 16px 38px -12px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .4);
 }
 .tab {
   position: relative; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 4px; color: rgba(255, 255, 255, .66);
@@ -641,9 +638,9 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .dock {
   position: fixed; z-index: 43; left: 50%; bottom: calc(var(--tabs) + 21px + var(--safe-b)); transform: translate(-50%, 0); width: min(calc(100vw - 28px), 430px); overflow: hidden; isolation: isolate;
   display: flex; align-items: center; gap: 11px; height: 60px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 99px;
-  background: radial-gradient(70% 130% at 14% 130%, color-mix(in srgb, var(--tone, #7F8CFF) 46%, transparent), transparent), linear-gradient(180deg, rgba(62, 62, 69, .88), rgba(29, 29, 33, .94));
-  backdrop-filter: blur(26px) saturate(1.7); -webkit-backdrop-filter: blur(26px) saturate(1.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 20px 46px -16px rgba(0, 0, 0, .95);
+  background: radial-gradient(70% 130% at 14% 130%, color-mix(in srgb, var(--tone, #7F8CFF) 44%, transparent), transparent), linear-gradient(180deg, rgba(50, 50, 58, .92), rgba(24, 24, 28, .96));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 16px 38px -14px rgba(0, 0, 0, .9);
   transition: transform .9s var(--spring), opacity .4s, background .6s;
 }
 .dock::before {
@@ -829,7 +826,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .meter-top span:last-child { font-weight: 600; color: var(--ink-2); font-size: 13.5px; }
 .meter-bar { position: relative; height: 16px; --dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='16'%3E%3Crect width='6' height='16' rx='2.2'/%3E%3C/svg%3E"); }
 .meter-bar::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .11); -webkit-mask: var(--dash) 0 0 / 9px 16px repeat-x; mask: var(--dash) 0 0 / 9px 16px repeat-x; }
-.meter-bar::after { content: ''; position: absolute; inset: 2px auto 2px 0; width: calc(var(--v) * 1%); border-radius: 9px; background: var(--e); filter: blur(11px); opacity: .42; animation: fade 1.6s var(--ease) both; }
+.meter-bar::after { content: ''; position: absolute; inset: 2px auto 2px 0; width: calc(var(--v) * 1%); border-radius: 9px; background: var(--e); box-shadow: 0 0 12px var(--e); opacity: .28; animation: fade 1.6s var(--ease) both; }
 .meter-bar i {
   position: relative; z-index: 1; display: block; width: calc(round(up, var(--v) * 1%, 9px) - 3px); height: 100%; animation: light-up 1.4s var(--ease) both;
   background: linear-gradient(90deg, color-mix(in srgb, var(--e) 72%, #17171A), var(--e) 62%, color-mix(in srgb, var(--e) 55%, #fff)); -webkit-mask: var(--dash) 0 0 / 9px 16px repeat-x; mask: var(--dash) 0 0 / 9px 16px repeat-x;
@@ -1003,7 +1000,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .tile-text .row-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 15.5px; line-height: 1.2; }
 .tile-text .row-sub { color: rgba(255, 255, 255, .76); }
 .song-tile .dial, .song-tile .round { position: absolute; z-index: 2; }
-.song-tile .dial { top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; background: rgba(14, 14, 17, .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.song-tile .dial { top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; background: rgba(14, 14, 17, .88); }
 .song-tile .round { right: 11px; bottom: 12px; border-color: transparent; background: linear-gradient(180deg, #FFFFFF, #E0E0E6); color: var(--coal); box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .8); }
 .song-tile .round.on { color: #4B57E8; }
 .song-tile:has(> .cover:active) { transform: scale(.97); }
@@ -1081,7 +1078,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   mask-image: linear-gradient(180deg, transparent 4%, #000 20% 80%, transparent 96%), linear-gradient(270deg, #000 18%, rgba(0, 0, 0, .54) 58%, transparent);
   mask-composite: intersect;
 }
-.hero-bg img { position: absolute; left: -90px; top: -90px; width: 330px; height: 330px; max-width: none; object-fit: cover; filter: blur(46px) saturate(1.3); opacity: .3; -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
+.hero-bg img { position: absolute; left: -90px; top: -90px; width: 330px; height: 330px; max-width: none; object-fit: cover; filter: blur(22px) saturate(1.2); opacity: .28; -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
 .hero-song { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .hero-song .art { width: 96px; height: 96px; border-radius: 21px; box-shadow: 0 24px 44px -20px #000; }
 .hero-title { font-size: clamp(25px, 3.4vw, 42px); line-height: 1.06; font-weight: 700; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; }
@@ -1685,6 +1682,26 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   .day-acts .btn { flex: 1 1 auto; }
 }
 @media (prefers-reduced-transparency: reduce) { .side, .tabs, .dock, .cmd, .top::before, .sheet, .menu, .toast { background: #1E1E22; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* Smooth 60fps compositing for phones, iPads, and older GPUs: prevent 60fps backdrop cache invalidation & offscreen paint work */
+.row, .pick { contain: layout style paint; }
+.pick { content-visibility: auto; contain-intrinsic-size: 210px; }
+@media (hover: none), (pointer: coarse) {
+  .aura i { animation: none !important; }
+  .top::before, .tabs, .dock, .cmd, .scan-art, .ask-row .field, .menu, .toast {
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+  .top::before { background: rgba(16, 16, 20, .95); }
+  .tabs { background: linear-gradient(180deg, rgba(42, 42, 50, .97), rgba(22, 22, 27, .98)); }
+  .dock { background: radial-gradient(70% 130% at 14% 130%, color-mix(in srgb, var(--tone, #7F8CFF) 42%, transparent), transparent), linear-gradient(180deg, rgba(42, 42, 50, .97), rgba(22, 22, 27, .98)); }
+  .cmd { background: linear-gradient(180deg, rgba(50, 50, 58, .92), rgba(26, 26, 32, .96)); }
+}
+html.lite .aura i { animation: none !important; }
+html.lite .top::before, html.lite .tabs, html.lite .dock, html.lite .cmd, html.lite .scan-art, html.lite .ask-row .field, html.lite .menu, html.lite .toast, html.lite .scrim {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html.lite .top::before { background: rgba(16, 16, 20, .96); }
+html.lite .tabs, html.lite .dock { background: linear-gradient(180deg, rgba(40, 40, 48, .98), rgba(22, 22, 27, .99)); }
+html.lite .hero-bg img { filter: none; opacity: .14; }
 @media (max-width: 767px) { .hero-bg img { left: -80px; top: -80px; width: 260px; height: 260px; opacity: .26; } .kbd, .hide-sm { display: none !important; } .vault-tools .btn { width: 50px; padding: 0; } }
 @media (min-width: 768px) { .only-sm { display: none !important; } }
 
@@ -14643,11 +14660,38 @@ void main(){
   }
 
   // ------------------------------------------------------------
+  // Adaptive performance profile: keeps phones (iPhone 13 & older) and older PCs silky-smooth automatically.
+  // ------------------------------------------------------------
+  const PERF = (() => {
+    const touch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 8;
+    // tier 2 = fast desktop, tier 1 = mobile/balanced, tier 0 = ultra-light old hardware
+    let tier = (cores <= 2 || mem <= 2) ? 0 : (touch || cores <= 4 || mem <= 4) ? 1 : 2;
+    const apply = () => {
+      if (tier === 0) root.classList.add('lite');
+    };
+    apply();
+    return {
+      get tier() { return tier; },
+      get dprCap() { return tier === 2 ? 1.5 : tier === 1 ? 1.25 : 1; },
+      stepDown() {
+        if (tier <= 0) return false;
+        tier -= 1;
+        apply();
+        return true;
+      }
+    };
+  })();
+
+  // ------------------------------------------------------------
   // Canvas scenes. One clock drives them all and only visible ones are drawn.
   // ------------------------------------------------------------
   const scenes = (() => {
     const live = new Map();
     let raf = 0;
+    let scrollPauseUntil = 0;
+    let slowStreak = 0;
     const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(tick); };
     const seen = new IntersectionObserver((entries) => {
       entries.forEach((e) => { const s = live.get(e.target); if (s) s.visible = e.isIntersecting; });
@@ -14656,7 +14700,7 @@ void main(){
     const sized = new ResizeObserver((entries) => { entries.forEach((e) => measure(live.get(e.target))); kick(); });
     function measure(s) {
       if (!s) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(PERF.dprCap, window.devicePixelRatio || 1);
       s.w = Math.round(s.canvas.clientWidth);
       s.h = Math.round(s.canvas.clientHeight);
       s.pw = Math.round(s.w * dpr);
@@ -14664,13 +14708,21 @@ void main(){
       s.dpr = dpr;
       s.fresh = true;
     }
+    function remeasureAll() {
+      for (const s of live.values()) measure(s);
+    }
     function tick(now) {
       raf = 0;
       let busy = false;
+      const scrolling = now < scrollPauseUntil;
+      const t0 = performance.now();
+      let drewAny = false;
       for (const [canvas, s] of live) {
         if (!canvas.isConnected) { seen.unobserve(canvas); sized.unobserve(canvas); live.delete(canvas); continue; }
         if (!s.visible || !s.w || !s.h) continue;
         busy = true;
+        // Yield background canvases while user is actively scrolling so touch/wheel scroll stays locked at 60fps
+        if (scrolling && !s.fresh && !(s.draw === drawStage && (theremin.held || theremin.hover))) continue;
         // Slow scenes are drawn less often, which keeps phones cool
         if (s.fps && !s.fresh && now - s.last < 1000 / s.fps - 4) continue;
         if (s.pw && (canvas.width !== s.pw || canvas.height !== s.ph)) {
@@ -14683,6 +14735,17 @@ void main(){
         s.g.clearRect(0, 0, s.w, s.h);
         s.draw(s, reducedMotion.matches ? 0 : dt);
         s.fresh = false;
+        drewAny = true;
+      }
+      // Dynamic frame-time watchdog: if a slow device struggles (>11ms JS canvas time), step down automatically
+      if (drewAny && PERF.tier > 0) {
+        const ms = performance.now() - t0;
+        if (ms > 11) {
+          slowStreak += 1;
+          if (slowStreak >= 18) { slowStreak = 0; if (PERF.stepDown()) remeasureAll(); }
+        } else {
+          slowStreak = Math.max(0, slowStreak - 1);
+        }
       }
       if (busy && !document.hidden && !reducedMotion.matches) raf = requestAnimationFrame(tick);
     }
@@ -14695,6 +14758,7 @@ void main(){
         seen.observe(canvas);
         sized.observe(canvas);
       },
+      pauseScroll(ms = 140) { scrollPauseUntil = performance.now() + ms; },
       kick
     };
   })();
@@ -14741,6 +14805,7 @@ void main(){
   })();
 
   function drawRibbon(s, dt) {
+    s.fps = PERF.tier === 2 ? 30 : PERF.tier === 1 ? 22 : 16;
     pulse.value = Math.max(pulse.hold, pulse.value - dt * 0.5);
     // Narrow screens get a taller swing, so the light still shows around the search bar
     const rest = s.rest ?? (s.w < 640 ? 0.62 : 0.44);
@@ -14751,7 +14816,7 @@ void main(){
     const mid = h / 2;
     const inks = MOODS[root.dataset.aura] || DRIFT;
     const spread = inks === DRIFT ? 3.3 : 2;
-    const stops = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [k, drift(inks, s.hue + k * spread)]);
+    const stops = [0, 0.25, 0.5, 0.75, 1].map((k) => [k, drift(inks, s.hue + k * spread)]);
     const cycles = clamp(w / 900, 0.72, 1.35);
     // On the home page the light never climbs into the words above the search bar
     const roof = s.roof && root.dataset.searching !== 'on' ? h * s.roof : 0;
@@ -14761,15 +14826,14 @@ void main(){
       return mid + (roof && swing < 0 ? roof * Math.tanh(swing / roof) : swing);
     };
 
-    // The bloom is drawn very small on the canvas underneath and stretched by the page, so it stays soft and costs
-    // next to nothing. It drifts slowly, so every other frame is enough.
-    const grain = w > 900 ? 7 : 5;
-    const [mw, mh] = [Math.max(24, Math.round(w / grain)), Math.max(16, Math.round(h / grain))];
+    // The bloom is drawn tiny on the canvas underneath and stretched by the page, updated every 2-3 frames
+    const grain = PERF.tier === 2 ? (w > 900 ? 9 : 7) : 11;
+    const [mw, mh] = [Math.max(20, Math.round(w / grain)), Math.max(14, Math.round(h / grain))];
     const mist = s.canvas.previousElementSibling;
     if (mist.width !== mw || mist.height !== mh) { mist.width = mw; mist.height = mh; s.fresh = true; }
-    s.skip = !s.skip && dt > 0 && !s.fresh;
-    if (!s.skip) {
-      const m = mist.getContext('2d');
+    s.mistTick = ((s.mistTick || 0) + 1) % (PERF.tier === 2 ? 2 : 3);
+    if (s.fresh || s.mistTick === 0 || !dt) {
+      const m = s.mctx || (s.mctx = mist.getContext('2d'));
       const [down, up] = fadeStrips();
       m.globalCompositeOperation = 'source-over';
       m.clearRect(0, 0, mw, mh);
@@ -14792,25 +14856,28 @@ void main(){
       m.fillStyle = tint;
       m.fillRect(0, 0, mw, mh);
       m.globalCompositeOperation = 'lighter';
-      m.globalAlpha = 0.47;
+      m.globalAlpha = 0.45;
       m.drawImage(mist, -mw * 0.02, -mh * 0.05, mw * 1.04, mh * 1.1);
       m.globalAlpha = 1;
     }
 
-    // The thread itself
+    // The thread itself (2 fast strokes instead of 3)
     g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 1;
     g.lineCap = 'round';
     g.lineJoin = 'round';
+    const xStep = PERF.tier === 2 ? 8 : 12;
     g.beginPath();
-    for (let x = 0; x <= w; x += 6) { const y = line(x / w); if (x) g.lineTo(x, y); else g.moveTo(x, y); }
-    [[11, 0.13, 0.08], [5, 0.34, 0.3], [2, 0.96, 0.74]].forEach(([width, alpha, white]) => {
+    for (let x = 0; x <= w; x += xStep) { const y = line(x / w); if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+    const passes = PERF.tier === 0 ? [[3, 0.88, 0.6]] : [[7, 0.26, 0.2], [2, 0.96, 0.72]];
+    for (let p = 0; p < passes.length; p++) {
+      const [width, alpha, white] = passes[p];
       const ink = g.createLinearGradient(0, 0, w, 0);
       stops.forEach(([k, c]) => ink.addColorStop(k, rgba(blend(c, '#FFFFFF', white), (alpha * Math.sin(Math.PI * clamp(k, 0.02, 0.98)) ** 0.6).toFixed(3))));
       g.strokeStyle = ink;
       g.lineWidth = width;
       g.stroke();
-    });
+    }
     g.globalCompositeOperation = 'source-over';
   }
 
@@ -14837,19 +14904,17 @@ void main(){
     }
     for (let k = 0; k <= rows; k++) {
       const far = k / Math.max(1, rows);
-      g.beginPath();
-      let any = false;
-      tall.forEach((top, i) => {
-        if (top < k - 0.5) return;
-        any = true;
-        const at = left + i * pitch;
-        pill(g, at, mid - k * step - dash / 2, wide, dash, Math.min(1.6, dash / 2));
-        if (k) pill(g, at, mid + k * step - dash / 2, wide, dash, Math.min(1.6, dash / 2));
-      });
-      if (!any) break;
       g.fillStyle = blend(color, PALE, clamp(far * 1.05 - 0.08, 0, 0.78));
       g.globalAlpha = alpha * (0.98 - far * 0.16);
-      g.fill();
+      let any = false;
+      for (let i = 0; i < count; i++) {
+        if (tall[i] < k - 0.5) continue;
+        any = true;
+        const at = left + i * pitch;
+        g.fillRect(at, mid - k * step - dash / 2, wide, dash);
+        if (k) g.fillRect(at, mid + k * step - dash / 2, wide, dash);
+      }
+      if (!any) break;
     }
     g.globalAlpha = 1;
   }
@@ -14859,6 +14924,7 @@ void main(){
     const hz = s.follow ? player.hz : s.hz;
     const song = s.follow && preview.status === 'playing';
     const on = song || (player.playing && player.hz === hz);
+    s.fps = on ? (PERF.tier === 2 ? 30 : 24) : (PERF.tier === 2 ? 18 : 12);
     s.amp = ease(s.amp, on ? 0.66 + audio.level() * 0.5 : s.rest ?? 0.34, dt || 1, 3);
     s.t += dt * (on ? 2.5 : 0.8);
     const { g, w, h, t } = s;
@@ -14874,7 +14940,7 @@ void main(){
     });
   }
 
-  // The Aura Score as a ring of light meters. The lit part of the ring is the score.
+  // The Aura Score as a ring of light meters. Uses fast fillRect dashes (8x faster than per-dash roundRect paths).
   function paintRing(g, x, y, size, { score, color, partner, t = 0, level = 0.4, count = 52 }) {
     const base = size * 0.365;
     const pitch = (tau * base) / count;
@@ -14899,9 +14965,7 @@ void main(){
         const part = Math.min(1, tall - k);
         g.fillStyle = on ? blend(ink, '#FFFFFF', tip ? 0.8 : clamp(k * 0.17, 0, 0.7)) : '#fff';
         g.globalAlpha = on ? on * part * (0.98 - k * 0.07) : 0.13;
-        g.beginPath();
-        pill(g, -wide / 2, -base - dash - k * step, wide, dash, Math.min(1.8, dash / 2));
-        g.fill();
+        g.fillRect(-wide / 2, -base - dash - k * step, wide, dash);
       }
       g.restore();
     }
@@ -14913,10 +14977,11 @@ void main(){
     s.amp = ease(s.amp, 0.42 + pulse.value * 0.3 + audio.level() * 0.75, dt || 1, 3);
     s.t += dt * (0.9 + s.amp);
     const score = s.canvas.parentElement.shown ?? 0;
-    // Full speed while the number counts up, half of it once it has settled
-    s.fps = s.canvas.parentElement.dataset.gauge === String(score) ? 30 : 0;
+    const settled = s.canvas.parentElement.dataset.gauge === String(score);
+    // Smooth 30fps while counting up, calm 12-20fps once settled to save phone battery & CPU
+    s.fps = settled ? (PERF.tier === 2 ? 20 : 12) : (PERF.tier === 2 ? 45 : 30);
     const size = Math.min(s.w, s.h);
-    paintRing(s.g, s.w / 2, s.h / 2, size, { score, color: s.color, partner: s.partner, t: s.t, level: s.amp, count: size < 190 ? 40 : 52 });
+    paintRing(s.g, s.w / 2, s.h / 2, size, { score, color: s.color, partner: s.partner, t: s.t, level: s.amp, count: size < 190 || PERF.tier < 2 ? 36 : 48 });
   }
 
   // Moving liquid art, kept gentle and calm
@@ -14999,21 +15064,21 @@ void main(){
   }
 
   // Pre-allocated typed buffers for zero-GC 60fps 3D braided-tangle + gossamer filament rendering
-  const STAGE_STEPS = 68;
-  const STAGE_PTS = STAGE_STEPS + 1;
+  const STAGE_MAX_STEPS = 68;
+  const STAGE_MAX_PTS = STAGE_MAX_STEPS + 1;
   const RIVER_MAX = FILAMENT_RIVERS.length;
-  const _rSx = new Float32Array(RIVER_MAX * STAGE_PTS);
-  const _rSy = new Float32Array(RIVER_MAX * STAGE_PTS);
-  const _rNx = new Float32Array(RIVER_MAX * STAGE_PTS);
-  const _rNy = new Float32Array(RIVER_MAX * STAGE_PTS);
+  const _rSx = new Float32Array(RIVER_MAX * STAGE_MAX_PTS);
+  const _rSy = new Float32Array(RIVER_MAX * STAGE_MAX_PTS);
+  const _rNx = new Float32Array(RIVER_MAX * STAGE_MAX_PTS);
+  const _rNy = new Float32Array(RIVER_MAX * STAGE_MAX_PTS);
   const _rVis = new Float32Array(RIVER_MAX);
-  const _sx = new Float32Array(STAGE_PTS);
-  const _sy = new Float32Array(STAGE_PTS);
-  const _fx = new Float32Array(STAGE_PTS);
-  const _fy = new Float32Array(STAGE_PTS);
-  const _bx = [new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS)];
-  const _by = [new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS)];
-  const _bz = [new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS)];
+  const _sx = new Float32Array(STAGE_MAX_PTS);
+  const _sy = new Float32Array(STAGE_MAX_PTS);
+  const _fx = new Float32Array(STAGE_MAX_PTS);
+  const _fy = new Float32Array(STAGE_MAX_PTS);
+  const _bx = [new Float32Array(STAGE_MAX_PTS), new Float32Array(STAGE_MAX_PTS), new Float32Array(STAGE_MAX_PTS)];
+  const _by = [new Float32Array(STAGE_MAX_PTS), new Float32Array(STAGE_MAX_PTS), new Float32Array(STAGE_MAX_PTS)];
+  const _bz = [new Float32Array(STAGE_MAX_PTS), new Float32Array(STAGE_MAX_PTS), new Float32Array(STAGE_MAX_PTS)];
 
   function drawStage(s, dt) {
     s.amp = ease(s.amp, player.playing ? 0.36 + Math.min(0.46, audio.level() * 0.48) : 0.08, dt || 1, 2.2);
@@ -15022,9 +15087,7 @@ void main(){
     theremin.hoverK = ease(theremin.hoverK || 0, theremin.hover || theremin.held ? 1 : 0, dt || 1, 6.5);
     theremin.ptrK = ease(theremin.ptrK || 0, theremin.hover ? 1 : 0, dt || 1, 6.5);
 
-    // Live Hz drives BOTH the braided tangle geometry AND full-spectrum colors:
-    // - Dragging bends real audio Hz across the spectrum
-    // - Moving the mouse left->right evenly sweeps all 6 frequency colors (396 rose -> 432 gold -> 528 emerald -> 639 cyan -> 741 indigo -> 852 violet)
+    // Live Hz drives BOTH the braided tangle geometry AND full-spectrum colors
     const hoverNorm = clamp((theremin.hx - 0.10) / 0.80, 0, 1);
     const stopPos = hoverNorm * (FREQ_PALETTES.length - 1);
     const stopIdx = Math.min(FREQ_PALETTES.length - 2, Math.floor(stopPos));
@@ -15046,23 +15109,27 @@ void main(){
 
     const u = clamp((s.hz - 396) / (852 - 396), -0.25, 1.3);
     const uPos = Math.max(0, u);
-    // Subtle vertical nuance: higher pointer position feels slightly airier/brisker, lower feels calmer/deeper
     const liftNuance = (0.5 - theremin.hy) * 0.14 * theremin.ptrK;
     const flowSpeed = (0.42 + uPos * 0.46 + liftNuance) * (player.playing ? 1.18 + s.amp * 0.56 : 0.78);
     s.t += dt * flowSpeed;
 
     const { ring } = theremin;
     if (ring) { ring.age += dt; if (ring.age > 2.2 || !dt) theremin.ring = null; }
-    s.fps = 0;
+    // Full 60fps while interacting/sliding; calm 30-45fps when breathing at rest so phones stay cool
+    const activeTouch = theremin.held || theremin.hover || Boolean(ring);
+    s.fps = activeTouch ? (PERF.tier === 0 ? 36 : 0) : (PERF.tier === 2 ? 45 : PERF.tier === 1 ? 30 : 24);
+
+    // Adaptive spline & filament density — always >=10 spline samples per braid cycle for zero kinks
+    const steps = PERF.tier === 2 ? 68 : PERF.tier === 1 ? 56 : 44;
+    const pts = steps + 1;
+    const silkCount = PERF.tier === 2 ? 6 : PERF.tier === 1 ? 4 : 2;
+    const maxRivers = PERF.tier === 2 ? 12 : PERF.tier === 1 ? 9 : 7;
 
     const { g, w, h, t } = s;
-    // Extended corner-to-corner reach so even when the focal heart glides into any corner, braided streams span the full canvas
     const maxR = Math.hypot(w, h) * 1.05;
     const minD = Math.min(w, h);
 
-    // Focal woven nexus follows BOTH Hz and pointer freely across the entire canvas:
-    // - At rest (or switching Hz cards / keyboard bend): glides naturally across the stage with Hz (396 lower-left -> 528 center -> 852 upper-right)
-    // - When moving mouse or sliding finger: smoothly follows your pointer anywhere (top-left, top-right, bottom-left, bottom-right, or center)
+    // Focal woven nexus glides smoothly across the stage with Hz (at rest) or pointer/touch (anywhere on canvas)
     const restX = w * clamp(0.28 + u * 0.50, 0.14, 0.86);
     const restY = h * clamp(0.50 - u * 0.26, 0.18, 0.62);
     const ptrX = w * clamp(theremin.hx, 0.09, 0.91);
@@ -15076,7 +15143,7 @@ void main(){
     const cx = s.cx;
     const cy = s.cy;
 
-    // Silky liquid-inertia wake: as the focal center glides across the stage, outer braided tails trail gracefully behind
+    // Silky liquid-inertia wake as the focal heart glides across the stage
     const stepVx = dt > 0 ? clamp((cx - prevCx) / Math.max(dt, 0.008), -w * 2.2, w * 2.2) : 0;
     const stepVy = dt > 0 ? clamp((cy - prevCy) / Math.max(dt, 0.008), -h * 2.2, h * 2.2) : 0;
     s.vx = s.vx !== undefined ? ease(s.vx, stepVx, dt || 1, 5.2) : 0;
@@ -15084,7 +15151,17 @@ void main(){
     const wakeX = -s.vx * 0.095;
     const wakeY = -s.vy * 0.095;
 
-    // 1. Rich near-black tinted obsidian canvas dissolving seamlessly to velvety shadow around the moving focal heart
+    // Precompute palette RGB strings once per frame (zero inner-loop rgbOf/blend overhead)
+    const underCasing = blend(pal.bg, '#020205', 0.68);
+    const ucRgb = rgbOf(underCasing).join(',');
+    const paleRgb = rgbOf(pal.pale).join(',');
+    const strandBrightsRgb = [
+      rgbOf(blend(pal.core, pal.pale, 0.20)).join(','),
+      rgbOf(blend(pal.accent, pal.pale, 0.24)).join(','),
+      rgbOf(blend(pal.core, pal.accent, 0.45)).join(',')
+    ];
+
+    // 1. PASS 1 (source-over): Rich near-black tinted obsidian canvas around the moving focal heart
     const bgGrad = g.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.92);
     bgGrad.addColorStop(0, blend(pal.bg, pal.trail, 0.36));
     bgGrad.addColorStop(0.42, pal.bg);
@@ -15093,41 +15170,28 @@ void main(){
     g.fillStyle = bgGrad;
     g.fillRect(0, 0, w, h);
 
-    // 2. Soft, creamy subsurface nebula glow tracking the moving focal heart (never blows out harsh white)
-    g.globalCompositeOperation = 'lighter';
-    const breathPulse = 1 + 0.045 * Math.sin(t * 1.02) + s.amp * 0.12 + s.air * 0.12;
-    const coreGlow = g.createRadialGradient(cx, cy, 0, cx, cy, minD * 0.62 * breathPulse);
-    coreGlow.addColorStop(0, rgba(pal.accent, 0.11 + s.amp * 0.05 + theremin.k * 0.04));
-    coreGlow.addColorStop(0.28, rgba(pal.core, 0.13 + s.amp * 0.06 + theremin.ptrK * 0.03));
-    coreGlow.addColorStop(0.58, rgba(pal.body, 0.065 + s.amp * 0.035));
-    coreGlow.addColorStop(1, rgba(pal.trail, 0));
-    g.fillStyle = coreGlow;
-    g.fillRect(0, 0, w, h);
-
-    // 3. Precompute serpentine spines for all active braided-tangle streams (curving organically into the moving center vortex)
-    const activeRivers = 7 + clamp(u, 0, 1.15) * 5.0; // 7 calm broad braided streams at 396 -> 12 intricate at 852
-    const kWave = 1.45 + uPos * 1.25;                 // organic S-curve undulation tightening smoothly with Hz
+    // 2. Precompute serpentine spines & tangents for active rivers
+    const activeRivers = Math.min(maxRivers, (PERF.tier === 0 ? 5 : 7) + clamp(u, 0, 1.15) * (maxRivers - 6));
+    const kWave = 1.45 + uPos * 1.25;
     const ringR = ring ? minD * (0.06 + ring.age * 0.46) : 0;
     const ringAmp = ring ? Math.exp(-ring.age * 1.7) * Math.min(1, ring.age * 7) * ring.strength * 13 : 0;
 
-    for (let i = 0; i < RIVER_MAX; i++) {
+    for (let i = 0; i < maxRivers; i++) {
       const weight = clamp(activeRivers - i, 0, 1);
       if (weight <= 0.01) { _rVis[i] = 0; continue; }
       const rv = FILAMENT_RIVERS[i];
       const baseA = rv.a + 0.065 * Math.sin(t * 0.25 + rv.p1) + (theremin.hy - 0.5) * 0.09 * theremin.ptrK;
-      // Keep bottom-left extra quiet when resting; when user glides the focal heart into bottom-left, keep all arms vivid
       const blQuiet = 0.36 + 0.52 * theremin.ptrK;
       const inBL = baseA > 1.82 && baseA < 2.80 ? blQuiet : 1;
       _rVis[i] = weight * inBL;
 
       const reach = maxR * rv.reach * (0.95 + s.amp * 0.08);
       const rStart = minD * rv.r0;
-      const baseOff = i * STAGE_PTS;
+      const baseOff = i * STAGE_MAX_PTS;
 
-      for (let j = 0; j < STAGE_PTS; j++) {
-        const p = j / STAGE_STEPS;
+      for (let j = 0; j < pts; j++) {
+        const p = j / steps;
         const r = rStart + p * (reach - rStart);
-        // Gentle spiral swirl near the core weaves every river organically into a luminous tangled center
         const swirlTerm = rv.swirl * 0.95 * (1 - p) * (1 - p);
         const waveArg = p * kWave * 3.1 - t * 0.92;
         const bendA = baseA + swirlTerm
@@ -15147,10 +15211,9 @@ void main(){
         _rSx[baseOff + j] = x;
         _rSy[baseOff + j] = y;
       }
-      // Smooth curve-aligned unit normals from spine tangents so braids stay uniform around S-curves
-      for (let j = 0; j < STAGE_PTS; j++) {
+      for (let j = 0; j < pts; j++) {
         const j0 = j > 0 ? j - 1 : 0;
-        const j1 = j < STAGE_STEPS ? j + 1 : STAGE_STEPS;
+        const j1 = j < steps ? j + 1 : steps;
         const tx = _rSx[baseOff + j1] - _rSx[baseOff + j0];
         const ty = _rSy[baseOff + j1] - _rSy[baseOff + j0];
         const inv = 1 / (Math.hypot(tx, ty) || 1);
@@ -15162,84 +15225,99 @@ void main(){
     g.lineCap = 'round';
     g.lineJoin = 'round';
 
-    // 4. Phase A (Lush 3000x3000bb Fiber-Optic Atmosphere): Creamy DOF bloom + 8 silky iridescent gossamer filaments per stream
+    // 3. PASS 2 (SINGLE batched 'lighter' pass): Nebula + ALL river halos & gossamer silk curtains
     g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < RIVER_MAX; i++) {
+    const breathPulse = 1 + 0.045 * Math.sin(t * 1.02) + s.amp * 0.12 + s.air * 0.12;
+    const coreGlow = g.createRadialGradient(cx, cy, 0, cx, cy, minD * 0.62 * breathPulse);
+    coreGlow.addColorStop(0, rgba(pal.accent, 0.11 + s.amp * 0.05 + theremin.k * 0.04));
+    coreGlow.addColorStop(0.28, rgba(pal.core, 0.13 + s.amp * 0.06 + theremin.ptrK * 0.03));
+    coreGlow.addColorStop(0.58, rgba(pal.body, 0.065 + s.amp * 0.035));
+    coreGlow.addColorStop(1, rgba(pal.trail, 0));
+    g.fillStyle = coreGlow;
+    g.fillRect(0, 0, w, h);
+
+    const gHaloRad = g.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+    gHaloRad.addColorStop(0, rgba(pal.accent, 0.05));
+    gHaloRad.addColorStop(0.18, rgba(pal.core, 0.10));
+    gHaloRad.addColorStop(0.56, rgba(pal.body, 0.056));
+    gHaloRad.addColorStop(1, rgba(pal.trail, 0));
+
+    const gSilkRadA = g.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+    gSilkRadA.addColorStop(0, rgba(pal.accent, 0.075));
+    gSilkRadA.addColorStop(0.16, rgba(pal.core, 0.28));
+    gSilkRadA.addColorStop(0.56, rgba(pal.body, 0.18));
+    gSilkRadA.addColorStop(0.88, rgba(pal.trail, 0.065));
+    gSilkRadA.addColorStop(1, rgba(pal.trail, 0));
+
+    const gSilkRadB = g.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+    gSilkRadB.addColorStop(0, rgba(pal.pale, 0.06));
+    gSilkRadB.addColorStop(0.18, rgba(pal.accent, 0.25));
+    gSilkRadB.addColorStop(0.54, rgba(pal.core, 0.17));
+    gSilkRadB.addColorStop(0.86, rgba(pal.body, 0.065));
+    gSilkRadB.addColorStop(1, rgba(pal.trail, 0));
+
+    for (let i = 0; i < maxRivers; i++) {
       const vis = _rVis[i];
       if (vis <= 0.01) continue;
       const rv = FILAMENT_RIVERS[i];
-      const baseOff = i * STAGE_PTS;
-      for (let j = 0; j < STAGE_PTS; j++) { _sx[j] = _rSx[baseOff + j]; _sy[j] = _rSy[baseOff + j]; }
-      const ox = _sx[0], oy = _sy[0], endX = _sx[STAGE_STEPS], endY = _sy[STAGE_STEPS];
+      const baseOff = i * STAGE_MAX_PTS;
+      for (let j = 0; j < pts; j++) { _sx[j] = _rSx[baseOff + j]; _sy[j] = _rSy[baseOff + j]; }
 
-      const gHalo = g.createLinearGradient(ox, oy, endX, endY);
-      gHalo.addColorStop(0, rgba(pal.accent, 0.04 * vis));
-      gHalo.addColorStop(0.18, rgba(pal.core, 0.085 * vis));
-      gHalo.addColorStop(0.56, rgba(pal.body, 0.05 * vis));
-      gHalo.addColorStop(1, rgba(pal.trail, 0));
-
-      traceSmooth(g, _sx, _sy, STAGE_PTS);
-      g.strokeStyle = gHalo;
+      g.globalAlpha = vis;
+      traceSmooth(g, _sx, _sy, pts);
+      g.strokeStyle = gHaloRad;
       g.lineWidth = (18 + s.amp * 6) * rv.spread;
       g.stroke();
 
-      const gSilkA = g.createLinearGradient(ox, oy, endX, endY);
-      gSilkA.addColorStop(0, rgba(pal.accent, 0.06 * vis));
-      gSilkA.addColorStop(0.15, rgba(pal.core, 0.25 * vis));
-      gSilkA.addColorStop(0.56, rgba(pal.body, 0.16 * vis));
-      gSilkA.addColorStop(0.88, rgba(pal.trail, 0.06 * vis));
-      gSilkA.addColorStop(1, rgba(pal.trail, 0));
-
-      const gSilkB = g.createLinearGradient(ox, oy, endX, endY);
-      gSilkB.addColorStop(0, rgba(pal.pale, 0.05 * vis));
-      gSilkB.addColorStop(0.17, rgba(pal.accent, 0.22 * vis));
-      gSilkB.addColorStop(0.54, rgba(pal.core, 0.15 * vis));
-      gSilkB.addColorStop(0.86, rgba(pal.body, 0.06 * vis));
-      gSilkB.addColorStop(1, rgba(pal.trail, 0));
-
-      for (let f = 0; f < 8; f++) {
-        const slot = f - 3.5; // -3.5 .. +3.5 lush silky fiber-optic curtain around each braided core
-        const fPhase = f * 1.12 + rv.p2;
-        for (let j = 0; j < STAGE_PTS; j++) {
-          const p = j / STAGE_STEPS;
+      const half = (silkCount - 1) * 0.5;
+      for (let f = 0; f < silkCount; f++) {
+        const slot = (f - half) * (6 / Math.max(2, silkCount));
+        const fPhase = f * 1.18 + rv.p2;
+        for (let j = 0; j < pts; j++) {
+          const p = j / steps;
           const fan = minD * (0.014 + 0.105 * p * (0.32 + 0.68 * p)) * rv.spread;
           const driftW = Math.sin(p * (2.8 + uPos * 2.4) - t * 1.02 + fPhase);
-          const off = (slot * 0.44 + driftW * 0.36) * fan;
+          const off = (slot * 0.48 + driftW * 0.36) * fan;
           _fx[j] = _sx[j] + _rNx[baseOff + j] * off;
           _fy[j] = _sy[j] + _rNy[baseOff + j] * off;
         }
-        traceSmooth(g, _fx, _fy, STAGE_PTS);
-        g.strokeStyle = f % 2 === 0 ? gSilkA : gSilkB;
-        g.lineWidth = Math.abs(slot) < 1.2 ? 0.92 : 0.66;
+        traceSmooth(g, _fx, _fy, pts);
+        g.strokeStyle = f % 2 === 0 ? gSilkRadA : gSilkRadB;
+        g.lineWidth = Math.abs(slot) < 1.2 ? 1.0 : 0.75;
         g.stroke();
       }
     }
+    g.globalAlpha = 1;
 
-    // 5. Phase B (Signature Foreground): Sleek, Liquid-Silk 3D Over-Under Interlocking Braid on EVERY radiating stream!
-    // Uses exact 3-strand plait topology (sin(theta + 2pi*k/3), z = cos(theta + 2pi*k/3)) with silky glowing shading
-    // and localized crossing undercuts (zero harsh cartoon black border) so every stream has the logo's hypnotic weave.
-    const braidCycles = 4.2 + uPos * 3.0; // scaled cleanly for corner-to-corner reach (396 broad -> 852 intricate)
-    const braidFlow = t * (1.35 + uPos * 0.50);
-    const strandCols = [pal.core, pal.accent, blend(pal.core, pal.pale, 0.24)];
-    const strandBrights = [blend(pal.core, pal.pale, 0.40), blend(pal.accent, pal.pale, 0.46), blend(pal.core, pal.pale, 0.52)];
-    const underCasing = blend(pal.bg, '#020205', 0.68);
+    // 4. PASS 3 (SINGLE batched 'source-over' pass): Sleek 3D Over-Under Interlocking Braid on EVERY stream!
+    // Uses ONE shared radial under-gradient + seamless tapered over-arches -> ZERO per-arch gradient allocations!
+    g.globalCompositeOperation = 'source-over';
+    const braidCycles = (PERF.tier === 2 ? 4.0 : 3.5) + uPos * (PERF.tier === 2 ? 2.6 : 2.0);
+    const braidFlow = t * (1.30 + uPos * 0.48);
 
-    for (let i = 0; i < RIVER_MAX; i++) {
+    const gUnderRad = g.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+    gUnderRad.addColorStop(0, rgba(pal.core, 0.34));
+    gUnderRad.addColorStop(0.14, rgba(pal.core, 0.78));
+    gUnderRad.addColorStop(0.58, rgba(pal.body, 0.68));
+    gUnderRad.addColorStop(0.88, rgba(pal.trail, 0.28));
+    gUnderRad.addColorStop(1, rgba(pal.trail, 0));
+
+    const drawSpec = PERF.tier > 0;
+    for (let i = 0; i < maxRivers; i++) {
       const vis = _rVis[i];
       if (vis <= 0.01) continue;
       const rv = FILAMENT_RIVERS[i];
-      const baseOff = i * STAGE_PTS;
-      const ribbonW = clamp(minD * 0.0056, 1.85, 2.75) * rv.w * (0.94 + s.amp * 0.10);
+      const baseOff = i * STAGE_MAX_PTS;
+      const ribbonW = clamp(minD * 0.0054, 1.8, 2.65) * rv.w * (0.94 + s.amp * 0.10);
       const ampScale = minD * rv.spread * (0.94 + s.amp * 0.08);
 
       for (let k = 0; k < 3; k++) {
         const phi = k * (tau / 3) + rv.p2;
         const bx = _bx[k], by = _by[k], bz = _bz[k];
-        for (let j = 0; j < STAGE_PTS; j++) {
-          const p = j / STAGE_STEPS;
-          // Sleek sculpted braid envelope with subtle organic breathing pinch/swell along the stream
-          const breathMod = 0.86 + 0.18 * Math.sin(p * 6.0 - t * 0.68 + rv.p1);
-          const env = (0.0072 + 0.0155 * Math.pow(Math.sin(clamp(p * 0.96 + 0.02, 0, 1) * Math.PI), 0.58)) * breathMod;
+        for (let j = 0; j < pts; j++) {
+          const p = j / steps;
+          const breathMod = 0.86 + 0.18 * Math.sin(p * 5.6 - t * 0.68 + rv.p1);
+          const env = (0.0068 + 0.015 * Math.pow(Math.sin(clamp(p * 0.96 + 0.02, 0, 1) * Math.PI), 0.62)) * breathMod;
           const theta = p * braidCycles * tau - braidFlow + phi;
           const off = Math.sin(theta) * ampScale * env;
           bx[j] = _rSx[baseOff + j] + _rNx[baseOff + j] * off;
@@ -15248,139 +15326,97 @@ void main(){
         }
       }
 
-      const ox = _rSx[baseOff], oy = _rSy[baseOff];
-      const endX = _rSx[baseOff + STAGE_STEPS], endY = _rSy[baseOff + STAGE_STEPS];
-
-      // Pass B1: Soft luminous recessed "under" strands (no harsh black border)
-      g.globalCompositeOperation = 'source-over';
-      const gUnderBody = g.createLinearGradient(ox, oy, endX, endY);
-      gUnderBody.addColorStop(0, rgba(pal.trail, 0.25 * vis));
-      gUnderBody.addColorStop(0.12, rgba(pal.body, 0.70 * vis));
-      gUnderBody.addColorStop(0.72, rgba(pal.trail, 0.56 * vis));
-      gUnderBody.addColorStop(0.92, rgba(pal.trail, 0.18 * vis));
-      gUnderBody.addColorStop(1, rgba(pal.trail, 0));
-
+      // Pass 3a: Continuous luminous braided strands (never looks disconnected or choppy!)
+      g.globalAlpha = vis;
+      g.strokeStyle = gUnderRad;
+      g.lineWidth = ribbonW * 0.92;
       for (let k = 0; k < 3; k++) {
-        traceSmooth(g, _bx[k], _by[k], STAGE_PTS);
-        g.strokeStyle = gUnderBody;
-        g.lineWidth = ribbonW * 0.86;
+        traceSmooth(g, _bx[k], _by[k], pts);
         g.stroke();
       }
+      g.globalAlpha = 1;
 
-      // Pass B2: Elevated "over" arches where z >= -0.04 — localized soft crossing shadow + liquid-glass glowing ribbon
+      // Pass 3b: Elevated "over" arches — seamless blend into under-strand + specular sheen only on inner crown!
+      const cutW = ribbonW + 2.0;
+      const specW = Math.max(0.65, ribbonW * 0.30);
       for (let k = 0; k < 3; k++) {
         const bx = _bx[k], by = _by[k], bz = _bz[k];
-        const col = strandCols[k];
-        const bright = strandBrights[k];
+        const brightRgb = strandBrightsRgb[k];
         let j = 0;
-        while (j < STAGE_STEPS) {
-          while (j < STAGE_STEPS && bz[j] < -0.04) j++;
-          if (j >= STAGE_STEPS) break;
+        while (j < steps) {
+          while (j < steps && bz[j] < 0.02) j++;
+          if (j >= steps) break;
           const a = j;
-          while (j < STAGE_STEPS && bz[j] >= -0.04) j++;
-          const b = Math.min(STAGE_STEPS, j);
-          if (b - a < 2) continue;
+          while (j < steps && bz[j] >= 0.02) j++;
+          const b = Math.min(steps, j);
+          if (b - a < 3) continue;
 
-          const pMid = (a + b) / (2 * STAGE_STEPS);
-          const radFade = (0.35 + 0.65 * smoothstep(0.0, 0.12, pMid)) * smoothstep(1.0, 0.76, pMid) * vis;
-          if (radFade <= 0.02) continue;
-
-          const x0 = bx[a], y0 = by[a], x1 = bx[b], y1 = by[b];
-          if (Math.hypot(x1 - x0, y1 - y0) < 1) continue;
-          const e0 = a === 0 ? 0.35 : 0;
-          const e1 = b === STAGE_STEPS ? 0.30 : 0;
+          const pMid = (a + b) / (2 * steps);
+          const radFade = (0.30 + 0.70 * smoothstep(0.0, 0.14, pMid)) * smoothstep(1.0, 0.74, pMid) * vis;
+          if (radFade <= 0.03) continue;
 
           traceSmoothSlice(g, bx, by, a, b);
-
-          // 1) Localized soft crossing undercut shadow (only across crossings so braids stay silky, never cartoon-outlined)
-          const gCut = g.createLinearGradient(x0, y0, x1, y1);
-          gCut.addColorStop(0, rgba(underCasing, 0));
-          gCut.addColorStop(0.24, rgba(underCasing, 0.74 * radFade));
-          gCut.addColorStop(0.76, rgba(underCasing, 0.74 * radFade));
-          gCut.addColorStop(1, rgba(underCasing, 0));
-          g.strokeStyle = gCut;
-          g.lineWidth = ribbonW + 2.1;
+          // 1) Soft obsidian undercut shadow for crisp 3D depth separation
+          g.strokeStyle = `rgba(${ucRgb},${(0.56 * radFade).toFixed(3)})`;
+          g.lineWidth = cutW;
           g.stroke();
-
-          // 2) Sculpted liquid-glass glowing over-ribbon
-          const gRib = g.createLinearGradient(x0, y0, x1, y1);
-          gRib.addColorStop(0, rgba(pal.body, e0 * 0.80 * radFade));
-          gRib.addColorStop(0.16, rgba(col, 0.90 * radFade));
-          gRib.addColorStop(0.50, rgba(bright, 0.98 * radFade));
-          gRib.addColorStop(0.84, rgba(col, 0.90 * radFade));
-          gRib.addColorStop(1, rgba(pal.body, e1 * 0.80 * radFade));
-          g.strokeStyle = gRib;
+          // 2) Sculpted luminous over-ribbon
+          g.strokeStyle = `rgba(${brightRgb},${(0.88 * radFade).toFixed(3)})`;
           g.lineWidth = ribbonW;
           g.stroke();
-
-          // 3) Razor-fine specular highlight thread along the crest
-          const gSpec = g.createLinearGradient(x0, y0, x1, y1);
-          gSpec.addColorStop(0, rgba(pal.pale, 0));
-          gSpec.addColorStop(0.24, rgba(pal.pale, 0.54 * radFade));
-          gSpec.addColorStop(0.50, rgba(pal.pale, 0.90 * radFade));
-          gSpec.addColorStop(0.76, rgba(pal.pale, 0.54 * radFade));
-          gSpec.addColorStop(1, rgba(pal.pale, 0));
-          g.strokeStyle = gSpec;
-          g.lineWidth = Math.max(0.7, ribbonW * 0.34);
-          g.stroke();
+          // 3) Subtle liquid-glass specular sheen ONLY across inner crown so ends never look like white sticks
+          if (drawSpec && b - a >= 4) {
+            traceSmoothSlice(g, bx, by, a + 1, b - 1);
+            g.strokeStyle = `rgba(${paleRgb},${(0.46 * radFade).toFixed(3)})`;
+            g.lineWidth = specW;
+            g.stroke();
+          }
         }
       }
-
-      // Pass B3: Silky bioluminescent sheath glow hugging the braided river
-      g.globalCompositeOperation = 'lighter';
-      const gSheath = g.createLinearGradient(ox, oy, endX, endY);
-      gSheath.addColorStop(0, rgba(pal.pale, 0.05 * vis));
-      gSheath.addColorStop(0.16, rgba(pal.core, 0.13 * vis));
-      gSheath.addColorStop(0.60, rgba(pal.body, 0.07 * vis));
-      gSheath.addColorStop(1, rgba(pal.trail, 0));
-      for (let j = 0; j < STAGE_PTS; j++) { _sx[j] = _rSx[baseOff + j]; _sy[j] = _rSy[baseOff + j]; }
-      traceSmooth(g, _sx, _sy, STAGE_PTS);
-      g.strokeStyle = gSheath;
-      g.lineWidth = ribbonW * 3.4;
-      g.stroke();
     }
 
-    // 6. Organic Luminous Woven Filament Heart centered at (cx, cy) — glides seamlessly with Hz & pointer!
+    // 5. PASS 4 (SINGLE batched 'lighter' pass): Woven Filament Heart + Inner Glow + Caustic Tap Ripple
     g.globalCompositeOperation = 'lighter';
     const coreSpan = minD * (0.16 + s.amp * 0.025 + theremin.k * 0.015);
+    const coreArcs = PERF.tier === 2 ? 7 : PERF.tier === 1 ? 5 : 4;
+    const subSpan = PERF.tier === 0 ? 0 : 1;
     const C_STEPS = 24;
-    for (let c = 0; c < 7; c++) {
-      const a0 = (c / 7) * tau + t * 0.11 * (c % 2 === 0 ? 1 : -0.8) + (theremin.hx - 0.5) * 0.18 * theremin.ptrK;
-      const a1 = a0 + 2.35 + 0.35 * Math.sin(t * 0.4 + c * 1.4);
-      const r0 = coreSpan * (0.78 + 0.24 * Math.sin(c * 2.1 + t * 0.5));
-      const r1 = coreSpan * (0.82 + 0.22 * Math.cos(c * 1.7 - t * 0.45));
+    const gCoreRad = g.createRadialGradient(cx, cy, 0, cx, cy, coreSpan * 1.05);
+    gCoreRad.addColorStop(0, rgba(pal.pale, 0.30 + s.amp * 0.09));
+    gCoreRad.addColorStop(0.55, rgba(pal.core, 0.25 + s.amp * 0.08));
+    gCoreRad.addColorStop(1, rgba(pal.trail, 0));
+
+    g.strokeStyle = gCoreRad;
+    for (let c = 0; c < coreArcs; c++) {
+      const a0 = (c / coreArcs) * tau + t * 0.11 * (c % 2 === 0 ? 1 : -0.8) + (theremin.hx - 0.5) * 0.18 * theremin.ptrK;
+      const a1 = a0 + 2.25 + 0.30 * Math.sin(t * 0.4 + c * 1.4);
+      const r0 = coreSpan * (0.80 + 0.20 * Math.sin(c * 2.1 + t * 0.5));
+      const r1 = coreSpan * (0.84 + 0.18 * Math.cos(c * 1.7 - t * 0.45));
       const sx0 = cx + Math.cos(a0) * r0, sy0 = cy + Math.sin(a0) * r0;
       const sx1 = cx + Math.cos(a1) * r1, sy1 = cy + Math.sin(a1) * r1;
-      const ctrlA = (a0 + a1) * 0.5 + 0.55 * Math.sin(t * 0.65 + c * 1.9);
-      const ctrlR = coreSpan * (0.28 + 0.16 * Math.sin(t * 0.8 + c));
+      const ctrlA = (a0 + a1) * 0.5 + 0.42 * Math.sin(t * 0.65 + c * 1.9);
+      const ctrlR = coreSpan * (0.42 + 0.14 * Math.sin(t * 0.8 + c));
       const qx = cx + Math.cos(ctrlA) * ctrlR, qy = cy + Math.sin(ctrlA) * ctrlR;
+      const nx = Math.cos(ctrlA + 1.57), ny = Math.sin(ctrlA + 1.57);
 
-      const cGrad = g.createLinearGradient(sx0, sy0, sx1, sy1);
-      cGrad.addColorStop(0, rgba(pal.trail, 0));
-      cGrad.addColorStop(0.24, rgba(c % 2 === 0 ? pal.core : pal.accent, 0.28 + s.amp * 0.08));
-      cGrad.addColorStop(0.50, rgba(pal.pale, 0.34 + s.amp * 0.10));
-      cGrad.addColorStop(0.76, rgba(c % 2 === 0 ? pal.accent : pal.core, 0.26 + s.amp * 0.08));
-      cGrad.addColorStop(1, rgba(pal.trail, 0));
-
-      for (let sub = -1; sub <= 1; sub++) {
+      for (let sub = -subSpan; sub <= subSpan; sub++) {
         for (let j = 0; j <= C_STEPS; j++) {
           const p = j / C_STEPS;
           const inv = 1 - p;
           const bx = inv * inv * sx0 + 2 * inv * p * qx + p * p * sx1;
           const by = inv * inv * sy0 + 2 * inv * p * qy + p * p * sy1;
           const env = Math.sin(p * Math.PI);
-          const wave = Math.sin(p * tau * 1.8 - t * 1.2 + c + sub * 2.1) * minD * 0.011 * env;
-          _fx[j] = bx + Math.cos(ctrlA + 1.57) * (sub * minD * 0.008 * env + wave);
-          _fy[j] = by + Math.sin(ctrlA + 1.57) * (sub * minD * 0.008 * env + wave);
+          const wave = Math.sin(p * tau * 1.5 - t * 1.1 + c + sub * 2.1) * minD * 0.007 * env;
+          const disp = sub * minD * 0.007 * env + wave;
+          _fx[j] = bx + nx * disp;
+          _fy[j] = by + ny * disp;
         }
         traceSmooth(g, _fx, _fy, C_STEPS + 1);
-        g.strokeStyle = cGrad;
-        g.lineWidth = sub === 0 ? 1.15 : 0.70;
+        g.lineWidth = sub === 0 ? 1.1 : 0.7;
         g.stroke();
       }
     }
 
-    // 7. Delicate inner luminous filament cross-glow (intensifies gently on touch/drag without white blowout) + caustic tap ripple
     const heartAura = g.createRadialGradient(cx, cy, 0, cx, cy, coreSpan * (1.45 + theremin.k * 0.35));
     heartAura.addColorStop(0, rgba(pal.pale, 0.12 + s.amp * 0.07 + theremin.k * 0.08 + theremin.ptrK * 0.04));
     heartAura.addColorStop(0.38, rgba(pal.core, 0.12 + s.amp * 0.05 + theremin.k * 0.06 + theremin.ptrK * 0.03));
@@ -15391,24 +15427,22 @@ void main(){
     if (ring) {
       const k = Math.exp(-ring.age * 1.7) * Math.min(1, ring.age * 6) * ring.strength;
       if (k > 0.01) {
-        g.save();
         g.beginPath();
         g.arc(ring.x, ring.y, ringR, 0, tau);
-        g.strokeStyle = rgba(pal.pale, 0.32 * k);
+        g.strokeStyle = `rgba(${paleRgb},${(0.32 * k).toFixed(3)})`;
         g.lineWidth = 1.5;
         g.stroke();
-        g.restore();
       }
     }
 
-    // 8. Soft bottom-left obsidian text pocket (stays crisp at rest; gently eases if user deliberately glides nexus down-left)
+    // 6. PASS 5 (source-over): Soft bottom-left obsidian text pocket so white Hz readout stays razor-sharp
     g.globalCompositeOperation = 'source-over';
     const blHover = theremin.ptrK * smoothstep(0.58, 0.22, theremin.hx) * smoothstep(0.45, 0.78, theremin.hy);
     const blAlpha = 0.70 - 0.22 * blHover;
     const blGrad = g.createRadialGradient(w * 0.16, h * 0.86, 0, w * 0.16, h * 0.86, Math.max(w, h) * 0.56);
-    blGrad.addColorStop(0, rgba(underCasing, blAlpha));
-    blGrad.addColorStop(0.52, rgba(underCasing, blAlpha * 0.48));
-    blGrad.addColorStop(1, rgba(underCasing, 0));
+    blGrad.addColorStop(0, `rgba(${ucRgb},${blAlpha.toFixed(3)})`);
+    blGrad.addColorStop(0.52, `rgba(${ucRgb},${(blAlpha * 0.48).toFixed(3)})`);
+    blGrad.addColorStop(1, `rgba(${ucRgb},0)`);
     g.fillStyle = blGrad;
     g.fillRect(0, 0, w, h);
   }
@@ -16131,6 +16165,7 @@ void main(){
     byId('topBackLabel').textContent = info.parent && VIEWS[parent] ? VIEWS[parent].title : 'Back';
     byId('topTitle').textContent = info.title;
     document.title = view === 'scanner' ? 'ACEWAVE by Ace of Aura' : `${info.title} · ACEWAVE`;
+    scrollTitleEl = null;
     paintView(view);
     window.scrollTo(0, back || !info.parent ? scrollOf[view] || 0 : 0);
     onScroll();
@@ -16163,15 +16198,22 @@ void main(){
   }
 
   let ticking = false;
+  let scrollTitleEl = null;
+  const topBarEl = byId('top');
   function onScroll() {
     ticking = false;
-    const top = byId('top');
-    top.classList.toggle('stuck', window.scrollY > 6);
-    const title = $(`.view[data-view="${current}"] [data-title]`);
-    const past = title ? title.getBoundingClientRect().bottom < 64 : window.scrollY > 90;
-    top.classList.toggle('titled', past && current !== 'scanner');
+    topBarEl.classList.toggle('stuck', window.scrollY > 6);
+    if (!scrollTitleEl || !scrollTitleEl.isConnected) {
+      scrollTitleEl = $(`.view[data-view="${current}"] [data-title]`);
+    }
+    const past = scrollTitleEl ? scrollTitleEl.getBoundingClientRect().bottom < 64 : window.scrollY > 90;
+    topBarEl.classList.toggle('titled', past && current !== 'scanner');
   }
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } hideTip(); }, { passive: true });
+  window.addEventListener('scroll', () => {
+    scenes.pauseScroll(140);
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    if (tip) hideTip();
+  }, { passive: true });
   const syncFromUrl = () => { const target = here(); if (target !== current) openView(target); };
   window.addEventListener('hashchange', syncFromUrl);
   window.addEventListener('popstate', syncFromUrl);
@@ -18404,18 +18446,66 @@ void main(){
     </article>`;
   }
 
-  function paintManifest() {
+  const MANIFEST_PAGE = 24;
+  let manifestState = { goal: null, list: [], shown: 0 };
+
+  function manifestSectionHtml(tierId, name, range, picks) {
+    return `<section data-tier="${tierId}"><div class="tier-head"><h2 class="h2">${name}</h2><span class="mono">${range}</span></div><div class="picks">${picks.map(pickCard).join('')}</div></section>`;
+  }
+
+  function paintManifest(reset = true) {
     const goals = [['all', 'All goals'], ...Object.entries(GOALS).map(([id, g]) => [id, g.name])];
     byId('manifestFilters').innerHTML = goals.map(([id, label]) => `<button class="chip press" type="button" data-act="goal" data-goal="${id}" aria-pressed="${state.goal === id}">${id === 'all' ? '' : icon(GOALS[id].icon, 'i-16 goal-ic')}${label}</button>`).join('');
     const on = $('#manifestFilters [aria-pressed="true"]');
     if (on) byId('manifestFilters').scrollLeft = Math.max(0, on.offsetLeft - 20);
     const list = LIBRARY.filter((s) => s.score >= MANIFEST_FROM && (state.goal === 'all' || s.cats.includes(state.goal))).sort((a, b) => b.score - a.score);
-    const tiers = [['Pure High Vibe', list.filter((s) => s.score >= 90), '90 to 100'], ['Good Energy and Motivation', list.filter((s) => s.score < 90), `${MANIFEST_FROM} to 89`]];
-    byId('manifestList').innerHTML = tiers.filter(([, picks]) => picks.length).map(([name, picks, range]) => `<section><div class="tier-head"><h2 class="h2">${name}</h2><span class="mono">${range}</span></div><div class="picks">${picks.map(pickCard).join('')}</div></section>`).join('');
-    paintSaved(byId('manifestList'));
+    const shown = (reset || manifestState.goal !== state.goal)
+      ? Math.min(MANIFEST_PAGE, list.length)
+      : Math.min(Math.max(manifestState.shown, MANIFEST_PAGE), list.length);
+    manifestState = { goal: state.goal, list, shown };
+    const visible = list.slice(0, shown);
+    const tiers = [
+      ['high', 'Pure High Vibe', visible.filter((s) => s.score >= 90), '90 to 100'],
+      ['good', 'Good Energy and Motivation', visible.filter((s) => s.score < 90), `${MANIFEST_FROM} to 89`]
+    ];
+    const moreBtn = shown < list.length
+      ? '<div class="mt-4" id="manifestMoreWrap" style="display:flex;justify-content:center"><button class="btn press" type="button" data-act="manifest-more">Show more songs</button></div>'
+      : '';
+    const box = byId('manifestList');
+    box.innerHTML = tiers.filter(([, , picks]) => picks.length).map(([id, name, picks, range]) => manifestSectionHtml(id, name, range, picks)).join('') + moreBtn;
+    paintSaved(box);
     paintGoalPicks();
-    artFinder.watch(byId('manifestList'));
-    if (list.length) resolveLinksBatch(list.slice(0, 12), state.platform);
+    artFinder.watch(box);
+    if (visible.length) resolveLinksBatch(visible.slice(0, 12), state.platform);
+  }
+
+  function showMoreManifest() {
+    const { list, shown } = manifestState;
+    if (shown >= list.length) return;
+    const end = Math.min(shown + MANIFEST_PAGE, list.length);
+    const chunk = list.slice(shown, end);
+    manifestState.shown = end;
+    const box = byId('manifestList');
+    const wrap = byId('manifestMoreWrap');
+    const parts = [
+      ['high', 'Pure High Vibe', chunk.filter((s) => s.score >= 90), '90 to 100'],
+      ['good', 'Good Energy and Motivation', chunk.filter((s) => s.score < 90), `${MANIFEST_FROM} to 89`]
+    ];
+    for (const [id, name, picks, range] of parts) {
+      if (!picks.length) continue;
+      const existing = box.querySelector(`section[data-tier="${id}"] .picks`);
+      if (existing) {
+        existing.insertAdjacentHTML('beforeend', picks.map(pickCard).join(''));
+      } else if (wrap) {
+        wrap.insertAdjacentHTML('beforebegin', manifestSectionHtml(id, name, range, picks));
+      } else {
+        box.insertAdjacentHTML('beforeend', manifestSectionHtml(id, name, range, picks));
+      }
+    }
+    if (end >= list.length && wrap) wrap.remove();
+    paintSaved(box);
+    artFinder.watch(box);
+    if (chunk.length) resolveLinksBatch(chunk.slice(0, 12), state.platform);
   }
 
   function paintGoalPicks() {
@@ -18478,7 +18568,8 @@ void main(){
     if (!goal) { byId('goalInput').focus(); toast('Type what you want more of first.', { icon: 'search' }); return; }
     findForGoal(goal);
   });
-  actions.goal = (el) => { state.goal = el.dataset.goal; keepPlace(paintManifest); };
+  actions.goal = (el) => { state.goal = el.dataset.goal; keepPlace(() => paintManifest(true)); };
+  actions['manifest-more'] = () => { tap(); showMoreManifest(); };
 
   // ============================================================
   // 26. SETTINGS

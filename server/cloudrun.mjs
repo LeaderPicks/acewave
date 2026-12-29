@@ -7,6 +7,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { Firestore } from '@google-cloud/firestore';
 
@@ -16,8 +17,10 @@ const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || 'acewave-db';
 const EDITION = 'v3';
 const COLLECTION = 'readings_v3';
 
-// Load static assets into memory once for fast serving
+// Load static assets into memory once for fast serving (pre-gzip index.html for instant mobile load)
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const INDEX_HTML_BUF = Buffer.from(INDEX_HTML, 'utf8');
+const INDEX_HTML_GZ = zlib.gzipSync(INDEX_HTML_BUF, { level: 6 });
 const LOGO_PNG = fs.existsSync(path.join(rootDir, 'logo.png')) ? fs.readFileSync(path.join(rootDir, 'logo.png')) : null;
 const FREQ_ASSETS = new Map(
   [396, 432, 528, 639, 741, 852].map((hz) => {
@@ -723,8 +726,17 @@ const server = http.createServer(async (req, res) => {
   // Static app hosting
   if (!url.pathname.startsWith('/api/')) {
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' });
-      return res.end(INDEX_HTML);
+      const wantsGz = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+      const payload = wantsGz ? INDEX_HTML_GZ : INDEX_HTML_BUF;
+      const headers = {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=60',
+        'vary': 'Accept-Encoding',
+        'content-length': payload.length
+      };
+      if (wantsGz) headers['content-encoding'] = 'gzip';
+      res.writeHead(200, headers);
+      return req.method === 'HEAD' ? res.end() : res.end(payload);
     }
     if (url.pathname === '/logo.png' && LOGO_PNG) {
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
