@@ -14882,28 +14882,24 @@ void main(){
     return FREQ_PALETTES[2];
   }
 
-  // 16 organic radiating filament rivers (8 active at 396 Hz -> smoothly unlocking up to 16 at 852 Hz)
-  // Each starts along a swirling inner cradle offset so filaments weave organically without a white hot spot.
+  // 12 organic radiating braided-tangle filament rivers (7 broad streams at 396 Hz -> 12 intricate streams at 852 Hz)
+  // Every radiating arm weaves a sleek 3-strand over-under braid right through a lush river of gossamer fiber-optic silk.
   const FILAMENT_RIVERS = [
-    { a: -2.62, p1: 0.4, p2: 1.9, spread: 1.12, reach: 1.04, sway: 0.96, r0: 0.055, swirl:  0.42 },
-    { a: -1.88, p1: 1.7, p2: 3.1, spread: 1.06, reach: 1.05, sway: 0.92, r0: 0.072, swirl: -0.36 },
-    { a: -1.14, p1: 2.8, p2: 0.6, spread: 1.14, reach: 1.06, sway: 1.00, r0: 0.048, swirl:  0.38 },
-    { a: -0.38, p1: 4.1, p2: 2.2, spread: 1.18, reach: 1.08, sway: 0.90, r0: 0.068, swirl: -0.40 },
-    { a:  0.24, p1: 5.2, p2: 4.4, spread: 1.12, reach: 1.06, sway: 0.96, r0: 0.052, swirl:  0.35 },
-    { a:  0.94, p1: 0.9, p2: 5.1, spread: 1.08, reach: 1.04, sway: 0.94, r0: 0.074, swirl: -0.38 },
-    { a:  1.62, p1: 3.5, p2: 1.2, spread: 0.96, reach: 0.94, sway: 0.86, r0: 0.062, swirl:  0.32 },
-    { a:  3.02, p1: 2.1, p2: 3.8, spread: 1.02, reach: 0.98, sway: 0.90, r0: 0.058, swirl: -0.34 },
-    { a: -2.26, p1: 4.7, p2: 0.8, spread: 1.02, reach: 1.00, sway: 0.98, r0: 0.064, swirl: -0.42 },
-    { a: -0.74, p1: 1.3, p2: 4.1, spread: 1.08, reach: 1.06, sway: 0.94, r0: 0.050, swirl:  0.40 },
-    { a:  0.58, p1: 3.9, p2: 2.7, spread: 1.08, reach: 1.05, sway: 0.96, r0: 0.070, swirl: -0.35 },
-    { a: -1.50, p1: 5.6, p2: 1.5, spread: 1.04, reach: 1.02, sway: 0.92, r0: 0.054, swirl:  0.36 },
-    { a:  1.28, p1: 2.4, p2: 5.4, spread: 0.94, reach: 0.96, sway: 1.00, r0: 0.066, swirl:  0.38 },
-    { a: -0.06, p1: 0.7, p2: 3.3, spread: 1.00, reach: 1.04, sway: 0.88, r0: 0.056, swirl: -0.32 },
-    { a: -2.90, p1: 3.2, p2: 1.1, spread: 0.94, reach: 0.92, sway: 0.94, r0: 0.072, swirl:  0.34 },
-    { a:  2.02, p1: 4.9, p2: 2.5, spread: 0.84, reach: 0.78, sway: 0.82, r0: 0.064, swirl: -0.30 }
+    { a: -2.46, p1: 0.4, p2: 1.9, spread: 1.12, reach: 1.06, sway: 1.00, r0: 0.014, swirl:  0.55, w: 1.08 }, // upper-left hero
+    { a: -1.80, p1: 1.7, p2: 3.1, spread: 1.04, reach: 1.04, sway: 0.94, r0: 0.020, swirl: -0.48, w: 0.96 }, // upper-center-left
+    { a: -1.14, p1: 2.8, p2: 0.6, spread: 1.08, reach: 1.06, sway: 0.98, r0: 0.016, swirl:  0.52, w: 1.02 }, // upper-center-right
+    { a: -0.48, p1: 4.1, p2: 2.2, spread: 1.16, reach: 1.10, sway: 0.96, r0: 0.018, swirl: -0.54, w: 1.10 }, // upper-right hero
+    { a:  0.14, p1: 5.2, p2: 4.4, spread: 1.08, reach: 1.08, sway: 0.94, r0: 0.015, swirl:  0.48, w: 1.02 }, // mid-right hero
+    { a:  0.74, p1: 0.9, p2: 5.1, spread: 1.14, reach: 1.08, sway: 0.98, r0: 0.022, swirl: -0.52, w: 1.06 }, // lower-right hero
+    { a:  2.96, p1: 2.1, p2: 3.8, spread: 1.10, reach: 1.04, sway: 0.92, r0: 0.018, swirl: -0.50, w: 1.04 }, // mid-left hero
+    { a:  1.36, p1: 3.5, p2: 1.2, spread: 1.00, reach: 0.98, sway: 0.90, r0: 0.020, swirl:  0.46, w: 0.94 }, // bottom-right-center
+    { a: -2.84, p1: 4.7, p2: 0.8, spread: 0.98, reach: 1.02, sway: 0.96, r0: 0.024, swirl: -0.50, w: 0.92 }, // upper-mid-left
+    { a: -0.80, p1: 1.3, p2: 4.1, spread: 1.02, reach: 1.06, sway: 0.94, r0: 0.016, swirl:  0.48, w: 0.94 }, // upper-right harmonic
+    { a:  0.44, p1: 3.9, p2: 2.7, spread: 1.00, reach: 1.04, sway: 0.92, r0: 0.022, swirl: -0.44, w: 0.92 }, // lower-mid-right
+    { a:  1.68, p1: 5.6, p2: 1.5, spread: 0.92, reach: 0.92, sway: 0.88, r0: 0.024, swirl:  0.42, w: 0.88 }  // lower-center harmonic
   ];
 
-  // Smooth C1 quadratic midpoint spline helper — eliminates all polygonal kinks on every filament
+  // Smooth C1 quadratic midpoint spline helpers — zero polygonal kinks on every filament & braided arch
   function traceSmooth(g, xs, ys, n) {
     g.beginPath();
     g.moveTo(xs[0], ys[0]);
@@ -14912,80 +14908,36 @@ void main(){
     }
     g.lineTo(xs[n - 1], ys[n - 1]);
   }
-
-  // 3D luminance-preserving color shader for the user's ACEWAVE braided-wave crest:
-  // preserves every dark crevice and bright highlight ridge of the interlocking braid while shifting live across all colors
-  const logoTint = (() => {
-    const W = 280, H = 85;
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    let srcLum = null, srcAlpha = null, lastKey = '', lastQuant = '';
-    const out = ctx.createImageData(W, H);
-    function capture(img) {
-      ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(img, 0, 0, W, H);
-      const raw = ctx.getImageData(0, 0, W, H).data;
-      srcLum = new Float32Array(W * H);
-      srcAlpha = new Uint8Array(W * H);
-      let hi = 0.01;
-      for (let i = 0; i < W * H; i++) {
-        const a = raw[i * 4 + 3];
-        srcAlpha[i] = a;
-        if (a > 0) {
-          const l = (raw[i * 4] * 0.28 + raw[i * 4 + 1] * 0.22 + raw[i * 4 + 2] * 0.5) / 255;
-          srcLum[i] = l;
-          if (l > hi) hi = l;
-        }
-      }
-      for (let i = 0; i < W * H; i++) srcLum[i] = Math.min(1, srcLum[i] / hi);
+  function traceSmoothSlice(g, xs, ys, a, b) {
+    g.beginPath();
+    g.moveTo(xs[a], ys[a]);
+    if (b - a === 1) { g.lineTo(xs[b], ys[b]); return; }
+    for (let j = a + 1; j < b; j++) {
+      g.quadraticCurveTo(xs[j], ys[j], (xs[j] + xs[j + 1]) * 0.5, (ys[j] + ys[j + 1]) * 0.5);
     }
-    return (pal) => {
-      const img = $('.brand .mark-wave');
-      if (!img || !img.complete || !img.naturalWidth) return null;
-      if (!srcLum) capture(img);
-      // Quantize cache key lightly (~1/32 step) so color shifts smoothly at 60fps with minimal CPU
-      const q = (hex) => rgbOf(hex).map((v) => v & 0xf8).join(',');
-      const key = `${q(pal.trail)}|${q(pal.body)}|${q(pal.core)}|${q(pal.pale)}`;
-      if (key !== lastKey) {
-        lastKey = key;
-        const c0 = rgbOf(pal.bg), c1 = rgbOf(pal.trail), c2 = rgbOf(pal.body), c3 = rgbOf(pal.core), c4 = rgbOf(pal.pale);
-        const d = out.data;
-        for (let i = 0; i < W * H; i++) {
-          const a = srcAlpha[i];
-          const o = i * 4;
-          if (!a) { d[o + 3] = 0; continue; }
-          const l = srcLum[i];
-          let r, gr, b;
-          if (l < 0.25) {
-            const k = l / 0.25;
-            r = c0[0] + (c1[0] - c0[0]) * k; gr = c0[1] + (c1[1] - c0[1]) * k; b = c0[2] + (c1[2] - c0[2]) * k;
-          } else if (l < 0.56) {
-            const k = (l - 0.25) / 0.31;
-            r = c1[0] + (c2[0] - c1[0]) * k; gr = c1[1] + (c2[1] - c1[1]) * k; b = c1[2] + (c2[2] - c1[2]) * k;
-          } else if (l < 0.84) {
-            const k = (l - 0.56) / 0.28;
-            r = c2[0] + (c3[0] - c2[0]) * k; gr = c2[1] + (c3[1] - c2[1]) * k; b = c2[2] + (c3[2] - c2[2]) * k;
-          } else {
-            const k = (l - 0.84) / 0.16;
-            r = c3[0] + (c4[0] - c3[0]) * k; gr = c3[1] + (c4[1] - c3[1]) * k; b = c3[2] + (c4[2] - c3[2]) * k;
-          }
-          d[o] = r; d[o + 1] = gr; d[o + 2] = b; d[o + 3] = a;
-        }
-        ctx.putImageData(out, 0, 0);
-      }
-      return c;
-    };
-  })();
+    g.lineTo(xs[b], ys[b]);
+  }
+  function smoothstep(edge0, edge1, x) {
+    const k = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return k * k * (3 - 2 * k);
+  }
 
-  // Pre-allocated typed buffers for zero-GC 60fps Bezier filament drawing
-  const STAGE_STEPS = 34;
-  const _sx = new Float32Array(STAGE_STEPS + 1);
-  const _sy = new Float32Array(STAGE_STEPS + 1);
-  const _nx = new Float32Array(STAGE_STEPS + 1);
-  const _ny = new Float32Array(STAGE_STEPS + 1);
-  const _fx = new Float32Array(STAGE_STEPS + 1);
-  const _fy = new Float32Array(STAGE_STEPS + 1);
+  // Pre-allocated typed buffers for zero-GC 60fps 3D braided-tangle + gossamer filament rendering
+  const STAGE_STEPS = 60;
+  const STAGE_PTS = STAGE_STEPS + 1;
+  const RIVER_MAX = FILAMENT_RIVERS.length;
+  const _rSx = new Float32Array(RIVER_MAX * STAGE_PTS);
+  const _rSy = new Float32Array(RIVER_MAX * STAGE_PTS);
+  const _rNx = new Float32Array(RIVER_MAX * STAGE_PTS);
+  const _rNy = new Float32Array(RIVER_MAX * STAGE_PTS);
+  const _rVis = new Float32Array(RIVER_MAX);
+  const _sx = new Float32Array(STAGE_PTS);
+  const _sy = new Float32Array(STAGE_PTS);
+  const _fx = new Float32Array(STAGE_PTS);
+  const _fy = new Float32Array(STAGE_PTS);
+  const _bx = [new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS)];
+  const _by = [new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS)];
+  const _bz = [new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS), new Float32Array(STAGE_PTS)];
 
   function drawStage(s, dt) {
     s.amp = ease(s.amp, player.playing ? 0.36 + Math.min(0.46, audio.level() * 0.48) : 0.08, dt || 1, 2.2);
@@ -14993,7 +14945,7 @@ void main(){
     theremin.k = ease(theremin.k, theremin.held ? 1 : 0, dt || 1, 6);
     theremin.hoverK = ease(theremin.hoverK || 0, theremin.hover || theremin.held ? 1 : 0, dt || 1, 6.5);
 
-    // Live Hz drives BOTH the filament geometry AND full-spectrum colors:
+    // Live Hz drives BOTH the braided tangle geometry AND full-spectrum colors:
     // - Dragging bends real audio Hz across the spectrum
     // - Moving the mouse left->right evenly sweeps all 6 frequency colors (396 rose -> 432 gold -> 528 emerald -> 639 cyan -> 741 indigo -> 852 violet)
     const hoverNorm = clamp((theremin.hx - 0.10) / 0.80, 0, 1);
@@ -15016,7 +14968,8 @@ void main(){
     }
 
     const u = clamp((s.hz - 396) / (852 - 396), -0.25, 1.3);
-    const flowSpeed = (0.44 + Math.max(0, u) * 0.48) * (player.playing ? 1.18 + s.amp * 0.56 : 0.76);
+    const uPos = Math.max(0, u);
+    const flowSpeed = (0.42 + uPos * 0.46) * (player.playing ? 1.18 + s.amp * 0.56 : 0.78);
     s.t += dt * flowSpeed;
 
     const { ring } = theremin;
@@ -15027,13 +14980,13 @@ void main(){
     const maxR = Math.hypot(w, h) * 0.72;
     const minD = Math.min(w, h);
 
-    // Focal heart hovers gracefully in the upper-center (generous dark pocket below for white Hz numbers)
+    // Focal woven nexus hovers gracefully in the upper-center (generous dark pocket below for white Hz numbers)
     const ptrPullX = (theremin.hx - 0.54) * Math.min(38, w * 0.08) * theremin.hoverK;
-    const ptrPullY = (theremin.hy - 0.37) * Math.min(28, h * 0.075) * theremin.hoverK;
+    const ptrPullY = (theremin.hy - 0.39) * Math.min(28, h * 0.075) * theremin.hoverK;
     s.fx = s.fx !== undefined ? ease(s.fx, ptrPullX, dt || 1, 4.5) : ptrPullX;
     s.fy = s.fy !== undefined ? ease(s.fy, ptrPullY, dt || 1, 4.5) : ptrPullY;
     const cx = w * 0.54 + s.fx;
-    const cy = h * 0.37 + s.fy;
+    const cy = h * 0.39 + s.fy;
     const mx = theremin.hx * w;
     const my = theremin.hy * h;
     const ptrForce = (0.34 * theremin.hoverK + 0.48 * theremin.k) * minD * 0.085;
@@ -15041,95 +14994,57 @@ void main(){
 
     // 1. Rich near-black tinted obsidian canvas dissolving seamlessly to velvety shadow
     const bgGrad = g.createRadialGradient(cx, cy, 0, cx, cy, maxR * 1.08);
-    bgGrad.addColorStop(0, blend(pal.bg, pal.trail, 0.32));
+    bgGrad.addColorStop(0, blend(pal.bg, pal.trail, 0.36));
     bgGrad.addColorStop(0.46, pal.bg);
     bgGrad.addColorStop(1, '#030306');
     g.globalCompositeOperation = 'source-over';
     g.fillStyle = bgGrad;
     g.fillRect(0, 0, w, h);
 
-    // 2. Soft, creamy subsurface nebula glow (deliberately controlled so center never blows out harsh white)
+    // 2. Soft, creamy subsurface nebula glow (controlled so woven heart stays deep & luminous, never washed white)
     g.globalCompositeOperation = 'lighter';
-    const breathPulse = 1 + 0.045 * Math.sin(t * 1.05) + s.amp * 0.12 + s.air * 0.12;
-    const coreGlow = g.createRadialGradient(cx, cy, 0, cx, cy, minD * 0.56 * breathPulse);
-    coreGlow.addColorStop(0, rgba(pal.accent, 0.11 + s.amp * 0.06));
-    coreGlow.addColorStop(0.26, rgba(pal.core, 0.13 + s.amp * 0.07));
-    coreGlow.addColorStop(0.58, rgba(pal.body, 0.065 + s.amp * 0.04));
+    const breathPulse = 1 + 0.045 * Math.sin(t * 1.02) + s.amp * 0.12 + s.air * 0.12;
+    const coreGlow = g.createRadialGradient(cx, cy, 0, cx, cy, minD * 0.60 * breathPulse);
+    coreGlow.addColorStop(0, rgba(pal.accent, 0.11 + s.amp * 0.05));
+    coreGlow.addColorStop(0.28, rgba(pal.core, 0.13 + s.amp * 0.06));
+    coreGlow.addColorStop(0.58, rgba(pal.body, 0.065 + s.amp * 0.035));
     coreGlow.addColorStop(1, rgba(pal.trail, 0));
     g.fillStyle = coreGlow;
     g.fillRect(0, 0, w, h);
 
-    // 3. Silky Bezier multi-strand fiber-optic filament rivers (exact 3000x3000bb aesthetic)
-    const activeRivers = 8 + clamp(u, 0, 1.15) * 7.4; // 8 calm broad rivers at 396 -> 16 intricate at 852
-    const kWave = 1.25 + Math.max(0, u) * 1.35;       // smooth S-curve undulation tightening with Hz
-    const strandsPerRiver = 7;                        // dense gossamer multi-filament hair bundles
+    // 3. Precompute serpentine spines for all active braided-tangle streams (curving organically into the center vortex)
+    const activeRivers = 7 + clamp(u, 0, 1.15) * 5.0; // 7 calm broad braided streams at 396 -> 12 intricate at 852
+    const kWave = 1.32 + uPos * 1.18;                 // organic S-curve undulation tightening smoothly with Hz
     const ringR = ring ? minD * (0.06 + ring.age * 0.46) : 0;
     const ringAmp = ring ? Math.exp(-ring.age * 1.7) * Math.min(1, ring.age * 7) * ring.strength * 13 : 0;
 
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-
-    for (let i = 0; i < FILAMENT_RIVERS.length; i++) {
+    for (let i = 0; i < RIVER_MAX; i++) {
       const weight = clamp(activeRivers - i, 0, 1);
-      if (weight <= 0.01) continue;
+      if (weight <= 0.01) { _rVis[i] = 0; continue; }
       const rv = FILAMENT_RIVERS[i];
-      const baseA = rv.a + 0.065 * Math.sin(t * 0.26 + rv.p1) + (theremin.hy - 0.37) * 0.11 * theremin.hoverK;
-      const reach = maxR * rv.reach * (0.94 + s.amp * 0.09);
+      const baseA = rv.a + 0.065 * Math.sin(t * 0.25 + rv.p1) + (theremin.hy - 0.39) * 0.11 * theremin.hoverK;
+      const inBL = baseA > 1.82 && baseA < 2.80 ? 0.32 : 1;
+      _rVis[i] = weight * inBL;
 
-      // Start smoothly on the swirling inner cradle instead of a single pinprick point
+      const reach = maxR * rv.reach * (0.95 + s.amp * 0.08);
       const rStart = minD * rv.r0;
-      const startA = baseA + rv.swirl * 0.7;
-      const ox = cx + Math.cos(startA) * rStart;
-      const oy = cy + Math.sin(startA) * rStart;
-      const endX = cx + Math.cos(baseA) * reach;
-      const endY = cy + Math.sin(baseA) * reach;
+      const baseOff = i * STAGE_PTS;
 
-      // Quiet bottom-left pocket keeps white Hz numbers crystal clear
-      const inBL = baseA > 1.82 && baseA < 2.86 ? 0.38 : 1;
-      const vis = weight * inBL;
-
-      // Smooth fade-in at cradle (0 -> peak at 0.16) so center stays silky and never clips pure white
-      const gHalo = g.createLinearGradient(ox, oy, endX, endY);
-      gHalo.addColorStop(0, rgba(pal.accent, 0.025 * vis));
-      gHalo.addColorStop(0.18, rgba(pal.core, 0.068 * vis));
-      gHalo.addColorStop(0.54, rgba(pal.body, 0.044 * vis));
-      gHalo.addColorStop(1, rgba(pal.trail, 0));
-
-      const gMain = g.createLinearGradient(ox, oy, endX, endY);
-      gMain.addColorStop(0, rgba(pal.accent, 0.04 * vis));
-      gMain.addColorStop(0.16, rgba(pal.core, 0.22 * vis));
-      gMain.addColorStop(0.56, rgba(pal.body, 0.15 * vis));
-      gMain.addColorStop(0.86, rgba(pal.trail, 0.06 * vis));
-      gMain.addColorStop(1, rgba(pal.trail, 0));
-
-      const gDual = g.createLinearGradient(ox, oy, endX, endY);
-      gDual.addColorStop(0, rgba(pal.pale, 0.04 * vis));
-      gDual.addColorStop(0.18, rgba(pal.accent, 0.2 * vis));
-      gDual.addColorStop(0.52, rgba(pal.core, 0.16 * vis));
-      gDual.addColorStop(0.84, rgba(pal.body, 0.07 * vis));
-      gDual.addColorStop(1, rgba(pal.trail, 0));
-
-      const gSpine = g.createLinearGradient(ox, oy, endX, endY);
-      gSpine.addColorStop(0, rgba(pal.pale, 0.05 * vis));
-      gSpine.addColorStop(0.16, rgba(pal.pale, 0.34 * vis));
-      gSpine.addColorStop(0.46, rgba(pal.core, 0.26 * vis));
-      gSpine.addColorStop(0.82, rgba(pal.body, 0.08 * vis));
-      gSpine.addColorStop(1, rgba(pal.body, 0));
-
-      for (let j = 0; j <= STAGE_STEPS; j++) {
+      for (let j = 0; j < STAGE_PTS; j++) {
         const p = j / STAGE_STEPS;
         const r = rStart + p * (reach - rStart);
-        const swirlTerm = rv.swirl * 0.7 * (1 - p) * (1 - p);
-        const waveArg = p * kWave * 3.1 - t * 1.05;
+        // Gentle spiral swirl near the core weaves every river organically into a luminous tangled center (zero ring!)
+        const swirlTerm = rv.swirl * 0.95 * (1 - p) * (1 - p);
+        const waveArg = p * kWave * 3.1 - t * 0.92;
         const bendA = baseA + swirlTerm
-          + (0.26 * Math.sin(waveArg + rv.p1) + 0.11 * Math.sin(waveArg * 1.72 - t * 0.42 + rv.p2)) * rv.sway * (0.18 + 0.82 * p);
+          + (0.28 * Math.sin(waveArg + rv.p1) + 0.12 * Math.sin(waveArg * 1.78 - t * 0.44 + rv.p2)) * rv.sway * (0.14 + 0.86 * p);
         let x = cx + Math.cos(bendA) * r;
         let y = cy + Math.sin(bendA) * r;
 
         if (ptrForce > 0.2) {
           const dx = mx - x, dy = my - y;
           const d2 = dx * dx + dy * dy;
-          const pull = Math.exp(-d2 / ptrRad2) * ptrForce * (0.2 + 0.8 * p);
+          const pull = Math.exp(-d2 / ptrRad2) * ptrForce * (0.18 + 0.82 * p);
           const invD = 1 / Math.sqrt(d2 + 220);
           x += dx * invD * pull;
           y += dy * invD * pull;
@@ -15142,87 +15057,251 @@ void main(){
           x += (dx / dist) * disp;
           y += (dy / dist) * disp;
         }
-        _sx[j] = x; _sy[j] = y;
-        _nx[j] = -Math.sin(bendA);
-        _ny[j] = Math.cos(bendA);
+        _rSx[baseOff + j] = x;
+        _rSy[baseOff + j] = y;
       }
-
-      // Layer A: Creamy out-of-focus depth-of-field bloom ribbon
-      traceSmooth(g, _sx, _sy, STAGE_STEPS + 1);
-      g.strokeStyle = gHalo;
-      g.lineWidth = (12 + s.amp * 5) * rv.spread;
-      g.stroke();
-
-      // Layer B: 7 ultra-fine gossamer fiber-optic strands smoothly weaving & fanning like 3000x3000bb
-      for (let f = 0; f < strandsPerRiver; f++) {
-        const slot = (f - (strandsPerRiver - 1) / 2); // -3 .. +3
-        const fPhase = f * 1.18 + rv.p2;
-        for (let j = 0; j <= STAGE_STEPS; j++) {
-          const p = j / STAGE_STEPS;
-          const fan = minD * (0.012 + 0.088 * p * (0.35 + 0.65 * p)) * rv.spread;
-          const braid = Math.sin(p * (2.6 + Math.max(0, u) * 2.2) - t * 1.1 + fPhase);
-          const off = (slot * 0.48 + braid * 0.44) * fan;
-          _fx[j] = _sx[j] + _nx[j] * off;
-          _fy[j] = _sy[j] + _ny[j] * off;
-        }
-        traceSmooth(g, _fx, _fy, STAGE_STEPS + 1);
-        g.strokeStyle = f % 2 === 0 ? gMain : gDual;
-        g.lineWidth = f === 3 ? 1.15 : 0.72;
-        g.stroke();
+      // Smooth curve-aligned unit normals from spine tangents so braids stay uniform around S-curves
+      for (let j = 0; j < STAGE_PTS; j++) {
+        const j0 = j > 0 ? j - 1 : 0;
+        const j1 = j < STAGE_STEPS ? j + 1 : STAGE_STEPS;
+        const tx = _rSx[baseOff + j1] - _rSx[baseOff + j0];
+        const ty = _rSy[baseOff + j1] - _rSy[baseOff + j0];
+        const inv = 1 / (Math.hypot(tx, ty) || 1);
+        _rNx[baseOff + j] = -ty * inv;
+        _rNy[baseOff + j] = tx * inv;
       }
-
-      // Layer C: Luminous gossamer spine caustic
-      traceSmooth(g, _sx, _sy, STAGE_STEPS + 1);
-      g.strokeStyle = gSpine;
-      g.lineWidth = 1.35;
-      g.stroke();
     }
 
-    // 4. Crisp, 3D-shaded, live color-shifting touch of the user's ACEWAVE braided-wave logo
-    // Drawn in source-over so every interlocking dark/light 3D braid twist stays sharp (never washed out white!)
-    const tintedLogo = logoTint(pal);
-    if (tintedLogo) {
-      const lw = clamp(w * 0.50, 178, 296) * (0.98 + 0.024 * Math.sin(t * 0.9) + s.amp * 0.04 + s.air * 0.05);
-      const lh = lw * (tintedLogo.height / tintedLogo.width);
-      const tilt = Math.sin(t * 0.44) * 0.024 + (theremin.hx - 0.5) * 0.05 * theremin.hoverK;
-      g.save();
-      g.globalCompositeOperation = 'source-over';
-      g.translate(cx, cy);
-      g.rotate(tilt);
-      g.shadowColor = pal.core;
-      g.shadowBlur = 18 + s.amp * 10;
-      g.globalAlpha = 0.88 + s.amp * 0.08;
-      g.drawImage(tintedLogo, -lw / 2, -lh * 0.52, lw, lh);
-      g.restore();
-    }
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
 
-    // 5. Delicate gossamer braided filaments weaving smoothly across the crest & flowing outward to both edges
+    // 4. Phase A (Lush 3000x3000bb Fiber-Optic Atmosphere): Creamy DOF bloom + 8 silky iridescent gossamer filaments per stream
     g.globalCompositeOperation = 'lighter';
-    for (let side = -1; side <= 1; side += 2) {
-      const wingLen = w * 0.54;
-      const wGrad = g.createLinearGradient(cx, cy, cx + side * wingLen, cy);
-      wGrad.addColorStop(0, rgba(pal.pale, 0.14));
-      wGrad.addColorStop(0.22, rgba(pal.accent, 0.3));
-      wGrad.addColorStop(0.62, rgba(pal.core, 0.16));
-      wGrad.addColorStop(1, rgba(pal.trail, 0));
-      for (let b = 0; b < 3; b++) {
-        for (let j = 0; j <= STAGE_STEPS; j++) {
+    for (let i = 0; i < RIVER_MAX; i++) {
+      const vis = _rVis[i];
+      if (vis <= 0.01) continue;
+      const rv = FILAMENT_RIVERS[i];
+      const baseOff = i * STAGE_PTS;
+      for (let j = 0; j < STAGE_PTS; j++) { _sx[j] = _rSx[baseOff + j]; _sy[j] = _rSy[baseOff + j]; }
+      const ox = _sx[0], oy = _sy[0], endX = _sx[STAGE_STEPS], endY = _sy[STAGE_STEPS];
+
+      const gHalo = g.createLinearGradient(ox, oy, endX, endY);
+      gHalo.addColorStop(0, rgba(pal.accent, 0.04 * vis));
+      gHalo.addColorStop(0.20, rgba(pal.core, 0.085 * vis));
+      gHalo.addColorStop(0.56, rgba(pal.body, 0.05 * vis));
+      gHalo.addColorStop(1, rgba(pal.trail, 0));
+
+      traceSmooth(g, _sx, _sy, STAGE_PTS);
+      g.strokeStyle = gHalo;
+      g.lineWidth = (18 + s.amp * 6) * rv.spread;
+      g.stroke();
+
+      const gSilkA = g.createLinearGradient(ox, oy, endX, endY);
+      gSilkA.addColorStop(0, rgba(pal.accent, 0.06 * vis));
+      gSilkA.addColorStop(0.16, rgba(pal.core, 0.25 * vis));
+      gSilkA.addColorStop(0.54, rgba(pal.body, 0.16 * vis));
+      gSilkA.addColorStop(0.86, rgba(pal.trail, 0.06 * vis));
+      gSilkA.addColorStop(1, rgba(pal.trail, 0));
+
+      const gSilkB = g.createLinearGradient(ox, oy, endX, endY);
+      gSilkB.addColorStop(0, rgba(pal.pale, 0.05 * vis));
+      gSilkB.addColorStop(0.18, rgba(pal.accent, 0.22 * vis));
+      gSilkB.addColorStop(0.52, rgba(pal.core, 0.15 * vis));
+      gSilkB.addColorStop(0.84, rgba(pal.body, 0.06 * vis));
+      gSilkB.addColorStop(1, rgba(pal.trail, 0));
+
+      for (let f = 0; f < 8; f++) {
+        const slot = f - 3.5; // -3.5 .. +3.5 lush silky fiber-optic curtain around each braided core
+        const fPhase = f * 1.12 + rv.p2;
+        for (let j = 0; j < STAGE_PTS; j++) {
           const p = j / STAGE_STEPS;
-          const x = cx + side * p * wingLen;
-          const env = Math.sin(Math.PI * Math.min(1, p * 0.92 + 0.06));
-          const twist = Math.sin(p * (4.8 + Math.max(0, u) * 2.6) - t * 1.4 + b * (tau / 3));
-          const swell = Math.sin(p * 2.6 - t * 0.8 + side) * minD * 0.028;
-          _fx[j] = x;
-          _fy[j] = cy + minD * 0.018 + swell * p + twist * minD * 0.022 * env;
+          const fan = minD * (0.014 + 0.092 * p * (0.32 + 0.68 * p)) * rv.spread;
+          const driftW = Math.sin(p * (2.6 + uPos * 2.2) - t * 1.02 + fPhase);
+          const off = (slot * 0.44 + driftW * 0.36) * fan;
+          _fx[j] = _sx[j] + _rNx[baseOff + j] * off;
+          _fy[j] = _sy[j] + _rNy[baseOff + j] * off;
         }
-        traceSmooth(g, _fx, _fy, STAGE_STEPS + 1);
-        g.strokeStyle = wGrad;
-        g.lineWidth = b === 0 ? 1.15 : 0.78;
+        traceSmooth(g, _fx, _fy, STAGE_PTS);
+        g.strokeStyle = f % 2 === 0 ? gSilkA : gSilkB;
+        g.lineWidth = Math.abs(slot) < 1.2 ? 0.92 : 0.66;
         g.stroke();
       }
     }
 
-    // 6. Luminous interactive cursor halo & caustic water ripple ring
+    // 5. Phase B (Signature Foreground): Sleek, Liquid-Silk 3D Over-Under Interlocking Braid on EVERY radiating stream!
+    // Uses exact 3-strand plait topology (sin(theta + 2pi*k/3), z = cos(theta + 2pi*k/3)) with silky glowing shading
+    // and localized crossing undercuts (zero harsh cartoon black border) so every stream has the logo's hypnotic weave.
+    const braidCycles = 3.2 + uPos * 2.6; // 3.2 sleek twists at 396 Hz -> 5.8 intricate fine twists at 852 Hz
+    const braidFlow = t * (1.35 + uPos * 0.50);
+    const strandCols = [pal.core, pal.accent, blend(pal.core, pal.pale, 0.24)];
+    const strandBrights = [blend(pal.core, pal.pale, 0.40), blend(pal.accent, pal.pale, 0.46), blend(pal.core, pal.pale, 0.52)];
+    const underCasing = blend(pal.bg, '#020205', 0.68);
+
+    for (let i = 0; i < RIVER_MAX; i++) {
+      const vis = _rVis[i];
+      if (vis <= 0.01) continue;
+      const rv = FILAMENT_RIVERS[i];
+      const baseOff = i * STAGE_PTS;
+      const ribbonW = clamp(minD * 0.0056, 1.85, 2.75) * rv.w * (0.94 + s.amp * 0.10);
+      const ampScale = minD * rv.spread * (0.94 + s.amp * 0.08);
+
+      for (let k = 0; k < 3; k++) {
+        const phi = k * (tau / 3) + rv.p2;
+        const bx = _bx[k], by = _by[k], bz = _bz[k];
+        for (let j = 0; j < STAGE_PTS; j++) {
+          const p = j / STAGE_STEPS;
+          // Sleek sculpted braid envelope with subtle organic breathing pinch/swell along the stream
+          const breathMod = 0.86 + 0.18 * Math.sin(p * 5.2 - t * 0.68 + rv.p1);
+          const env = (0.0072 + 0.0155 * Math.pow(Math.sin(clamp(p * 0.96 + 0.02, 0, 1) * Math.PI), 0.58)) * breathMod;
+          const theta = p * braidCycles * tau - braidFlow + phi;
+          const off = Math.sin(theta) * ampScale * env;
+          bx[j] = _rSx[baseOff + j] + _rNx[baseOff + j] * off;
+          by[j] = _rSy[baseOff + j] + _rNy[baseOff + j] * off;
+          bz[j] = Math.cos(theta);
+        }
+      }
+
+      const ox = _rSx[baseOff], oy = _rSy[baseOff];
+      const endX = _rSx[baseOff + STAGE_STEPS], endY = _rSy[baseOff + STAGE_STEPS];
+
+      // Pass B1: Soft luminous recessed "under" strands (no harsh black border)
+      g.globalCompositeOperation = 'source-over';
+      const gUnderBody = g.createLinearGradient(ox, oy, endX, endY);
+      gUnderBody.addColorStop(0, rgba(pal.trail, 0.25 * vis));
+      gUnderBody.addColorStop(0.14, rgba(pal.body, 0.70 * vis));
+      gUnderBody.addColorStop(0.66, rgba(pal.trail, 0.56 * vis));
+      gUnderBody.addColorStop(0.90, rgba(pal.trail, 0.18 * vis));
+      gUnderBody.addColorStop(1, rgba(pal.trail, 0));
+
+      for (let k = 0; k < 3; k++) {
+        traceSmooth(g, _bx[k], _by[k], STAGE_PTS);
+        g.strokeStyle = gUnderBody;
+        g.lineWidth = ribbonW * 0.86;
+        g.stroke();
+      }
+
+      // Pass B2: Elevated "over" arches where z >= -0.04 — localized soft crossing shadow + liquid-glass glowing ribbon
+      for (let k = 0; k < 3; k++) {
+        const bx = _bx[k], by = _by[k], bz = _bz[k];
+        const col = strandCols[k];
+        const bright = strandBrights[k];
+        let j = 0;
+        while (j < STAGE_STEPS) {
+          while (j < STAGE_STEPS && bz[j] < -0.04) j++;
+          if (j >= STAGE_STEPS) break;
+          const a = j;
+          while (j < STAGE_STEPS && bz[j] >= -0.04) j++;
+          const b = Math.min(STAGE_STEPS, j);
+          if (b - a < 2) continue;
+
+          const pMid = (a + b) / (2 * STAGE_STEPS);
+          const radFade = (0.35 + 0.65 * smoothstep(0.0, 0.15, pMid)) * smoothstep(1.0, 0.72, pMid) * vis;
+          if (radFade <= 0.02) continue;
+
+          const x0 = bx[a], y0 = by[a], x1 = bx[b], y1 = by[b];
+          if (Math.hypot(x1 - x0, y1 - y0) < 1) continue;
+          const e0 = a === 0 ? 0.35 : 0;
+          const e1 = b === STAGE_STEPS ? 0.30 : 0;
+
+          traceSmoothSlice(g, bx, by, a, b);
+
+          // 1) Localized soft crossing undercut shadow (only across crossings so braids stay silky, never cartoon-outlined)
+          const gCut = g.createLinearGradient(x0, y0, x1, y1);
+          gCut.addColorStop(0, rgba(underCasing, 0));
+          gCut.addColorStop(0.24, rgba(underCasing, 0.74 * radFade));
+          gCut.addColorStop(0.76, rgba(underCasing, 0.74 * radFade));
+          gCut.addColorStop(1, rgba(underCasing, 0));
+          g.strokeStyle = gCut;
+          g.lineWidth = ribbonW + 2.1;
+          g.stroke();
+
+          // 2) Sculpted liquid-glass glowing over-ribbon
+          const gRib = g.createLinearGradient(x0, y0, x1, y1);
+          gRib.addColorStop(0, rgba(pal.body, e0 * 0.80 * radFade));
+          gRib.addColorStop(0.16, rgba(col, 0.90 * radFade));
+          gRib.addColorStop(0.50, rgba(bright, 0.98 * radFade));
+          gRib.addColorStop(0.84, rgba(col, 0.90 * radFade));
+          gRib.addColorStop(1, rgba(pal.body, e1 * 0.80 * radFade));
+          g.strokeStyle = gRib;
+          g.lineWidth = ribbonW;
+          g.stroke();
+
+          // 3) Razor-fine specular highlight thread along the crest
+          const gSpec = g.createLinearGradient(x0, y0, x1, y1);
+          gSpec.addColorStop(0, rgba(pal.pale, 0));
+          gSpec.addColorStop(0.24, rgba(pal.pale, 0.54 * radFade));
+          gSpec.addColorStop(0.50, rgba(pal.pale, 0.90 * radFade));
+          gSpec.addColorStop(0.76, rgba(pal.pale, 0.54 * radFade));
+          gSpec.addColorStop(1, rgba(pal.pale, 0));
+          g.strokeStyle = gSpec;
+          g.lineWidth = Math.max(0.7, ribbonW * 0.34);
+          g.stroke();
+        }
+      }
+
+      // Pass B3: Silky bioluminescent sheath glow hugging the braided river
+      g.globalCompositeOperation = 'lighter';
+      const gSheath = g.createLinearGradient(ox, oy, endX, endY);
+      gSheath.addColorStop(0, rgba(pal.pale, 0.05 * vis));
+      gSheath.addColorStop(0.18, rgba(pal.core, 0.13 * vis));
+      gSheath.addColorStop(0.58, rgba(pal.body, 0.07 * vis));
+      gSheath.addColorStop(1, rgba(pal.trail, 0));
+      for (let j = 0; j < STAGE_PTS; j++) { _sx[j] = _rSx[baseOff + j]; _sy[j] = _rSy[baseOff + j]; }
+      traceSmooth(g, _sx, _sy, STAGE_PTS);
+      g.strokeStyle = gSheath;
+      g.lineWidth = ribbonW * 3.4;
+      g.stroke();
+    }
+
+    // 6. Organic Luminous Woven Filament Heart (exact 3000x3000bb woven energy core — ZERO logo, ZERO geometric ring!)
+    // Delicate gossamer silk arcs bridge organically across the focal center between opposing braided streams
+    g.globalCompositeOperation = 'lighter';
+    const coreSpan = minD * (0.16 + s.amp * 0.025);
+    const C_STEPS = 24;
+    for (let c = 0; c < 7; c++) {
+      const a0 = (c / 7) * tau + t * 0.11 * (c % 2 === 0 ? 1 : -0.8) + (theremin.hx - 0.5) * 0.18 * theremin.hoverK;
+      const a1 = a0 + 2.35 + 0.35 * Math.sin(t * 0.4 + c * 1.4);
+      const r0 = coreSpan * (0.78 + 0.24 * Math.sin(c * 2.1 + t * 0.5));
+      const r1 = coreSpan * (0.82 + 0.22 * Math.cos(c * 1.7 - t * 0.45));
+      const sx0 = cx + Math.cos(a0) * r0, sy0 = cy + Math.sin(a0) * r0;
+      const sx1 = cx + Math.cos(a1) * r1, sy1 = cy + Math.sin(a1) * r1;
+      const ctrlA = (a0 + a1) * 0.5 + 0.55 * Math.sin(t * 0.65 + c * 1.9);
+      const ctrlR = coreSpan * (0.28 + 0.16 * Math.sin(t * 0.8 + c));
+      const qx = cx + Math.cos(ctrlA) * ctrlR, qy = cy + Math.sin(ctrlA) * ctrlR;
+
+      const cGrad = g.createLinearGradient(sx0, sy0, sx1, sy1);
+      cGrad.addColorStop(0, rgba(pal.trail, 0));
+      cGrad.addColorStop(0.24, rgba(c % 2 === 0 ? pal.core : pal.accent, 0.28 + s.amp * 0.08));
+      cGrad.addColorStop(0.50, rgba(pal.pale, 0.34 + s.amp * 0.10));
+      cGrad.addColorStop(0.76, rgba(c % 2 === 0 ? pal.accent : pal.core, 0.26 + s.amp * 0.08));
+      cGrad.addColorStop(1, rgba(pal.trail, 0));
+
+      for (let sub = -1; sub <= 1; sub++) {
+        for (let j = 0; j <= C_STEPS; j++) {
+          const p = j / C_STEPS;
+          const inv = 1 - p;
+          const bx = inv * inv * sx0 + 2 * inv * p * qx + p * p * sx1;
+          const by = inv * inv * sy0 + 2 * inv * p * qy + p * p * sy1;
+          const env = Math.sin(p * Math.PI);
+          const wave = Math.sin(p * tau * 1.8 - t * 1.2 + c + sub * 2.1) * minD * 0.011 * env;
+          _fx[j] = bx + Math.cos(ctrlA + 1.57) * (sub * minD * 0.008 * env + wave);
+          _fy[j] = by + Math.sin(ctrlA + 1.57) * (sub * minD * 0.008 * env + wave);
+        }
+        traceSmooth(g, _fx, _fy, C_STEPS + 1);
+        g.strokeStyle = cGrad;
+        g.lineWidth = sub === 0 ? 1.15 : 0.70;
+        g.stroke();
+      }
+    }
+
+    // 7. Delicate inner luminous filament cross-glow + interactive cursor halo + caustic tap ripple
+    const heartAura = g.createRadialGradient(cx, cy, 0, cx, cy, coreSpan * 1.45);
+    heartAura.addColorStop(0, rgba(pal.pale, 0.11 + s.amp * 0.07));
+    heartAura.addColorStop(0.36, rgba(pal.core, 0.11 + s.amp * 0.05));
+    heartAura.addColorStop(1, rgba(pal.trail, 0));
+    g.fillStyle = heartAura;
+    g.fillRect(0, 0, w, h);
+
     if (theremin.hoverK > 0.01) {
       const hGlow = g.createRadialGradient(mx, my, 0, mx, my, minD * (0.24 + theremin.k * 0.1));
       hGlow.addColorStop(0, rgba(pal.pale, (0.11 + theremin.k * 0.18) * theremin.hoverK));
@@ -15237,13 +15316,21 @@ void main(){
         g.save();
         g.beginPath();
         g.arc(ring.x, ring.y, ringR, 0, tau);
-        g.strokeStyle = rgba(pal.pale, 0.3 * k);
+        g.strokeStyle = rgba(pal.pale, 0.32 * k);
         g.lineWidth = 1.5;
         g.stroke();
         g.restore();
       }
     }
+
+    // 8. Soft bottom-left obsidian text pocket so white Hz readout and subtitles stay razor-sharp
     g.globalCompositeOperation = 'source-over';
+    const blGrad = g.createRadialGradient(w * 0.16, h * 0.86, 0, w * 0.16, h * 0.86, Math.max(w, h) * 0.56);
+    blGrad.addColorStop(0, rgba(underCasing, 0.72));
+    blGrad.addColorStop(0.52, rgba(underCasing, 0.34));
+    blGrad.addColorStop(1, rgba(underCasing, 0));
+    g.fillStyle = blGrad;
+    g.fillRect(0, 0, w, h);
   }
 
   // Live spectrum for the sound scanner, on a musical (log) scale with the ten healing tones marked
@@ -16519,7 +16606,7 @@ void main(){
     </section>`;
     artFinder.watch(byId('homeDay'), { priority: true });
     byId('homeNow').innerHTML = `<section class="card card-pad now" style="--tone:${tone.color}" aria-labelledby="h-now">
-      <img class="freq-card-bg" src="assets/freq/${tone.hz}.webp" alt="" aria-hidden="true" decoding="async">
+      <img class="freq-card-bg" src="assets/freq/${tone.hz}.webp?v=3" alt="" aria-hidden="true" decoding="async">
       <h2 class="eyebrow" id="h-now">${now.when}</h2>
       <canvas aria-hidden="true"></canvas>
       <div class="now-top"><p class="big-hz">${tone.hz}<small>Hz</small></p><p class="h3">${tone.name}</p></div>
@@ -16828,7 +16915,7 @@ void main(){
     const tone = toneOf(r.matchHz);
     const e = energyOf(r.auraScore).id;
     return `<section class="card card-pad match" id="matchCard" style="--tone:${tone.color}" aria-labelledby="h-match">
-      <img class="freq-card-bg" src="assets/freq/${tone.hz}.webp" alt="" aria-hidden="true" decoding="async">
+      <img class="freq-card-bg" src="assets/freq/${tone.hz}.webp?v=3" alt="" aria-hidden="true" decoding="async">
       <div class="match-a"><h2 class="h2" id="h-match">Matched frequency</h2>
         <div class="match-hz"><p class="big-hz">${tone.hz}<small>Hz</small></p><div class="match-name"><p class="h3">${tone.name}</p><span class="badge badge-sm badge-quiet">${icon({ high: 'trending-up', mid: 'move-horizontal', low: 'droplets' }[e])}${TONE_REASONS[e].verb}</span></div></div>
         <canvas aria-hidden="true"></canvas></div>
@@ -17365,7 +17452,7 @@ void main(){
   function paintLab() {
     labPass.paint();
     if (!$('#labTones').children.length) {
-      byId('labTones').innerHTML = TONES.map((t) => `<button class="tone-card press" type="button" style="--tone:${t.color}" data-act="tone" data-hz="${t.hz}" title="${t.use}"><img class="tone-bg" src="assets/freq/${t.hz}.webp" alt="" aria-hidden="true" decoding="async"><span class="tone-copy"><span class="mono">${t.hz}<small>Hz</small></span><span class="tone-name">${t.name}</span></span></button>`).join('');
+      byId('labTones').innerHTML = TONES.map((t) => `<button class="tone-card press" type="button" style="--tone:${t.color}" data-act="tone" data-hz="${t.hz}" title="${t.use}"><img class="tone-bg" src="assets/freq/${t.hz}.webp?v=3" alt="" aria-hidden="true" decoding="async"><span class="tone-copy"><span class="mono">${t.hz}<small>Hz</small></span><span class="tone-name">${t.name}</span></span></button>`).join('');
       byId('watchList').innerHTML = TONES.map((t) => `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.video)}" target="_blank" rel="noopener noreferrer" style="--tone:${t.color}"><span class="mono">${t.hz} Hz</span><span>${t.line}</span>${icon('arrow-up-right')}</a>`).join('');
       scenes.add(byId('orb'), drawStage);
       setUpStage();
