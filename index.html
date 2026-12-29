@@ -11395,25 +11395,27 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     return { up: list.filter((t) => t.pole > 0), down: list.filter((t) => t.pole < 0), all: list };
   }
 
-  // Impact meters: mental weight, mood lift, and strain on the nervous system
+  // Impact meters: stored internally as { weight, lift, strain } for backward compatibility,
+  // and displayed on a unified 1-99 "more is good (green), less is bad (red)" health scale.
   function metersFor(score, themes, seed = 0) {
     const total = themes.reduce((sum, t) => sum + t.w, 0) || 1;
     const share = (...ids) => themes.filter((t) => ids.includes(t.id)).reduce((sum, t) => sum + t.w, 0) / total;
     const wobble = (n) => ((seed >>> n) % 7) - 3;
     return {
       weight: Math.round(clamp((100 - score) * 0.94 + share('dark') * 14 + share('violence', 'degrading', 'despair', 'obsession', 'paranoia') * 9 - share('peace', 'gratitude', 'joy') * 5 + wobble(2), 2, 98)),
-      lift: Math.round(clamp(score * 0.95 + share('joy', 'hope', 'gratitude') * 7 - share('despair', 'heartbreak') * 9 + wobble(5), 2, 99)),
-      strain: Math.round(clamp(76 - score * 0.7 + share('dark', 'violence', 'anger', 'degrading', 'fear', 'paranoia') * 24 + share('despair', 'obsession', 'explicit') * 12 + share('heartbreak', 'numbing') * 6 - share('peace', 'gratitude', 'love') * 13 + share('confidence', 'prosperity', 'joy') * 7 + wobble(8), 3, 97))
+      lift: Math.round(clamp(score * 0.96 + share('joy', 'hope', 'gratitude') * 7 - share('despair', 'heartbreak') * 9 + wobble(5), 2, 99)),
+      strain: Math.round(clamp((100 - score) * 0.92 + share('dark', 'violence', 'anger', 'degrading', 'fear', 'paranoia') * 14 + share('despair', 'obsession', 'explicit') * 8 + share('heartbreak', 'numbing') * 4 - share('peace', 'gratitude', 'love', 'joy', 'hope') * 6 + wobble(8), 2, 98))
     };
   }
 
   const METERS = [
-    { id: 'weight', name: 'Subconscious Weight', note: 'How much lingers in your mind afterwards.', good: 'low', words: ['Featherlight', 'Light', 'Noticeable', 'Heavy', 'Crushing'] },
-    { id: 'lift', name: 'Mood Lift', note: 'How far it raises the way you feel.', good: 'high', words: ['Pulls you down', 'Faint', 'Some', 'Strong', 'Soaring'] },
-    { id: 'strain', name: 'Nervous System Impact', note: 'How relaxed or braced it leaves your body.', good: 'low', words: ['Settling', 'Steady', 'Stirring', 'Tense', 'On edge'] }
+    { id: 'weight', name: 'Subconscious Clarity', note: 'How clean, clear, and light it leaves your mind afterwards.', invert: true, words: ['Crushing', 'Heavy', 'Mixed', 'Clear', 'Pure & clear'] },
+    { id: 'lift', name: 'Mood Lift', note: 'How far it raises the way you feel.', invert: false, words: ['Draining', 'Pulls down', 'Mixed', 'Strong', 'Soaring'] },
+    { id: 'strain', name: 'Nervous System Balance', note: 'How good, steady, and energized it feels in your body.', invert: true, words: ['On edge', 'Tense', 'Unsettled', 'Steady', 'Harmonized'] }
   ];
-  const meterWord = (m, v) => m.words[Math.min(4, Math.floor(v / 20.01))];
-  const meterEnergy = (m, v) => energyOf(m.good === 'high' ? v : 100 - v).id;
+  const meterLevel = (m, raw) => Math.round(clamp(m.invert ? 100 - Number(raw ?? 50) : Number(raw ?? 50), 1, 99));
+  const meterWord = (m, level) => m.words[Math.min(4, Math.floor(level / 20.01))];
+  const meterEnergy = (level) => energyOf(level).id;
 
   // Which healing tone to play next, and why
   function matchTone(score, topTheme, songHz) {
@@ -12129,6 +12131,12 @@ Reply with JSON only, using exactly these keys:
     const base = fallback || composeReading({ title: track.title, artist: track.artist, score, acts: actsOf(asThemes(themes)), engine: raw.engine, seed });
     const meter = (id) => { const v = Number(raw.meters?.[id]); return Number.isFinite(v) ? Math.round(clamp(v, 1, 99)) : null; };
     const own = metersFor(score, asThemes(themes), seed);
+    const [rawW, rawL, rawS] = [meter('weight'), meter('lift'), meter('strain')];
+    const invertedMeters = (score >= 75 && rawW !== null && rawW > 60 && rawS !== null && rawS > 60)
+      || (score <= 25 && rawW !== null && rawW < 35 && rawS !== null && rawS < 35);
+    const safeMeters = invertedMeters
+      ? { weight: clamp(100 - rawW, 1, 99), lift: rawL ?? own.lift, strain: clamp(100 - rawS, 1, 99) }
+      : { weight: rawW ?? own.weight, lift: rawL ?? own.lift, strain: rawS ?? own.strain };
     const side = (name) => { const list = bullets(raw[name]); return list.length ? list : bullets(base[name]); };
     const both = raw.provisional ? { positiveParts: side('positiveParts'), negativeParts: side('negativeParts') } : settleSides({ auraScore: score, positiveParts: side('positiveParts'), negativeParts: side('negativeParts') }, { acts: actsOf(asThemes(themes)), seed });
     const dark = raw.dark || fallback?.dark || (themes.includes('dark') ? (score < 35 ? 'calls' : 'plays') : '');
@@ -12145,7 +12153,7 @@ Reply with JSON only, using exactly these keys:
       ...both,
       manifestation: honest(raw.manifestation) || base.manifestation,
       takeaway: honest(raw.takeaway) || base.takeaway,
-      meters: { weight: meter('weight') ?? own.weight, lift: meter('lift') ?? own.lift, strain: meter('strain') ?? own.strain },
+      meters: safeMeters,
       engine: raw.engine || base.engine, confidence: raw.confidence || base.confidence || 'solid', themes, ...(dark ? { dark, darkAbout: raw.darkAbout || fallback?.darkAbout || '' } : {}),
       ...(raw.provisional ? { provisional: true } : {}), ...(raw.partial ? { partial: true } : {}), ...(raw.pasted ? { pasted: true } : {}), ...(raw.foreign ? { foreign: true } : {})
     };
@@ -14335,10 +14343,11 @@ void main(){
 
   function meterBars(meters) {
     return METERS.map((m) => {
-      const value = meters[m.id];
-      return `<div class="meter" data-e="${meterEnergy(m, value)}" role="group" aria-label="${m.name}: ${meterWord(m, value)}, ${value} out of 100">
-        <div class="meter-top"><span>${m.name}</span><span>${meterWord(m, value)}</span></div>
-        <div class="meter-bar" style="--v:${value}"><i></i></div>
+      const level = meterLevel(m, meters[m.id]);
+      const word = meterWord(m, level);
+      return `<div class="meter" data-e="${meterEnergy(level)}" role="group" aria-label="${m.name}: ${word}, ${level} out of 100">
+        <div class="meter-top"><span>${m.name}</span><span>${word}</span></div>
+        <div class="meter-bar" style="--v:${level}"><i></i></div>
         <p class="meter-note">${m.note}</p>
       </div>`;
     }).join('');

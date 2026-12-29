@@ -50,7 +50,7 @@ sandbox.top = sandbox;
 // Expose internal scoring functions and skip DOM start() inside Node
 const attachCode = mainScript.replace(
   /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain };'
+  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
 );
 
 vm.createContext(sandbox);
@@ -231,6 +231,27 @@ const rockOnly = [{ title: 'Allah Belanı Versin (Rock Versiyon)', artist: 'İsm
 check('bestMatch rejects (Rock Versiyon) preview for original track', T.bestMatch(rockOnly, { title: 'Allah Belanı Versin', artist: 'Ismail YK' }) === null);
 const synthOnly = [{ title: 'Bas Gaza (Synthwave Cover)', artist: 'İsmail YK', album: 'Bas Gaza (Synthwave Cover) - Single', previewUrl: 'https://example.com/synth.m4a', source: 'itunes' }];
 check('bestMatch rejects (Synthwave Cover) preview for original track', T.bestMatch(synthOnly, { title: 'Bas Gaza', artist: 'Ismail YK' }) === null);
+
+console.log('\n=== 5. Unified More-Is-Good Meter Bar Checks ===');
+const hiMeters = T.metersFor(98, [{ id: 'peace', w: 1 }, { id: 'gratitude', w: 1 }], 42);
+const hiHtml = T.meterBars(hiMeters);
+const hiLevels = T.METERS.map((m) => T.meterLevel(m, hiMeters[m.id]));
+check('98/100 song has all 3 meter bars >= 90 and all green (data-e="high")', hiLevels.every((v) => v >= 90) && (hiHtml.match(/data-e="high"/g) || []).length === 3, `levels=${JSON.stringify(hiLevels)}`);
+
+const joyMeters = T.metersFor(95, [{ id: 'joy', w: 1 }, { id: 'confidence', w: 1 }], 7);
+const joyLevels = T.METERS.map((m) => T.meterLevel(m, joyMeters[m.id]));
+check('95/100 upbeat joy song also has all 3 meter bars >= 88 and green', joyLevels.every((v) => v >= 88), `levels=${JSON.stringify(joyLevels)}`);
+
+const loMeters = T.metersFor(4, [{ id: 'violence', w: 1 }, { id: 'dark', w: 1 }], 19);
+const loHtml = T.meterBars(loMeters);
+const loLevels = T.METERS.map((m) => T.meterLevel(m, loMeters[m.id]));
+check('4/100 cursed/dark song has all 3 meter bars <= 12 and all red (data-e="low")', loLevels.every((v) => v <= 12) && (loHtml.match(/data-e="low"/g) || []).length === 3, `levels=${JSON.stringify(loLevels)}`);
+
+const kvFatihaHtml = T.meterBars({ weight: 1, lift: 99, strain: 1 });
+check('Live KV Al-Fatiha meters ({weight:1,lift:99,strain:1}) render at 99/99/99 green', (kvFatihaHtml.match(/--v:99/g) || []).length === 3 && (kvFatihaHtml.match(/data-e="high"/g) || []).length === 3);
+
+const kvCurseHtml = T.meterBars({ weight: 90, lift: 5, strain: 85 });
+check('Live KV Allah Belanı Versin meters ({weight:90,lift:5,strain:85}) render at 10/5/15 red', /--v:10/.test(kvCurseHtml) && /--v:5/.test(kvCurseHtml) && /--v:15/.test(kvCurseHtml) && (kvCurseHtml.match(/data-e="low"/g) || []).length === 3);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
