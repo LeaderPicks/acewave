@@ -221,6 +221,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .g-20 { width: 20px; height: 20px; }
 .g-spotify { color: #1ED760; }
 .g-youtube { color: #FF3B3B; }
+.g-ytmusic { color: #FF3B3B; }
 .g-apple { color: #FA5B70; }
 .g-deezer { color: #B568FF; }
 .g-soundcloud { color: #FF5500; }
@@ -311,6 +312,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 @media (hover: hover) { :is(.btn-primary, .btn-light):hover { border-color: transparent; background: #FFFFFF; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .1), 0 14px 44px -12px rgba(214, 220, 255, .75); } }
 :is(.btn-light, .btn-primary) .g-spotify { color: #109a42; }
 :is(.btn-light, .btn-primary) .g-youtube { color: #E3142B; }
+:is(.btn-light, .btn-primary) .g-ytmusic { color: #E3142B; }
 :is(.btn-light, .btn-primary) .g-apple { color: #E21B3C; }
 /* Lit from below in the colour of its tone */
 .btn-tone {
@@ -919,6 +921,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .play-on .seg button[aria-checked='true'] .g { opacity: 1; filter: none; }
 .play-on .seg button[aria-checked='true'] .g-spotify { color: #109a42; }
 .play-on .seg button[aria-checked='true'] .g-youtube { color: #E3142B; }
+.play-on .seg button[aria-checked='true'] .g-ytmusic { color: #E3142B; }
 .play-on .seg button[aria-checked='true'] .g-apple { color: #E21B3C; }
 .play-on .seg button span { display: none; }
 .play-on .seg button[aria-checked='true'] span { display: inline; }
@@ -1167,7 +1170,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .verdict > .btn { align-self: center; }
 
 .listen { display: grid; gap: 14px; }
-.listen-links { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.listen-links { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 520px) { .listen-links { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .listen-links .btn { flex-direction: column; gap: 7px; min-height: 72px; padding: 0 6px; border-radius: 20px; font-size: 13.5px; }
 .listen-links .btn .g { width: 21px; height: 21px; }
 .listen iframe { width: 100%; height: 80px; border-radius: 16px; background: #1C1C20; }
@@ -1636,7 +1640,7 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .settings section { display: grid; gap: 11px; }
 .setting { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; }
 .setting .t { flex: 1; min-width: 0; }
-.choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .choice button { display: grid; justify-items: center; gap: 9px; padding: 16px 6px 14px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03)); box-shadow: var(--edge); font-size: 13.5px; font-weight: 650; text-align: center; color: var(--ink-2); line-height: 1.25; }
 .choice button .g { width: 24px; height: 24px; }
 .choice button[aria-checked='true'] { border-color: rgba(168, 178, 255, .6); background: radial-gradient(110% 100% at 50% 122%, rgba(127, 140, 255, .8), transparent 84%), linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .05)); color: #fff; }
@@ -1666,6 +1670,9 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   .cmd input { height: 62px; font-size: 17px; }
 }
 @media (max-width: 480px) {
+  .cmd-tools { gap: 8px; }
+  #typeSeg button { padding: 0 11px; font-size: 13.5px; }
+  .play-on .seg button { min-width: 36px; padding: 0 9px; }
   .row { gap: 12px; padding: 8px 10px 8px 8px; }
   .row .art { width: 50px; height: 50px; }
   .row-acts { gap: 6px; }
@@ -2223,7 +2230,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
     <symbol id="g-spotify" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></symbol>
-    <symbol id="g-youtube" viewBox="0 0 24 24"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></symbol>
+    <symbol id="g-youtube" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+    <symbol id="g-ytmusic" viewBox="0 0 24 24"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></symbol>
     <symbol id="g-apple" viewBox="0 0 24 24"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></symbol>
     <symbol id="g-deezer" viewBox="0 0 24 24"><path d="M.693 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807C.312 4.41 0 5.666 0 7.217s.312 2.808.693 2.808ZM21.038 1.56c-.364 0-.684.805-.91 2.096C19.765 1.446 19.184 0 18.526 0c-.78 0-1.464 2.036-1.784 5-.312-2.158-.788-3.536-1.325-3.536-.745 0-1.386 2.704-1.62 6.472-.442-1.932-1.083-3.145-1.793-3.145s-1.35 1.213-1.793 3.145c-.242-3.76-.874-6.463-1.628-6.463-.537 0-1.013 1.378-1.325 3.535C6.938 2.036 6.262 0 5.474 0c-.658 0-1.247 1.447-1.602 3.665-.217-1.291-.546-2.105-.91-2.105-.675 0-1.221 2.807-1.221 6.272 0 3.466.546 6.273 1.221 6.273.277 0 .537-.476.736-1.273.32 2.928.996 4.938 1.776 4.938.606 0 1.143-1.204 1.507-3.11.251 3.622.875 6.195 1.602 6.195.46 0 .875-1.023 1.187-2.677C10.142 21.6 11 24 12.004 24c1.005 0 1.863-2.4 2.235-5.822.312 1.654.727 2.677 1.186 2.677.728 0 1.352-2.573 1.603-6.195.364 1.906.9 3.11 1.507 3.11.78 0 1.455-2.01 1.775-4.938.208.797.46 1.273.737 1.273.675 0 1.22-2.807 1.22-6.273-.008-3.457-.553-6.272-1.23-6.272ZM23.307 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807-.381 0-.693 1.256-.693 2.807s.312 2.808.693 2.808Z"/></symbol>
     <symbol id="g-soundcloud" viewBox="0 0 24 24"><path d="M1.175 12.222c-.16 0-.292.13-.306.29l-.264 2.838.264 2.756c.014.16.146.29.306.29.158 0 .29-.13.306-.29l.301-2.756-.301-2.838a.31.31 0 00-.306-.29zm1.73-.89c-.183 0-.334.15-.349.335l-.244 3.683.244 3.553c.015.184.166.334.349.334.182 0 .333-.15.349-.334l.276-3.553-.276-3.683a.352.352 0 00-.349-.335zm1.76-.592c-.205 0-.376.168-.391.375l-.224 4.275.224 4.104c.015.207.186.375.391.375.204 0 .375-.168.39-.375l.254-4.104-.254-4.275a.394.394 0 00-.39-.375zm1.787.39c-.226 0-.414.187-.43.415l-.202 3.885.202 4.028c.016.228.204.415.43.415.227 0 .414-.187.43-.415l.23-4.028-.23-3.885a.434.434 0 00-.43-.415zm1.815-2.092c-.248 0-.452.205-.468.455l-.181 5.977.181 4.132c.016.25.22.455.468.455.247 0 .451-.205.467-.455l.205-4.132-.205-5.977a.472.472 0 00-.467-.455zm1.842-.838c-.27 0-.49.222-.507.493l-.16 6.815.16 4.147c.017.272.237.494.507.494.269 0 .489-.222.506-.494l.181-4.147-.181-6.815a.513.513 0 00-.506-.493zm10.422 2.948c-.433 0-.847.087-1.227.243-.252-2.86-2.65-5.107-5.575-5.107-.716 0-1.416.144-2.02.387-.239.095-.302.193-.304.384v11.612c.004.2.159.365.357.386h8.769c1.915 0 3.469-1.556 3.469-3.452 0-1.898-1.554-3.453-3.469-3.453z"/></symbol>
@@ -2313,7 +2321,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
               <div class="seg" role="radiogroup" aria-label="Preferred music app" data-seg data-platform-seg>
                 <span class="thumb" aria-hidden="true"></span>
                 <button type="button" role="radio" data-act="set-platform" data-platform="spotify" aria-label="Spotify"><svg class="g g-spotify" aria-hidden="true"><use href="#g-spotify"/></svg><span class="hide-sm">Spotify</span></button>
-                <button type="button" role="radio" data-act="set-platform" data-platform="youtube" aria-label="YouTube Music"><svg class="g g-youtube" aria-hidden="true"><use href="#g-youtube"/></svg><span class="hide-sm">YouTube Music</span></button>
+                <button type="button" role="radio" data-act="set-platform" data-platform="youtube" aria-label="YouTube"><svg class="g g-youtube" aria-hidden="true"><use href="#g-youtube"/></svg><span class="hide-sm">YouTube</span></button>
+                <button type="button" role="radio" data-act="set-platform" data-platform="ytmusic" aria-label="YouTube Music"><svg class="g g-ytmusic" aria-hidden="true"><use href="#g-ytmusic"/></svg><span class="hide-sm">YouTube Music</span></button>
                 <button type="button" role="radio" data-act="set-platform" data-platform="apple" aria-label="Apple Music"><svg class="g g-apple" aria-hidden="true"><use href="#g-apple"/></svg><span class="hide-sm">Apple Music</span></button>
               </div>
             </div>
@@ -2880,20 +2889,29 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   const PLATFORMS = {
     spotify: {
       name: 'Spotify',
+      short: 'Spotify',
       track: (id) => `https://open.spotify.com/track/${id}`,
-      isrc: (isrc) => `https://open.spotify.com/search/isrc%3A${encodeURIComponent(isrc)}`,
-      search: (title, artist) => `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`.trim())}/tracks`
+      search: (title, artist) => `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`.trim())}`
     },
     youtube: {
+      name: 'YouTube',
+      short: 'YouTube',
+      watch: (id) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`,
+      search: (title, artist) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${artist}`.trim())}`
+    },
+    ytmusic: {
       name: 'YouTube Music',
+      short: 'YT Music',
+      watch: (id) => `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`,
       search: (title, artist) => `https://music.youtube.com/search?q=${encodeURIComponent(`${title} ${artist}`.trim())}`
     },
     apple: {
       name: 'Apple Music',
+      short: 'Apple Music',
       search: (title, artist) => `https://music.apple.com/us/search?term=${encodeURIComponent(`${title} ${artist}`.trim())}`
     }
   };
-  const SOURCE_NAMES = { spotify: 'Spotify', youtube: 'YouTube', apple: 'Apple Music', deezer: 'Deezer', soundcloud: 'SoundCloud' };
+  const SOURCE_NAMES = { spotify: 'Spotify', youtube: 'YouTube', ytmusic: 'YouTube Music', apple: 'Apple Music', deezer: 'Deezer', soundcloud: 'SoundCloud' };
   // ============================================================
   // 5. CATALOG
   // ============================================================
@@ -10438,13 +10456,44 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     return match ? match.id : null;
   }
 
+  const youtubeIdIn = (text) => /(?:youtube\.com\/(?:watch\?[^#\s]*[?&]v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.exec(String(text || ''))?.[1] || null;
+
+  const LINKS_API_BASE = (/^https?:$/.test(location.protocol) && (
+    /^(?:localhost|127\.0\.0\.1)$/i.test(location.hostname)
+    || /\.(?:cloud\.run|run\.app)$/i.test(location.hostname)
+  )) ? '' : 'https://acewave.cloud.run';
+
+  const linkJobs = new Map();
+  async function fetchServerLinks(payload, timeout = 6500) {
+    if (navigator.onLine === false) return null;
+    const control = new AbortController();
+    const timer = setTimeout(() => control.abort(), timeout);
+    try {
+      const res = await fetch(`${LINKS_API_BASE}/api/links`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: control.signal
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   // Fills in whatever is missing for a song. Never throws and never delays a reading.
   async function resolveMedia(track) {
     const cached = links.get(track.title, track.artist);
+    const directYt = youtubeIdIn(track.directUrl);
     const media = {
       spotifyTrackId: track.spotifyTrackId || spotifyIdIn(track.directUrl) || cached.spotifyTrackId || null,
       isrc: track.isrc || cached.isrc || null,
       appleUrl: track.appleUrl || cached.appleUrl || null,
+      youtubeId: track.youtubeId || directYt || cached.youtubeId || null,
+      ytMusicId: track.ytMusicId || directYt || cached.ytMusicId || null,
       deezerId: track.deezerId || cached.deezerId || null,
       previewUrl: [track.previewUrl, cached.previewUrl].find(previewIsFresh) || null,
       artwork: track.artwork || cached.artwork || null,
@@ -10452,6 +10501,19 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     };
     const fill = (patch) => { for (const [k, v] of Object.entries(patch || {})) if (!media[k] && v) media[k] = v; };
     const jobs = [];
+    const needAnyDirect = !media.spotifyTrackId || !media.appleUrl || !media.youtubeId || !media.ytMusicId;
+    if (needAnyDirect) {
+      jobs.push(fetchServerLinks({
+        title: track.title,
+        artist: isUnknownArtist(track.artist) ? '' : track.artist,
+        isrc: media.isrc || '',
+        spotifyTrackId: media.spotifyTrackId || '',
+        appleUrl: media.appleUrl || '',
+        youtubeId: media.youtubeId || '',
+        ytMusicId: media.ytMusicId || '',
+        platforms: ['all']
+      }, 6500).then((res) => { if (res) fill(res); }));
+    }
     if (!media.appleUrl || !media.previewUrl || !media.artwork || !media.genre) {
       jobs.push(searchItunes(`${track.title} ${isUnknownArtist(track.artist) ? '' : track.artist}`.trim(), 20).then((hits) => {
         const hit = bestMatch(hits, track) || (isUnknownArtist(track.artist) ? hits.find((h) => h.artwork && !isOtherVersion(h.title) && !isOtherVersion(h.album) && titlesMatch(h.title, track.title)) : null);
@@ -10461,14 +10523,16 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     if (!media.isrc || !media.previewUrl || !media.artwork) jobs.push(deezerDetails({ ...track, deezerId: media.deezerId }).then(fill));
     if (media.spotifyTrackId && track.directPlatform !== 'spotify' && !cached.spotifyTrackId) {
       jobs.push(confirmSpotifyId(media.spotifyTrackId, track.title).then((ok) => { if (!ok) media.spotifyTrackId = null; }));
-    } else if (!media.spotifyTrackId) {
-      jobs.push(spotifyIdFromListenBrainz(track.title, track.artist).then(async (id) => {
-        if (id) { media.spotifyTrackId = id; return; }
-        const wd = await spotifyIdFromWikidata(track.title, track.artist).catch(() => null);
-        if (wd && await confirmSpotifyId(wd, track.title)) media.spotifyTrackId = wd;
-      }));
     }
     await Promise.allSettled(jobs);
+    if (!media.spotifyTrackId) {
+      const id = await spotifyIdFromListenBrainz(track.title, track.artist).catch(() => null);
+      if (id) media.spotifyTrackId = id;
+      else {
+        const wd = await spotifyIdFromWikidata(track.title, track.artist).catch(() => null);
+        if (wd && await confirmSpotifyId(wd, track.title)) media.spotifyTrackId = wd;
+      }
+    }
     if (!media.artwork) {
       const sp = await fetchArtSpotifyOembed(track).catch(() => null);
       if (sp?.artwork) { media.artwork = sp.artwork; if (!media.spotifyTrackId && sp.spotifyTrackId) media.spotifyTrackId = sp.spotifyTrackId; }
@@ -10483,20 +10547,27 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
   }
 
   function playLink(track, platform) {
+    const plat = PLATFORMS[platform] ? platform : 'spotify';
     const saved = links.get(track.title, track.artist);
     const direct = (url, exact) => ({ url, exact });
-    if (platform === 'spotify') {
+    if (plat === 'spotify') {
       const id = track.spotifyTrackId || spotifyIdIn(track.directUrl) || saved.spotifyTrackId;
       if (id) return direct(PLATFORMS.spotify.track(id), true);
-      const isrc = track.isrc || saved.isrc;
-      if (isrc) return direct(PLATFORMS.spotify.isrc(isrc), false);
     }
-    if (track.directPlatform === platform && safeUrl(track.directUrl)) return direct(safeUrl(track.directUrl), true);
-    if (platform === 'apple') {
+    if (plat === 'youtube') {
+      const id = track.youtubeId || youtubeIdIn(track.directUrl) || saved.youtubeId || track.ytMusicId || saved.ytMusicId;
+      if (id) return direct(PLATFORMS.youtube.watch(id), true);
+    }
+    if (plat === 'ytmusic') {
+      const id = track.ytMusicId || saved.ytMusicId || track.youtubeId || youtubeIdIn(track.directUrl) || saved.youtubeId;
+      if (id) return direct(PLATFORMS.ytmusic.watch(id), true);
+    }
+    if (track.directPlatform === plat && safeUrl(track.directUrl)) return direct(safeUrl(track.directUrl), true);
+    if (plat === 'apple') {
       const url = safeUrl(track.appleUrl || saved.appleUrl);
       if (url) return direct(url, true);
     }
-    return direct(PLATFORMS[platform].search(track.title, isUnknownArtist(track.artist) ? '' : track.artist), false);
+    return direct(PLATFORMS[plat].search(track.title, isUnknownArtist(track.artist) ? '' : track.artist), false);
   }
 
   // ------------------------------------------------------------
@@ -10654,13 +10725,15 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     if (host.endsWith('spotify.link')) return { ...base, platform: 'spotify', kind: 'track', id: null, short: true };
 
     if (host.endsWith('youtube.com') || host.endsWith('youtu.be')) {
+      const isMusic = host === 'music.youtube.com';
+      const plat = isMusic ? 'ytmusic' : 'youtube';
       const list = url.searchParams.get('list');
       const video = host.endsWith('youtu.be') ? path.split('/')[1] : url.searchParams.get('v') || /\/(?:shorts|embed|live|v)\/([\w-]{6,})/.exec(path)?.[1];
       const mix = /^(?:RD|UL|LL|WL)/.test(list || ''); // personal mixes cannot be read by anyone else
       const listKind = /^OLAK/i.test(list || '') ? 'album' : 'playlist';
-      if (video) return { platform: 'youtube', kind: 'track', id: video, url: `https://www.youtube.com/watch?v=${encodeURIComponent(video)}`, list: list && !mix ? { platform: 'youtube', kind: listKind, id: list, url: `https://www.youtube.com/playlist?list=${encodeURIComponent(list)}` } : null };
-      if (list) return { platform: 'youtube', kind: mix ? 'other' : listKind, id: list, url: `https://www.youtube.com/playlist?list=${encodeURIComponent(list)}` };
-      return { ...base, platform: 'youtube', kind: 'other' };
+      if (video) return { platform: plat, kind: 'track', id: video, url: `${isMusic ? 'https://music.youtube.com' : 'https://www.youtube.com'}/watch?v=${encodeURIComponent(video)}`, list: list && !mix ? { platform: 'youtube', kind: listKind, id: list, url: `https://www.youtube.com/playlist?list=${encodeURIComponent(list)}` } : null };
+      if (list) return { platform: plat, kind: mix ? 'other' : listKind, id: list, url: `https://www.youtube.com/playlist?list=${encodeURIComponent(list)}` };
+      return { ...base, platform: plat, kind: 'other' };
     }
 
     if (host.endsWith('apple.com')) {
@@ -11010,11 +11083,12 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
       return nameTheArtist({ title, artist: found?.artist || 'Unknown Artist', artwork: about?.thumbnail_url || null, spotifyTrackId: link.id || spotifyIdIn(about?.html), ...direct });
     }
 
-    if (link.platform === 'youtube') {
-      let data = await request(`https://noembed.com/embed?url=${encodeURIComponent(link.url)}`, { timeout: 6000 }).catch(() => null);
-      if (!data?.title) data = await request(`https://www.youtube.com/oembed?url=${encodeURIComponent(link.url)}&format=json`, { timeout: 5000 }).catch(() => null);
+    if (link.platform === 'youtube' || link.platform === 'ytmusic') {
+      const oembedTarget = link.id ? `https://www.youtube.com/watch?v=${encodeURIComponent(link.id)}` : link.url;
+      let data = await request(`https://noembed.com/embed?url=${encodeURIComponent(oembedTarget)}`, { timeout: 6000 }).catch(() => null);
+      if (!data?.title) data = await request(`https://www.youtube.com/oembed?url=${encodeURIComponent(oembedTarget)}&format=json`, { timeout: 5000 }).catch(() => null);
       if (!data?.title) return null;
-      return nameTheArtist({ ...splitMediaTitle(data.title, data.author_name), artwork: data.thumbnail_url || null, ...direct });
+      return nameTheArtist({ ...splitMediaTitle(data.title, data.author_name), artwork: data.thumbnail_url || null, youtubeId: link.id || null, ytMusicId: link.id || null, ...direct });
     }
 
     if (link.platform === 'soundcloud') {
@@ -16109,58 +16183,164 @@ void main(){
     back: goBack,
     'close-sheet': () => sheet?.close()
   };
-  function patchSpotifyAnchors(key, id) {
-    if (!id) return;
-    const url = PLATFORMS.spotify.track(id);
+  function patchTrackAnchors(key, patch) {
+    if (!patch || (!patch.spotifyTrackId && !patch.appleUrl && !patch.youtubeId && !patch.ytMusicId)) return;
+    const clean = stripEmpty({
+      spotifyTrackId: patch.spotifyTrackId,
+      appleUrl: patch.appleUrl,
+      youtubeId: patch.youtubeId,
+      ytMusicId: patch.ytMusicId
+    });
+    if (!Object.keys(clean).length) return;
     $$('[data-play]').forEach((a) => {
       const plat = a.dataset.playPlatform || state.platform;
-      if (plat !== 'spotify') return;
       const track = songFrom(a) || (a.closest('[data-view="reading"]') ? state.reading : null);
       if (!track || songKey(track.title, track.artist) !== key) return;
-      track.spotifyTrackId = id;
+      Object.assign(track, clean);
+      const { url, exact } = playLink(track, plat);
+      if (!exact) return;
       if (a.dataset.play === 'hero') {
         a.outerHTML = heroPlay(track);
       } else {
         a.href = url;
-        a.setAttribute('aria-label', `Play ${track.title} on Spotify`);
-        a.title = 'Play on Spotify';
+        a.dataset.exact = '1';
+        a.setAttribute('aria-label', `Play ${track.title} on ${PLATFORMS[plat].name}`);
+        a.title = `Play on ${PLATFORMS[plat].name}`;
       }
     });
+    if (state.reading && songKey(state.reading.title, state.reading.artist) === key) {
+      const hadEmbed = Boolean(state.reading.spotifyTrackId);
+      Object.assign(state.reading, clean);
+      if (!hadEmbed && state.reading.spotifyTrackId && current === 'reading') {
+        const listen = $('#reading .listen');
+        if (listen) listen.outerHTML = listenCard(state.reading);
+      }
+    }
   }
+  const patchSpotifyAnchors = (key, id) => patchTrackAnchors(key, { spotifyTrackId: id });
 
-  const spInFlight = new Set();
+  const linkAttempted = new Set();
+  const linkInFlight = new Set();
 
-  async function resolveSpotifyBatch(tracks) {
+  async function resolveLinksBatch(tracks, platform = state.platform) {
     if (!Array.isArray(tracks) || !tracks.length) return;
+    const plat = PLATFORMS[platform] ? platform : 'spotify';
     const seen = new Set();
     const todo = [];
     for (const t of tracks) {
-      if (!t?.title || isUnknownArtist(t.artist)) continue;
-      const key = songKey(t.title, t.artist);
+      if (!t?.title) continue;
+      const key = songKey(t.title, t.artist || 'unknown');
       if (seen.has(key)) continue;
       seen.add(key);
-      const cached = t.spotifyTrackId || spotifyIdIn(t.directUrl) || links.get(t.title, t.artist)?.spotifyTrackId;
-      if (cached) { patchSpotifyAnchors(key, cached); continue; }
-      if (spAttempted.has(key) || spInFlight.has(key)) continue;
-      spInFlight.add(key);
+      const saved = links.get(t.title, t.artist);
+      const cur = playLink(t, plat);
+      if (cur.exact) {
+        patchTrackAnchors(key, {
+          spotifyTrackId: t.spotifyTrackId || saved.spotifyTrackId,
+          appleUrl: t.appleUrl || saved.appleUrl,
+          youtubeId: t.youtubeId || saved.youtubeId,
+          ytMusicId: t.ytMusicId || saved.ytMusicId
+        });
+        continue;
+      }
+      const fk = `${plat}|${key}`;
+      if (linkAttempted.has(fk) || linkInFlight.has(fk)) continue;
+      linkInFlight.add(fk);
       todo.push(t);
     }
     if (!todo.length) return;
-    const batch = todo.slice(0, 16);
-    for (const t of todo.slice(16)) spInFlight.delete(songKey(t.title, t.artist));
+    const batch = todo.slice(0, 12);
+    for (const t of todo.slice(12)) linkInFlight.delete(`${plat}|${songKey(t.title, t.artist || 'unknown')}`);
     try {
-      const { found, ok } = await spotifyBatchMetadata(batch, { compact: true }).catch(() => ({ found: new Map(), ok: false }));
-      for (const t of batch) {
-        const key = songKey(t.title, t.artist);
-        if (ok) spAttempted.add(key);
-        const id = found.get(key)?.[0];
-        if (!id) continue;
-        links.set(t.title, t.artist, { spotifyTrackId: id });
-        patchSpotifyAnchors(key, id);
+      // Primary: fast server-side multi-platform batch resolver (/api/links)
+      const srv = await fetchServerLinks({
+        tracks: batch.map((t) => ({
+          title: t.title,
+          artist: isUnknownArtist(t.artist) ? '' : t.artist,
+          isrc: t.isrc || links.get(t.title, t.artist)?.isrc || ''
+        })),
+        platforms: [plat]
+      }, 8000);
+      if (srv?.results && typeof srv.results === 'object') {
+        for (const t of batch) {
+          const key = songKey(t.title, t.artist || 'unknown');
+          linkAttempted.add(`${plat}|${key}`);
+          const found = srv.results[key];
+          if (!found || !Object.keys(found).length) continue;
+          links.set(t.title, t.artist, found);
+          patchTrackAnchors(key, found);
+        }
+        return;
+      }
+      // Offline / server-unreachable fallback for Spotify via client ListenBrainz
+      if (plat === 'spotify') {
+        const { found, ok } = await spotifyBatchMetadata(batch, { compact: true }).catch(() => ({ found: new Map(), ok: false }));
+        for (const t of batch) {
+          const key = songKey(t.title, t.artist);
+          if (ok) linkAttempted.add(`${plat}|${key}`);
+          const id = found.get(key)?.[0];
+          if (!id) continue;
+          links.set(t.title, t.artist, { spotifyTrackId: id });
+          patchTrackAnchors(key, { spotifyTrackId: id });
+        }
       }
     } finally {
-      for (const t of batch) spInFlight.delete(songKey(t.title, t.artist));
+      for (const t of batch) linkInFlight.delete(`${plat}|${songKey(t.title, t.artist || 'unknown')}`);
     }
+  }
+  const resolveSpotifyBatch = (tracks) => resolveLinksBatch(tracks, state.platform);
+
+  async function resolveTrackDirect(track, plat) {
+    const key = songKey(track.title, track.artist || 'unknown');
+    const nowLink = playLink(track, plat);
+    if (nowLink.exact) return nowLink.url;
+    const reqKey = `${plat}|${key}`;
+    if (!linkJobs.has(reqKey)) {
+      const job = (async () => {
+        const res = await fetchServerLinks({
+          title: track.title,
+          artist: isUnknownArtist(track.artist) ? '' : track.artist,
+          isrc: track.isrc || links.get(track.title, track.artist)?.isrc || '',
+          platforms: [plat]
+        }, 5500);
+        if (res && Object.keys(res).length) {
+          links.set(track.title, track.artist, res);
+          patchTrackAnchors(key, res);
+          Object.assign(track, res);
+        } else if (plat === 'spotify' && !isUnknownArtist(track.artist)) {
+          const id = await spotifyIdFromListenBrainz(track.title, track.artist).catch(() => null);
+          if (id) {
+            links.set(track.title, track.artist, { spotifyTrackId: id });
+            patchTrackAnchors(key, { spotifyTrackId: id });
+            track.spotifyTrackId = id;
+          }
+        } else if (plat === 'apple') {
+          const hits = await searchItunes(`${track.title} ${isUnknownArtist(track.artist) ? '' : track.artist}`.trim(), 20).catch(() => []);
+          const hit = bestMatch(hits, track);
+          if (hit?.appleUrl) {
+            links.set(track.title, track.artist, { appleUrl: hit.appleUrl });
+            patchTrackAnchors(key, { appleUrl: hit.appleUrl });
+            track.appleUrl = hit.appleUrl;
+          }
+        }
+        return playLink(track, plat).url;
+      })();
+      linkJobs.set(reqKey, job);
+      job.finally(() => linkJobs.delete(reqKey));
+    }
+    return linkJobs.get(reqKey);
+  }
+
+  function openPlatformTrack(track, plat = state.platform) {
+    const p = PLATFORMS[plat] ? plat : 'spotify';
+    const cur = playLink(track, p);
+    if (cur.exact) { openOut(cur.url); return; }
+    const tab = window.open('', '_blank');
+    if (tab) { try { tab.opener = null; } catch {} }
+    resolveTrackDirect(track, p).then((target) => {
+      if (tab && !tab.closed) tab.location.href = target;
+      else openOut(target);
+    });
   }
 
   document.addEventListener('click', (e) => {
@@ -16170,33 +16350,21 @@ void main(){
     const playAnchor = e.target.closest('a[data-play]');
     if (playAnchor) {
       const plat = playAnchor.dataset.playPlatform || state.platform;
-      if (plat === 'spotify' && !spotifyIdIn(playAnchor.getAttribute('href'))) {
-        const track = songFrom(playAnchor) || (playAnchor.closest('[data-view="reading"]') ? state.reading : null);
-        if (track && !isUnknownArtist(track.artist)) {
-          const cachedId = track.spotifyTrackId || links.get(track.title, track.artist)?.spotifyTrackId;
-          if (cachedId) {
-            playAnchor.href = PLATFORMS.spotify.track(cachedId);
-          } else {
-            e.preventDefault();
-            const fallbackUrl = playAnchor.href;
-            const tab = window.open('', '_blank');
-            if (tab) { try { tab.opener = null; } catch {} }
-            spotifyIdFromListenBrainz(track.title, track.artist).then((id) => {
-              const target = id ? PLATFORMS.spotify.track(id) : fallbackUrl;
-              if (id) {
-                links.set(track.title, track.artist, { spotifyTrackId: id });
-                patchSpotifyAnchors(songKey(track.title, track.artist), id);
-                if (state.reading && songKey(state.reading.title, state.reading.artist) === songKey(track.title, track.artist)) {
-                  state.reading.spotifyTrackId = id;
-                  const listen = $('#reading .listen');
-                  if (listen) listen.outerHTML = listenCard(state.reading);
-                }
-              }
-              if (tab && !tab.closed) tab.location.href = target;
-              else window.location.href = target;
-            });
-            return;
-          }
+      const track = songFrom(playAnchor) || (playAnchor.closest('[data-view="reading"]') ? state.reading : null);
+      if (track && PLATFORMS[plat]) {
+        const cur = playLink(track, plat);
+        if (cur.exact) {
+          playAnchor.href = cur.url;
+          playAnchor.dataset.exact = '1';
+        } else if (playAnchor.dataset.exact !== '1') {
+          e.preventDefault();
+          const tab = window.open('', '_blank');
+          if (tab) { try { tab.opener = null; } catch {} }
+          resolveTrackDirect(track, plat).then((target) => {
+            if (tab && !tab.closed) tab.location.href = target;
+            else window.location.href = target;
+          });
+          return;
         }
       }
     }
@@ -16270,7 +16438,7 @@ void main(){
   const playButton = (track, { small = true, label = '' } = {}) => {
     const { url, exact } = playLink(track, state.platform);
     const name = PLATFORMS[state.platform].name;
-    return `<a class="btn ${small ? 'btn-sm row-play' : ''} press" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-play="${small ? 'row' : 'main'}" aria-label="${exact ? 'Play' : 'Find'} ${esc(track.title)} on ${name}" title="${exact ? 'Play' : 'Find'} on ${name}">${glyph(state.platform)}<span class="${small ? 'hide-xs' : ''}">${label || 'Play'}</span></a>`;
+    return `<a class="btn ${small ? 'btn-sm row-play' : ''} press" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-play="${small ? 'row' : 'main'}" data-exact="${exact ? '1' : '0'}" aria-label="${exact ? 'Play' : 'Find'} ${esc(track.title)} on ${name}" title="${exact ? 'Play' : 'Find'} on ${name}">${glyph(state.platform)}<span class="${small ? 'hide-xs' : ''}">${label || 'Play'}</span></a>`;
   };
   const previewButton = (track, cls = '') => `<button class="round press hit ${cls}" type="button" data-act="preview" data-preview="${esc(songKey(track.title, track.artist))}" aria-label="Play 30 second preview of ${esc(track.title)}" title="30 second preview">${icon('play', 'i-16 i-fill')}</button>`;
 
@@ -16310,7 +16478,7 @@ void main(){
     resultsBox.innerHTML = html;
     paintSound();
     if (covers) artFinder.watch(resultsBox, { priority: true });
-    if (kind === 'songs' && !found.local && state.platform === 'spotify' && shown.length) resolveSpotifyBatch(shown);
+    if (kind === 'songs' && !found.local && shown.length) resolveLinksBatch(shown, state.platform);
   }
 
   function albumRow(album) {
@@ -16626,7 +16794,7 @@ void main(){
     paintRecent();
     runGauges(byId('homeDay'));
     paintSound();
-    if (state.platform === 'spotify') resolveSpotifyBatch([day]);
+    resolveLinksBatch([day], state.platform);
     loadCharts();
     paintReach();
     setTimeout(paintReach, 5000);
@@ -16637,7 +16805,7 @@ void main(){
     byId('homeRecent').hidden = !list.length;
     byId('homeRecentRows').innerHTML = `<ul class="rows">${list.map((h) => songRow(h, { sub: timeAgo(h.at || Date.now()), act: 'open-scan', trail: ring(h.score) })).join('')}</ul>`;
     artFinder.watch(byId('homeRecentRows'));
-    if (state.platform === 'spotify' && list.length) resolveSpotifyBatch(list);
+    if (list.length) resolveLinksBatch(list, state.platform);
   }
 
   function paintPlatform() {
@@ -16660,7 +16828,7 @@ void main(){
         a.outerHTML = a.dataset.play === 'hero' ? heroPlay(track) : playButton(track, { small: a.dataset.play === 'row' });
       }
     });
-    if (platform === 'spotify' && visible.length) resolveSpotifyBatch(visible);
+    if (visible.length) resolveLinksBatch(visible, platform);
     announce(`Songs now open in ${PLATFORMS[platform].name}`);
   }
 
@@ -16844,7 +17012,7 @@ void main(){
     if (!media || state.reading !== reading) return;
     const hadArt = Boolean(reading.artwork);
     const prevGenre = genreOfTrack(reading, 'pop');
-    Object.assign(reading, stripEmpty({ spotifyTrackId: media.spotifyTrackId, isrc: media.isrc, appleUrl: media.appleUrl, previewUrl: media.previewUrl, deezerId: media.deezerId, artwork: reading.artwork || media.artwork, genre: reading.genre || media.genre }));
+    Object.assign(reading, stripEmpty({ spotifyTrackId: media.spotifyTrackId, isrc: media.isrc, appleUrl: media.appleUrl, youtubeId: media.youtubeId, ytMusicId: media.ytMusicId, previewUrl: media.previewUrl, deezerId: media.deezerId, artwork: reading.artwork || media.artwork, genre: reading.genre || media.genre }));
     if (!media.spotifyTrackId && reading.directPlatform !== 'spotify') reading.spotifyTrackId = null;
     saveScan(reading, true);
     if (current !== 'reading' || scan) return;
@@ -16870,7 +17038,7 @@ void main(){
     const old = state.history.find((h) => songKey(h.title, h.artist) === key);
     if (update && !old) return;
     const entry = {
-      ...stripEmpty({ id: r.id, title: r.title, artist: r.artist, year: r.year, artwork: r.artwork, spotifyTrackId: r.spotifyTrackId, isrc: r.isrc, appleUrl: r.appleUrl, deezerId: r.deezerId, directUrl: r.directUrl, directPlatform: r.directPlatform }),
+      ...stripEmpty({ id: r.id, title: r.title, artist: r.artist, year: r.year, artwork: r.artwork, spotifyTrackId: r.spotifyTrackId, isrc: r.isrc, appleUrl: r.appleUrl, youtubeId: r.youtubeId, ytMusicId: r.ytMusicId, deezerId: r.deezerId, directUrl: r.directUrl, directPlatform: r.directPlatform }),
       score: r.auraScore, hz: r.hz, matchHz: r.matchHz, verdict: r.verdictLabel, at: update ? old.at : Date.now(), rules: RULES
     };
     state.history = update ? state.history.map((h) => (h === old ? entry : h)) : [entry, ...state.history.filter((h) => h !== old)].slice(0, MAX_HISTORY);
@@ -16906,7 +17074,7 @@ void main(){
   function heroPlay(r) {
     const { url, exact } = playLink(r, state.platform);
     const name = PLATFORMS[state.platform].name;
-    return `<a class="btn btn-light press" data-play="hero" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${glyph(state.platform, 'g-20')}${exact ? 'Play on' : 'Find on'} ${name}</a>`;
+    return `<a class="btn btn-light press" data-play="hero" data-exact="${exact ? '1' : '0'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${glyph(state.platform, 'g-20')}${exact ? 'Play on' : 'Find on'} ${name}</a>`;
   }
 
   const points = (list) => {
@@ -16949,7 +17117,7 @@ void main(){
     const embed = r.spotifyTrackId && !window.claude ? `<iframe title="Spotify player for ${esc(r.title)}" src="https://open.spotify.com/embed/track/${encodeURIComponent(r.spotifyTrackId)}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : '';
     return `<section class="card card-pad listen" aria-labelledby="h-listen">
       <h2 class="h2" id="h-listen">Listen</h2>${embed}
-      <div class="listen-links">${Object.keys(PLATFORMS).map((p) => { const { url, exact } = playLink(r, p); return `<a class="btn press" data-play="listen" data-play-platform="${p}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${exact ? 'Play' : 'Find'} ${esc(r.title)} on ${PLATFORMS[p].name}">${glyph(p)}<span class="truncate">${{ spotify: 'Spotify', youtube: 'YouTube', apple: 'Apple' }[p]}</span></a>`; }).join('')}</div>
+      <div class="listen-links">${Object.keys(PLATFORMS).map((p) => { const { url, exact } = playLink(r, p); return `<a class="btn press" data-play="listen" data-play-platform="${p}" data-exact="${exact ? '1' : '0'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${exact ? 'Play' : 'Find'} ${esc(r.title)} on ${PLATFORMS[p].name}">${glyph(p)}<span class="truncate">${PLATFORMS[p].short}</span></a>`; }).join('')}</div>
     </section>`;
   }
 
@@ -17072,10 +17240,8 @@ void main(){
     paintSound();
     onScroll();
     preview.getReady(r);
-    if (state.platform === 'spotify') {
-      const extras = [...$$('#swapPicksCard [data-song]', box).map((el) => songFrom(el)).filter(Boolean), ...state.others];
-      if (extras.length) resolveSpotifyBatch(extras);
-    }
+    const extras = [...$$('#swapPicksCard [data-song]', box).map((el) => songFrom(el)).filter(Boolean), ...state.others];
+    if (extras.length) resolveLinksBatch(extras, state.platform);
   }
 
   function sourceNote(r) {
@@ -17126,7 +17292,7 @@ void main(){
       const next = byId('swapPicksCard');
       artFinder.watch(next);
       paintSound();
-      if (state.platform === 'spotify' && next) resolveSpotifyBatch($$('[data-song]', next).map((el) => songFrom(el)).filter(Boolean));
+      if (next) resolveLinksBatch($$('[data-song]', next).map((el) => songFrom(el)).filter(Boolean), state.platform);
     },
     trio: (el) => {
       choose(el.parentElement, (b) => b === el);
@@ -17610,7 +17776,7 @@ void main(){
     } else box.innerHTML = `<div class="card p-2"><ul class="rows">${list.map(row).join('')}</ul></div>`;
     artFinder.watch(box);
     paintSound();
-    if (state.platform === 'spotify' && list.length) resolveSpotifyBatch(list.slice(0, 24));
+    if (list.length) resolveLinksBatch(list.slice(0, 12), state.platform);
   }
 
   function removeScan(track) {
@@ -17663,7 +17829,7 @@ void main(){
       </section></div>`;
     artFinder.watch(box);
     paintSound();
-    if (state.platform === 'spotify' && p.tracks.length) resolveSpotifyBatch(p.tracks.slice(0, 24));
+    if (p.tracks.length) resolveLinksBatch(p.tracks.slice(0, 12), state.platform);
   }
 
   const changedPlaylists = () => { savePlaylists(); paintSideLists(); paintSaved(); if (current === 'vault' && state.vaultTab === 'lists') paintPlaylists(); if (current === 'audit') paintAudit(); };
@@ -17789,11 +17955,10 @@ void main(){
     }),
     'scan-menu': (el) => {
       const track = songFrom(el);
-      const { url } = playLink(track, state.platform);
       openMenu(el, [
         { label: 'Share Aura Card', run: () => { const known = state.history.find((h) => songKey(h.title, h.artist) === songKey(track.title, track.artist)); openShareSheet({ ...track, auraScore: known.score, matchHz: known.matchHz || matchTone(known.score), verdictLabel: known.verdict || energyOf(known.score).advice }); } },
         { label: 'Save to playlist', run: () => openSaveSheet(track) },
-        { label: `Play on ${PLATFORMS[state.platform].name}`, run: () => openOut(url) },
+        { label: `Play on ${PLATFORMS[state.platform].name}`, run: () => openPlatformTrack(track, state.platform) },
         { label: 'Remove from Vault', run: () => removeScan(track) }
       ]);
     },
@@ -18250,7 +18415,7 @@ void main(){
     paintSaved(byId('manifestList'));
     paintGoalPicks();
     artFinder.watch(byId('manifestList'));
-    if (state.platform === 'spotify' && list.length) resolveSpotifyBatch(list.slice(0, 24));
+    if (list.length) resolveLinksBatch(list.slice(0, 12), state.platform);
   }
 
   function paintGoalPicks() {
@@ -18260,7 +18425,7 @@ void main(){
     box.innerHTML = `<p class="h3 mb-3">For “${esc(state.goalPicks.goal)}”</p><div class="picks">${state.goalPicks.list.map(pickCard).join('')}</div>`;
     paintSaved(box);
     artFinder.watch(box);
-    if (state.platform === 'spotify' && state.goalPicks.list.length) resolveSpotifyBatch(state.goalPicks.list);
+    if (state.goalPicks.list.length) resolveLinksBatch(state.goalPicks.list.slice(0, 12), state.platform);
   }
 
   // Without AI, a goal is matched to the library by its words
