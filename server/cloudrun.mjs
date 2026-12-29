@@ -19,6 +19,12 @@ const COLLECTION = 'readings_v3';
 // Load static assets into memory once for fast serving
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const LOGO_PNG = fs.existsSync(path.join(rootDir, 'logo.png')) ? fs.readFileSync(path.join(rootDir, 'logo.png')) : null;
+const FREQ_ASSETS = new Map(
+  [396, 432, 528, 639, 741, 852].map((hz) => {
+    const p = path.join(rootDir, 'assets', 'freq', `${hz}.webp`);
+    return [`/assets/freq/${hz}.webp`, fs.existsSync(p) ? fs.readFileSync(p) : null];
+  }).filter(([, buf]) => buf)
+);
 const SERVER_SCORES = JSON.parse(fs.readFileSync(path.join(rootDir, 'server/scores.json'), 'utf8'));
 
 // Bootstrap pure 5-dimension scoring + lyrics + translation functions directly from index.html (single source of truth)
@@ -330,6 +336,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/logo.png' && LOGO_PNG) {
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
       return res.end(LOGO_PNG);
+    }
+    if (FREQ_ASSETS.has(url.pathname)) {
+      res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'public, max-age=31536000, immutable' });
+      return res.end(FREQ_ASSETS.get(url.pathname));
     }
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     return res.end('Not found');
