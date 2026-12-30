@@ -14919,207 +14919,186 @@ void main(){
     g.globalAlpha = 1;
   }
 
-  // Pre-allocated typed buffers for zero-GC dark-energy RF braided waveforms (Home, Dock, Reading, Share)
-  const TW_MAX_STEPS = 96;
+  // Pre-allocated typed buffers for zero-GC wispy multi-thread RF energy waveforms (Home, Dock, Reading, Share)
+  const TW_MAX_STEPS = 112;
   const TW_MAX_PTS = TW_MAX_STEPS + 1;
   const _twX = new Float32Array(TW_MAX_PTS);
+  const _twSpine = new Float32Array(TW_MAX_PTS);
+  const _twFan = new Float32Array(TW_MAX_PTS);
   const _twWx = new Float32Array(TW_MAX_PTS);
   const _twWy = new Float32Array(TW_MAX_PTS);
-  const _tbX = [new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS)];
-  const _tbY = [new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS)];
-  const _tbZ = [new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS)];
   const SONG_DARK_PAL = { bg: '#070312', core: '#A78BFA', accent: '#60A5FA', body: '#7C3AED', trail: '#3B1678', pale: '#F5EEFF' };
 
-  // Smooth, tangly, dark-energy up-and-down radio frequency waveform echoing the ACEWAVE braided aesthetic
+  // Dramatic, silky, wispy multi-thread radio-frequency energy wave (dense luminous core + fanning peak veils + stray filaments)
   function paintBraidedWave(g, { w, h, hz = 528, t = 0, amp = 0.5, song = false, small = h < 54 }) {
     const pal = song ? SONG_DARK_PAL : paletteAt(hz);
     const uHz = clamp((hz - 396) / (852 - 396), 0, 1);
-    const steps = small ? (PERF.tier === 0 ? 40 : 52) : (PERF.tier === 2 ? 96 : PERF.tier === 1 ? 72 : 52);
+    const steps = small ? (PERF.tier === 0 ? 44 : 56) : (PERF.tier === 2 ? 108 : PERF.tier === 1 ? 80 : 56);
     const pts = steps + 1;
-    const padX = small ? 2 : Math.max(8, w * 0.02);
+    const padX = small ? 2 : 4;
     const spanX = Math.max(10, w - padX * 2);
-    const midY = h * 0.5;
-    const maxY = h * (small ? 0.42 : 0.40);
-    const energy = clamp(amp, 0.28, 1.35);
+    const midY = h * 0.53;
+    const maxY = h * (small ? 0.43 : 0.43);
+    const energy = clamp(amp, 0.34, 1.35);
 
-    for (let j = 0; j < pts; j++) _twX[j] = padX + (j / steps) * spanX;
+    // 1. Asymmetric, dramatic RF seismic terrain: sharp tall peaks, deep troughs, and flowing valleys
+    // Smoothly scrolling traveling pulse positions (continuous & epilepsy-safe, never flashing)
+    const flow = t * (0.14 + uHz * 0.05);
+    const p1 = (0.18 + flow * 0.35) % 1;
+    const p2 = (0.46 + flow * 0.22) % 1;
+    const p3 = (0.74 - flow * 0.28 + 10) % 1;
+    const p4 = (0.28 - flow * 0.18 + 10) % 1;
+    const wrapD = (u, c) => { let d = u - c; if (d > 0.5) d -= 1; if (d < -0.5) d += 1; return d; };
 
-    // Radio-frequency AM envelope: dynamic multi-lobe peaks tapering cleanly at left & right edges
-    const carrier = (small ? 4.4 : 6.8) + uHz * (small ? 2.2 : 3.4);
-    const envAt = (u, phase) => {
-      const taper = Math.pow(Math.sin(u * Math.PI), 0.72);
-      const lobes = 0.42
-        + 0.36 * Math.abs(Math.sin(u * Math.PI * 3.0 - t * 0.95 + phase))
-        + 0.22 * Math.abs(Math.sin(u * Math.PI * 5.0 + t * 1.35 - phase * 0.7));
-      return taper * lobes;
-    };
+    const peakScale = maxY * (0.58 + 0.42 * energy);
+    for (let j = 0; j < pts; j++) {
+      const u = j / steps;
+      _twX[j] = padX + u * spanX;
+      const edge = Math.pow(Math.sin(u * Math.PI), 0.35);
 
-    const underCasing = blend(pal.bg, '#020206', 0.76);
-    const ucRgb = rgbOf(underCasing).join(',');
-    const paleRgb = rgbOf(pal.pale).join(',');
-    const strandBrightsRgb = [
-      rgbOf(blend(pal.core, pal.pale, 0.18)).join(','),
-      rgbOf(blend(pal.accent, pal.pale, 0.24)).join(','),
-      rgbOf(blend(pal.core, pal.accent, 0.50)).join(',')
-    ];
+      // Sharp asymmetric RF spikes (like a raw radio burst / seismograph peak)
+      const d1 = wrapD(u, p1) / 0.058;
+      const d2 = wrapD(u, p2) / 0.072;
+      const d3 = wrapD(u, p3) / 0.052;
+      const d4 = wrapD(u, p4) / 0.048;
+
+      const s1 = -Math.exp(-(d1 * d1)) * (0.72 + 0.18 * Math.sin(t * 1.1 + 0.5)); // sharp upward spike
+      const s2 =  Math.exp(-(d2 * d2)) * (0.44 + 0.14 * Math.cos(t * 0.9 + 1.7)); // deep downward dip
+      const s3 = -Math.exp(-(d3 * d3)) * (0.94 + 0.16 * Math.sin(t * 0.85 + 2.4)); // hero tall upward peak
+      const s4 =  Math.exp(-(d4 * d4)) * (0.58 + 0.15 * Math.sin(t * 1.2 + 3.8)); // sharp lower trough
+
+      // Underlying organic RF terrain oscillation
+      const terrain = (
+        Math.sin(u * tau * (2.6 + uHz * 1.2) - t * 1.15) * 0.22 +
+        Math.sin(u * tau * (6.2 + uHz * 2.4) + t * 0.85 + uHz * 3.0) * 0.11 +
+        Math.sin(u * tau * (11.5 + uHz * 3.5) - t * 1.65) * 0.05
+      );
+
+      const val = (s1 + s2 + s3 + s4 + terrain) * edge;
+      _twSpine[j] = clamp(val, -1.05, 0.95) * peakScale;
+      // Fan factor: threads spread into a silky vertical veil on sharp peaks, pinch tight in valleys
+      _twFan[j] = (0.14 + 0.86 * Math.min(1, Math.abs(val) * 1.15)) * edge;
+    }
 
     g.save();
     g.lineCap = 'round';
     g.lineJoin = 'round';
 
-    // 1. PASS 1 (lighter): Contained elliptical dark-energy glow + tangly harmonic RF overtone wisps
+    // 2. PASS 1 (lighter): Contained dark-energy elliptical atmosphere glow (zero canvas edge clipping)
     g.globalCompositeOperation = 'lighter';
     g.save();
-    g.translate(w * 0.5, midY);
+    g.translate(w * 0.5, h * 0.5);
     g.scale(w * 0.48, h * 0.46);
     const aura = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-    aura.addColorStop(0, rgba(pal.core, (small ? 0.16 : 0.20) * Math.min(1.15, energy)));
-    aura.addColorStop(0.42, rgba(pal.body, (small ? 0.08 : 0.10) * Math.min(1.15, energy)));
-    aura.addColorStop(0.80, rgba(pal.trail, 0.03));
+    aura.addColorStop(0, rgba(pal.core, (small ? 0.14 : 0.16) * Math.min(1.15, energy)));
+    aura.addColorStop(0.45, rgba(pal.body, (small ? 0.06 : 0.08) * Math.min(1.15, energy)));
+    aura.addColorStop(0.82, rgba(pal.trail, 0.02));
     aura.addColorStop(1, rgba(pal.trail, 0));
     g.fillStyle = aura;
     g.fillRect(-1.1, -1.1, 2.2, 2.2);
     g.restore();
 
-    const wispGrad = g.createLinearGradient(padX, 0, padX + spanX, 0);
-    wispGrad.addColorStop(0, rgba(pal.trail, 0));
-    wispGrad.addColorStop(0.12, rgba(pal.body, 0.28));
-    wispGrad.addColorStop(0.50, rgba(pal.accent, 0.42));
-    wispGrad.addColorStop(0.88, rgba(pal.body, 0.28));
-    wispGrad.addColorStop(1, rgba(pal.trail, 0));
+    // Shared horizontal gradients for wispy silk threads (zero per-thread gradient allocations!)
+    const threadGradA = g.createLinearGradient(padX, 0, padX + spanX, 0);
+    threadGradA.addColorStop(0, rgba(pal.trail, 0));
+    threadGradA.addColorStop(0.08, rgba(pal.core, 0.55));
+    threadGradA.addColorStop(0.35, rgba(pal.pale, 0.88));
+    threadGradA.addColorStop(0.65, rgba(pal.core, 0.85));
+    threadGradA.addColorStop(0.92, rgba(pal.accent, 0.55));
+    threadGradA.addColorStop(1, rgba(pal.trail, 0));
 
-    // Faint horizon carrier line so the up-and-down oscillation reads immediately as radio frequency
-    g.beginPath();
-    g.moveTo(padX, midY);
-    g.lineTo(padX + spanX, midY);
-    g.strokeStyle = wispGrad;
-    g.lineWidth = small ? 0.7 : 0.9;
-    g.globalAlpha = 0.24;
-    g.stroke();
+    const threadGradB = g.createLinearGradient(padX, 0, padX + spanX, 0);
+    threadGradB.addColorStop(0, rgba(pal.trail, 0));
+    threadGradB.addColorStop(0.08, rgba(pal.body, 0.48));
+    threadGradB.addColorStop(0.42, rgba(pal.accent, 0.78));
+    threadGradB.addColorStop(0.75, rgba(pal.pale, 0.82));
+    threadGradB.addColorStop(0.92, rgba(pal.core, 0.48));
+    threadGradB.addColorStop(1, rgba(pal.trail, 0));
 
-    // Tangly outer RF overtone harmonics oscillating up and down around the main carrier
-    const wispCount = small ? 2 : (PERF.tier === 2 ? 3 : 2);
-    g.strokeStyle = wispGrad;
-    for (let f = 0; f < wispCount; f++) {
-      const fMul = f === 0 ? 1.48 : f === 1 ? 0.68 : 1.92;
-      const fSpd = f === 0 ? -2.2 : f === 1 ? 1.55 : 2.65;
-      const fAmp = maxY * (f === 0 ? 0.86 : f === 1 ? 0.64 : 0.56) * (0.52 + 0.46 * energy);
-      const ph = f * 2.1 + uHz * 2.5;
+    // 3. PASS 2 (lighter): Dense silky hair-thin RF thread bundle (creates bright glowing core + wispy peak veils!)
+    const bundleCount = small ? (PERF.tier === 0 ? 8 : 11) : (PERF.tier === 2 ? 22 : PERF.tier === 1 ? 16 : 11);
+    const fanMax = h * (small ? 0.24 : 0.26) * (0.62 + 0.38 * energy);
+
+    for (let f = 0; f < bundleCount; f++) {
+      const k = (f / Math.max(1, bundleCount - 1)) * 2 - 1; // -1 .. +1 across the bundle
+      const absK = Math.abs(k);
+      const isCore = absK < 0.28;
+      // Deterministic organic phase per thread
+      const ph1 = f * 1.93 + uHz * 3.1;
+      const ph2 = f * 3.47 - uHz * 2.2;
+      const driftFreq = 3.2 + (f % 5) * 1.45 + uHz * 1.6;
+      const spikeMul = 0.55 + (1 - absK * 0.52) * 0.62 + ((f * 37) % 10) * 0.025;
+      const xLag = k * (small ? 0.018 : 0.022);
+
       for (let j = 0; j < pts; j++) {
         const u = j / steps;
-        const env = envAt(u, ph * 0.4);
-        const rf = Math.sin(u * tau * carrier * fMul + t * fSpd + ph) * 0.76
-          + Math.sin(u * tau * carrier * (fMul * 1.6) - t * (fSpd * 0.7) + ph) * 0.24;
+        // Slight horizontal phase lag per thread makes peaks fan like silk threads
+        const jLag = clamp(Math.round((u + xLag) * steps), 0, steps);
+        const baseY = _twSpine[jLag] * spikeMul;
+        const fan = _twFan[jLag];
+        // Wispy micro-undulation & veil fanning
+        const ripple = Math.sin(u * tau * driftFreq - t * (1.2 + (f % 3) * 0.45) + ph1) * 0.55
+          + Math.sin(u * tau * (driftFreq * 1.9) + t * 0.9 + ph2) * 0.45;
+        const spreadY = (k * 0.58 + ripple * 0.42) * fanMax * fan * (isCore ? 0.34 : 0.95);
         _twWx[j] = _twX[j];
-        _twWy[j] = midY + rf * fAmp * env;
+        _twWy[j] = clamp(midY + baseY + spreadY, 3, h - 3);
+      }
+
+      traceSmooth(g, _twWx, _twWy, pts);
+      g.strokeStyle = f % 2 === 0 ? threadGradA : threadGradB;
+      g.lineWidth = small ? (isCore ? 0.95 : 0.62) : (isCore ? 1.05 : 0.68);
+      g.globalAlpha = isCore ? 0.34 : (0.14 + (1 - absK) * 0.14);
+      g.stroke();
+    }
+
+    // 4. PASS 3 (lighter): 3-4 Loose stray wispy energy threads peeling off above & below the main RF bundle
+    const strayCount = small ? 2 : (PERF.tier === 0 ? 2 : 4);
+    for (let sIdx = 0; sIdx < strayCount; sIdx++) {
+      const side = sIdx % 2 === 0 ? 1 : -1;
+      const ph = sIdx * 2.71 + 1.3;
+      const strayFreq = 2.1 + sIdx * 0.95;
+      for (let j = 0; j < pts; j++) {
+        const u = j / steps;
+        const baseY = _twSpine[j] * (0.45 + 0.35 * Math.sin(u * Math.PI * 2 + ph));
+        const peel = Math.pow(Math.sin(u * Math.PI), 0.65) * maxY * (0.34 + 0.24 * Math.sin(u * tau * strayFreq - t * 0.95 + ph));
+        const dip = Math.pow(Math.max(0, Math.sin(u * tau * 1.65 + t * 0.55 + ph)), 5) * maxY * 0.42 * side;
+        _twWx[j] = _twX[j];
+        _twWy[j] = clamp(midY + baseY * 0.72 + side * peel * 0.55 + dip, 3, h - 3);
       }
       traceSmooth(g, _twWx, _twWy, pts);
-      g.lineWidth = small ? 0.85 : (f === 0 ? 1.15 : 0.85);
-      g.globalAlpha = f === 0 ? 0.58 : 0.40;
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-
-    // 2. PASS 2 (source-over): 3 Interlocking Tangly Dark-Energy RF Strands oscillating up & down
-    g.globalCompositeOperation = 'source-over';
-    const ribbonW = small ? 1.7 : clamp(h * 0.024, 1.95, 2.45);
-    const mainAmp = maxY * (0.54 + 0.46 * energy);
-    const strandFreqs = [1.0, 1.16, 0.86];
-    const strandSpeeds = [2.35, -1.95, 1.65];
-    const strandScales = [1.0, 0.84, 0.72];
-
-    for (let k = 0; k < 3; k++) {
-      const bx = _tbX[k], by = _tbY[k], bz = _tbZ[k];
-      const phi = k * (tau / 3) + uHz * 1.4;
-      const fMul = strandFreqs[k];
-      const spd = strandSpeeds[k];
-      const sAmp = mainAmp * strandScales[k];
-      for (let j = 0; j < pts; j++) {
-        const u = j / steps;
-        const env = envAt(u, k * 0.55);
-        const theta = u * tau * carrier * fMul - t * spd + phi;
-        const harmonic = Math.sin(theta) * 0.78 + Math.sin(theta * 1.72 + t * 0.85 + k) * 0.22;
-        bx[j] = _twX[j];
-        by[j] = midY + harmonic * sAmp * env;
-        // Depth phase creates true over-under 3D tangling where the RF strands cross each other
-        bz[j] = Math.cos(u * tau * (carrier * 0.65) - t * 1.4 + k * (tau / 3));
-      }
-    }
-
-    // Pass 2a: Continuous recessed dark-energy under-strands
-    const underGrad = g.createLinearGradient(padX, 0, padX + spanX, 0);
-    underGrad.addColorStop(0, rgba(pal.trail, 0));
-    underGrad.addColorStop(0.10, rgba(pal.trail, 0.60));
-    underGrad.addColorStop(0.32, rgba(pal.body, 0.84));
-    underGrad.addColorStop(0.50, rgba(pal.core, 0.90));
-    underGrad.addColorStop(0.70, rgba(pal.body, 0.84));
-    underGrad.addColorStop(0.90, rgba(pal.trail, 0.55));
-    underGrad.addColorStop(1, rgba(pal.trail, 0));
-
-    g.strokeStyle = underGrad;
-    g.lineWidth = ribbonW * 0.92;
-    for (let k = 0; k < 3; k++) {
-      traceSmooth(g, _tbX[k], _tbY[k], pts);
+      g.strokeStyle = sIdx % 2 === 0 ? threadGradA : threadGradB;
+      g.lineWidth = small ? 0.65 : 0.78;
+      g.globalAlpha = 0.42;
       g.stroke();
     }
 
-    // Pass 2b: Elevated over-passing RF crests with obsidian undercut shadow + luminous glow + specular sheen
-    const cutW = ribbonW + (small ? 1.6 : 2.1);
-    const specW = Math.max(0.6, ribbonW * 0.28);
-    const drawSpec = PERF.tier > 0;
-    for (let k = 0; k < 3; k++) {
-      const bx = _tbX[k], by = _tbY[k], bz = _tbZ[k];
-      const brightRgb = strandBrightsRgb[k];
-      let j = 0;
-      while (j < steps) {
-        while (j < steps && bz[j] < 0.05) j++;
-        if (j >= steps) break;
-        const a = j;
-        while (j < steps && bz[j] >= 0.05) j++;
-        const b = Math.min(steps, j);
-        if (b - a < 2) continue;
-
-        const uMid = (a + b) / (2 * steps);
-        const edgeFade = smoothstep(0.0, 0.12, uMid) * smoothstep(1.0, 0.88, uMid);
-        if (edgeFade <= 0.04) continue;
-
-        traceSmoothSlice(g, bx, by, a, b);
-        g.strokeStyle = `rgba(${ucRgb},${(0.66 * edgeFade).toFixed(3)})`;
-        g.lineWidth = cutW;
-        g.stroke();
-
-        g.strokeStyle = `rgba(${brightRgb},${(0.94 * edgeFade).toFixed(3)})`;
-        g.lineWidth = ribbonW;
-        g.stroke();
-
-        if (drawSpec && b - a >= 3) {
-          traceSmoothSlice(g, bx, by, a + 1, b - 1);
-          g.strokeStyle = `rgba(${paleRgb},${(0.45 * edgeFade).toFixed(3)})`;
-          g.lineWidth = specW;
-          g.stroke();
-        }
-      }
+    // 5. PASS 4 (lighter): Razor-bright luminous core spine where all threads converge
+    for (let j = 0; j < pts; j++) {
+      _twWx[j] = _twX[j];
+      _twWy[j] = clamp(midY + _twSpine[j] * 0.86, 4, h - 4);
     }
+    traceSmooth(g, _twWx, _twWy, pts);
+    g.strokeStyle = threadGradA;
+    g.lineWidth = small ? 1.25 : 1.55;
+    g.globalAlpha = 0.68;
+    g.stroke();
 
-    // 3. PASS 3 (lighter): Soft luminous glow right along the primary RF carrier strand
-    g.globalCompositeOperation = 'lighter';
-    traceSmooth(g, _tbX[0], _tbY[0], pts);
-    g.strokeStyle = wispGrad;
-    g.lineWidth = small ? 3.8 : 6.2;
-    g.globalAlpha = 0.24 * Math.min(1.2, energy);
+    // Soft smoky bloom right over the core spine
+    g.lineWidth = small ? 3.5 : 5.5;
+    g.globalAlpha = 0.16 * Math.min(1.2, energy);
     g.stroke();
 
     g.restore();
   }
 
-  // One tone as a dark-energy up-and-down RF braided wave. Used in the dock, on Home, and in the matched frequency card.
+  // One tone as a silky multi-thread RF energy wave. Used in the dock, on Home, and in the matched frequency card.
   function drawTone(s, dt) {
     const hz = s.follow ? player.hz : s.hz;
     const song = s.follow && preview.status === 'playing';
     const on = song || (player.playing && player.hz === hz);
     s.fps = on ? (PERF.tier === 2 ? 36 : 24) : (PERF.tier === 2 ? 20 : 12);
-    s.amp = ease(s.amp, on ? 0.90 + audio.level() * 0.55 : (s.rest ?? 0.48), dt || 1, 3.5);
-    s.t += dt * (on ? 2.15 : 0.78);
+    s.amp = ease(s.amp, on ? 0.92 + audio.level() * 0.55 : (s.rest ?? 0.54), dt || 1, 3.5);
+    s.t += dt * (on ? 1.95 : 0.68);
     const { g, w, h, t } = s;
     g.clearRect(0, 0, w, h);
     paintBraidedWave(g, { w, h, hz, t, amp: s.amp, song, small: h < 54 });
