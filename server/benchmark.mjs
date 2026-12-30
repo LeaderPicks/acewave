@@ -50,7 +50,7 @@ sandbox.top = sandbox;
 // Expose internal scoring functions and skip DOM start() inside Node
 const attachCode = mainScript.replace(
   /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
+  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkEnergyCard, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
 );
 
 vm.createContext(sandbox);
@@ -252,6 +252,92 @@ check('Live KV Al-Fatiha meters ({weight:1,lift:99,strain:1}) render at 99/99/99
 
 const kvCurseHtml = T.meterBars({ weight: 90, lift: 5, strain: 85 });
 check('Live KV Allah Belanı Versin meters ({weight:90,lift:5,strain:85}) render at 10/5/15 red', /--v:10/.test(kvCurseHtml) && /--v:5/.test(kvCurseHtml) && /--v:15/.test(kvCurseHtml) && (kvCurseHtml.match(/data-e="low"/g) || []).length === 3);
+
+console.log('\n=== 6. Dark Energy & Full Lyric Receipts System Checks ===');
+
+// 6A: All 6 taxonomy categories + EVERY receipt extracted (12 dark lines + 4 neutral lines -> ALL 12 returned, 0 neutral)
+const twelveDarkLyrics = [
+  'The morning sun is shining bright on the road',
+  'Hail Satan, prince of darkness hear my call',
+  'I drew a pentagram and poured blood on the altar',
+  'Signed the dotted line for my soul at midnight',
+  'She put a hex on you with voodoo and black magic',
+  'Calling on Beelzebub and 666 on my forehead',
+  'I met at the crossroads to seal my pact with the devil',
+  'Walking down the avenue feeling the breeze',
+  'Demons inside my body taking over my mind',
+  'Upside down cross burning inside the church',
+  'Conjuring evil spirits on a Ouija board tonight',
+  'Hail Satan, prince of darkness hear my call',
+  'We walk the left-hand path into the abyss',
+  'Spitting on the cross and mocking God aloud',
+  'Just another sunny afternoon in the city',
+  'Everybody dancing under clear blue skies'
+].join('\n');
+const de12 = T.scanDarkEnergy(twelveDarkLyrics, 'Midnight Ritual');
+check('Extracts ALL 12 verbatim dark lines (including repeated dark hook, NEVER capped at 3)', de12.detected === true && de12.receipts.length === 12, `count=${de12.receipts.length}, sev=${de12.severity}`);
+check('Never returns neutral non-dark lines as receipts (No Full Lyrics rule)', !de12.receipts.some((r) => /morning sun|avenue|sunny afternoon|blue skies/i.test(r.lyric)));
+check('Covers multiple taxonomy categories with severity=extreme', de12.severity === 'extreme' && new Set(de12.receipts.map((r) => r.category)).size >= 5, `cats=${[...new Set(de12.receipts.map((r) => r.category))].join(', ')}`);
+const de12Reading = T.readOnDevice({ title: 'Midnight Ritual', artist: 'Test Artist' }, { text: twelveDarkLyrics, instrumental: false });
+check('Overtly satanic/ritualistic track pushed into 1-10 (<= 10)', de12Reading.auraScore <= 10, `score=${de12Reading.auraScore}`);
+
+// 6B: 1-2 mild/passing DARK_ALIGNMENT lines inside an otherwise upbeat song -> capped <= 35
+const mildDarkLyrics = [
+  'I wake up smiling every single day',
+  'Sunshine and gratitude fill my heart with joy',
+  'Celebrating peace and love with everyone I know',
+  'Dancing in the light, feeling blessed and free',
+  'Good vibes all around, lifting up my friends',
+  'Sometimes I go dancing with the devil after midnight',
+  'Then we laugh and chase our dreams together'
+].join('\n');
+const mildReading = T.readOnDevice({ title: 'Midnight Groove', artist: 'Pop Test' }, { text: mildDarkLyrics, instrumental: false });
+check('1 passing DARK_ALIGNMENT line capped <= 35/100 despite upbeat lyrics', mildReading.darkEnergy?.detected === true && mildReading.darkEnergy.severity === 'low' && mildReading.auraScore <= 35, `score=${mildReading.auraScore}, sev=${mildReading.darkEnergy?.severity}`);
+
+// 6C: REBUKE_OR_PROTECTION -> ZERO penalty, detected=false, rebukes populated, slight positive boost
+const rebukeLyrics = [
+  'I wake up grateful every morning ready to shine',
+  'The devil my opp, can\'t pay me to stop',
+  'I rebuke Satan and every demon in Jesus name',
+  'I will never sell my soul for fame or gold',
+  'We break every curse and walk in the light',
+  'Peace and joy stay strong inside my heart'
+].join('\n');
+const rebukeReading = T.readOnDevice({ title: 'Protected Walk', artist: 'Faith Test' }, { text: rebukeLyrics, instrumental: false });
+check('REBUKE_OR_PROTECTION sets detected=false, severity=none, receipts=0, rebukes>=3', rebukeReading.darkEnergy?.detected === false && rebukeReading.darkEnergy.severity === 'none' && rebukeReading.darkEnergy.receipts.length === 0 && rebukeReading.darkEnergy.rebukes.length >= 3, `rebukes=${rebukeReading.darkEnergy?.rebukes.length}`);
+check('REBUKE_OR_PROTECTION song gets ZERO dark penalty and high positive score (>= 75)', rebukeReading.auraScore >= 75, `score=${rebukeReading.auraScore}`);
+
+// 6D: CASUAL_IDIOM -> NO dark penalty, detected=false, receipts=0
+const idiomLyrics = [
+  'Speak of the devil, look who just walked in',
+  'Hell yeah we made it, working like a demon in the gym',
+  'We beat the hell out of the odds and stayed true',
+  'Beast mode every morning, cross my heart and smile',
+  'Feeling good as hell, celebrating life with friends'
+].join('\n');
+const idiomDe = T.scanDarkEnergy(idiomLyrics, 'Gym Anthem');
+const idiomReading = T.readOnDevice({ title: 'Gym Anthem', artist: 'Idiom Test' }, { text: idiomLyrics, instrumental: false });
+check('CASUAL_IDIOM triggers zero Dark Energy receipts (detected=false)', idiomDe.detected === false && idiomDe.receipts.length === 0, `receipts=${idiomDe.receipts.length}`);
+check('CASUAL_IDIOM song has no dark penalty (>= 60)', idiomReading.auraScore >= 60, `score=${idiomReading.auraScore}`);
+
+// 6E: verifyAndMergeDarkEnergy drops AI hallucinations & backfills missed dark lines while respecting AI rebukes
+const merged = T.verifyAndMergeDarkEnergy({
+  detected: true,
+  severity: 'low',
+  summary: 'Partial AI summary',
+  receipts: [
+    { lyric: 'Hail Satan, prince of darkness hear my call', category: 'Blasphemy', intent: 'DARK_ALIGNMENT', reason: 'Praises Satan.' },
+    { lyric: 'Totally fake hallucinated line not in song', category: 'Blasphemy', intent: 'DARK_ALIGNMENT', reason: 'Fake.' }
+  ],
+  rebukes: []
+}, twelveDarkLyrics, 'Midnight Ritual');
+check('verifyAndMergeDarkEnergy drops hallucinated lines and backfills all 12 real receipts', merged.receipts.length === 12 && !merged.receipts.some((r) => /hallucinated/i.test(r.lyric)), `count=${merged.receipts.length}, sev=${merged.severity}`);
+
+// 6F: UI renderer tests (darkEnergyCard)
+const deCardHtml = T.darkEnergyCard(de12Reading);
+check('UI renders "12 Dark Energy Receipts Found" + "Show all 12 receipts" expand button (>10)', deCardHtml.includes('12 Dark Energy Receipts Found') && deCardHtml.includes('Show all 12 receipts') && deCardHtml.includes('Extreme Severity'));
+const rebukeCardHtml = T.darkEnergyCard(rebukeReading);
+check('UI renders reassuring rebuke notice + expandable rebuked lines view', rebukeCardHtml.includes('Mentions darkness, but rebukes it — no penalty') && rebukeCardHtml.includes('<details') && rebukeCardHtml.includes('The devil my opp'));
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
