@@ -977,13 +977,31 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .day-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .day-acts .round { width: 46px; height: 46px; }
 
-.now { overflow: hidden; isolation: isolate; display: flex; flex-direction: column; min-height: 240px; border-radius: 32px; }
-.now::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(96% 84% at 50% 118%, color-mix(in srgb, var(--tone) 46%, transparent), transparent 74%); }
-.now::after {
-  content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 58px; pointer-events: none; opacity: .28; mix-blend-mode: screen;
-  background: var(--braid-line-h) center bottom / auto 54px repeat-x;
-  -webkit-mask-image: radial-gradient(76% 120% at 50% 112%, #000 12%, rgba(0, 0, 0, .48) 54%, transparent 92%);
-  mask-image: radial-gradient(76% 120% at 50% 112%, #000 12%, rgba(0, 0, 0, .48) 54%, transparent 92%);
+/* Home's featured tone has its own full-bleed canvas. */
+#homeNow .now {
+  isolation: isolate; overflow: hidden; display: flex; flex-direction: column; border-radius: 32px;
+  background: #07070d; color: #fff; border-color: rgba(255,255,255,.16);
+}
+#homeNow canvas {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none;
+}
+#homeNow .now::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 84% 30% at 12% 0%, rgba(4,4,11,.74), transparent),
+    linear-gradient(180deg, rgba(4,4,11,.25), transparent 24% 37%, rgba(4,5,12,.54) 62%, rgba(4,5,12,.8) 88%, rgba(4,5,12,.62));
+}
+#homeNow .eyebrow { color: #f5f4fc; letter-spacing: .11em; margin-bottom: clamp(102px, 30vw, 130px); }
+#homeNow .now-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: auto; }
+#homeNow .big-hz { font-size: clamp(50px, 15vw, 64px); white-space: nowrap; }
+#homeNow .big-hz small { color: rgba(255,255,255,.84); }
+#homeNow .h3 { font-size: 18px; }
+#homeNow .sub { margin-top: 5px; color: #e4e4ee; }
+#homeNow :is(.eyebrow, .now-top, .sub) { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+#homeNow .btn { min-width: 0; padding-inline: clamp(10px, 3.4vw, 19px); }
+#homeNow a.btn { border-color: rgba(255,255,255,.22); }
+@media (max-width: 359px) {
+  #homeNow .btn { font-size: 13.5px; gap: 5px; }
 }
 .freq-card-bg {
   position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%;
@@ -991,9 +1009,6 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   -webkit-mask-image: radial-gradient(88% 82% at 58% 36%, #000 18%, rgba(0, 0, 0, .54) 56%, transparent 94%);
   mask-image: radial-gradient(88% 82% at 58% 36%, #000 18%, rgba(0, 0, 0, .54) 56%, transparent 94%);
 }
-.now canvas { flex: 1 1 96px; min-height: 96px; width: 100%; max-width: none; margin: 6px 0 12px; }
-.now-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: 8px; }
-.now-top > div { text-align: right; }
 .big-hz { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 52px; line-height: .95; letter-spacing: -.06em; }
 .big-hz small { margin-left: .16em; font-size: .38em; font-weight: 700; letter-spacing: -.02em; color: var(--ink-2); }
 
@@ -15904,7 +15919,7 @@ void main(){
     const sized = new ResizeObserver((entries) => { entries.forEach((e) => measure(live.get(e.target))); kick(); });
     function measure(s) {
       if (!s) return;
-      const dpr = Math.min(PERF.dprCap, window.devicePixelRatio || 1);
+      const dpr = Math.min(s.nativePixels ? Infinity : PERF.dprCap, window.devicePixelRatio || 1);
       s.w = Math.round(s.canvas.clientWidth);
       s.h = Math.round(s.canvas.clientHeight);
       s.pw = Math.round(s.w * dpr);
@@ -16294,7 +16309,123 @@ void main(){
     g.restore();
   }
 
-  // One tone as a silky multi-thread RF energy wave. Used in the dock, on Home, and in the matched frequency card.
+  // Home only. Each pair is a shadow tint and the reflection along a silk fold.
+  const HOME_SILK = {
+    396: ['#ed103c', '#ff809e'],
+    432: ['#ee650b', '#ffcf65'],
+    528: ['#00cc82', '#55ffef'],
+    639: ['#115cf8', '#58deff'],
+    741: ['#4721e1', '#5593ff'],
+    852: ['#8320ea', '#d895ff']
+  };
+  // Elevation, amplitude, spatial frequency, phase, spread and light.
+  const HOME_FOLDS = [
+    [.33, .27, 5.3, 1.05, .26, .49],
+    [.42, .25, 5.0, 3.54, .22, .46],
+    [.37, .18, 6.1, 1.85, .20, .79],
+    [.29, .14, 6.5, 4.66, .16, .87],
+    [.41, .17, 5.7, 3.25, .21, .94],
+    [.55, .24, 5.2, 1.83, .30, .64]
+  ];
+
+  function drawHomeSilk(s, dt) {
+    if (document.hidden) return;
+    const { g, w, h } = s;
+    const playing = player.playing && player.toneLevel > 0;
+    const hz = playing ? player.hz : s.hz;
+    if (s.paletteHz !== hz) {
+      s.paletteHz = hz;
+      s.target = HOME_SILK[hz].flatMap(rgbOf);
+      if (!s.ink || reducedMotion.matches) s.ink = s.target.slice();
+    }
+    const step = reducedMotion.matches ? 1 : dt;
+    const ink = s.ink;
+    for (let i = 0; i < ink.length; i++) ink[i] = ease(ink[i], s.target[i], step, 3.6);
+    s.amp = ease(s.amp, playing ? 0.65 + audio.level() * 0.65 : 0, step, 1.9);
+    s.t += dt * (0.18 + s.amp * (0.34 + hz / 2600));
+    const t = s.t;
+    const swell = 1 + (0.05 + s.amp * .11) * Math.sin(t * 1.4);
+    const light = 1 + .14 * s.amp;
+
+    // Diffuse light has no sharp edges. Compute just this pass on a small
+    // reusable surface, then draw the fine folds at native device resolution.
+    const cols = 192, rows = 128;
+    if (!s.mist) {
+      s.mist = canvasOf(cols, rows);
+      s.ctx = s.mist.getContext('2d');
+      s.pixels = s.ctx.createImageData(cols, rows);
+      // Cache the cross-section of a fold, including its softer inner reflections.
+      s.satin = Float32Array.from({ length: 256 }, (_, i) => {
+        const u = i / 255;
+        return (1 - u) * (.22 - .12 * u + .042 * Math.cos(23 * u));
+      });
+      s.folds = HOME_FOLDS.map(() => ({
+        y: new Float32Array(cols), width: new Float32Array(cols), glow: new Float32Array(cols)
+      }));
+    }
+    const data = s.pixels.data;
+    for (let j = 0; j < s.folds.length; j++) {
+      const [mid, height, frequency, phase, depth, intensity] = HOME_FOLDS[j];
+      const f = s.folds[j];
+      const drift = .62 * Math.sin(t * .73 + j * 1.38);
+      for (let i = 0; i < cols; i++) {
+        const x = (i + .5) / cols;
+        const a = x * frequency + phase + drift;
+        const bend = .22 * Math.sin(7 * x - t * .74 + j);
+        f.y[i] = mid + swell * (height * Math.sin(a + bend) + .048 * Math.sin(x * 9.7 - t + phase));
+        f.width[i] = depth * (.28 + .85 * Math.sin(a - t * .47 + j));
+        f.glow[i] = light * intensity * (.72 + .28 * Math.cos(8 * x + t + j * 1.7));
+      }
+    }
+    for (let i = 0; i < cols; i++) {
+      const x = (i + .5) / cols - .54;
+      for (let k = 0; k < rows; k++) {
+        const y = (k + .5) / rows;
+        let haze = .21 / (1 + 6 * x * x + 9 * (y - .4) ** 2);
+        let glint = 0;
+        for (let j = 0; j < s.folds.length; j++) {
+          const f = s.folds[j];
+          const d = y - f.y[i];
+          const d2 = d * d;
+          const spread = f.width[i];
+          const q = d - .28 * spread;
+          haze += f.glow[i] * (.1 / (1 + 36 * d2) + .17 / (1 + 90 * q * q / (.24 + 12 * spread * spread)));
+          // The lit edge falls away across each translucent ribbon.
+          const u = spread ? d / spread : -1;
+          const satin = u >= 0 && u < 1 ? s.satin[Math.floor(u * 255)] * Math.min(1, Math.abs(d) * 58) : 0;
+          glint += f.glow[i] * (.37 / (1 + 1670 * d2) + satin);
+        }
+        const n = (k * cols + i) * 4;
+        data[n] = 4 + haze * ink[0] + glint * ink[3];
+        data[n + 1] = 4 + haze * ink[1] + glint * ink[4];
+        data[n + 2] = 11 + haze * ink[2] + glint * ink[5];
+        data[n + 3] = 255;
+      }
+    }
+    s.ctx.putImageData(s.pixels, 0, 0);
+    g.save();
+    g.drawImage(s.mist, 0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    const reflection = ink.slice(3).map(Math.round).join(',');
+    for (const f of s.folds) {
+      const sheen = g.createLinearGradient(0, 0, w, 0);
+      for (let k = 0; k <= 8; k++) {
+        const i = Math.round(k * (cols - 1) / 8);
+        sheen.addColorStop(k / 8, `rgba(${reflection},${Math.min(1, f.glow[i])})`);
+      }
+      g.strokeStyle = sheen;
+      g.globalAlpha = .34;
+      g.lineWidth = 1.05;
+      g.beginPath();
+      g.moveTo(0, h * f.y[0]);
+      for (let i = 0; i < cols; i++) g.lineTo((i + .5) * w / cols, h * f.y[i]);
+      g.lineTo(w, h * f.y[cols - 1]);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // Shared tone visual for the dock and the matched frequency card.
   function drawTone(s, dt) {
     const hz = s.follow ? player.hz : s.hz;
     const song = s.follow && preview.status === 'playing';
@@ -18205,15 +18336,14 @@ void main(){
         <div class="day-acts"><button class="btn btn-light press" type="button" data-act="scan">Read its energy</button>${playButton(day, { small: false })}${previewButton(day)}</div></div>
     </section>`;
     artFinder.watch(byId('homeDay'), { priority: true });
-    byId('homeNow').innerHTML = `<section class="card card-pad now" style="--tone:${tone.color}" aria-labelledby="h-now">
-      <img class="freq-card-bg" src="assets/freq/${tone.hz}.webp?v=3" alt="" aria-hidden="true" decoding="async">
+    byId('homeNow').innerHTML = `<section class="card card-pad now" aria-labelledby="h-now">
       <h2 class="eyebrow" id="h-now">${now.when}</h2>
       <canvas aria-hidden="true"></canvas>
       <div class="now-top"><p class="big-hz">${tone.hz}<small>Hz</small></p><p class="h3">${tone.name}</p></div>
       <p class="sub">${now.why}</p>
       <div class="flex gap-2 mt-4"><button class="btn btn-light press" type="button" data-act="tone" data-hz="${tone.hz}" data-tone-button></button><a class="btn press" href="#lab">Open Waves</a></div>
     </section>`;
-    scenes.add($('#homeNow canvas'), drawTone, { hz: tone.hz, rest: 0.46 });
+    scenes.add($('#homeNow canvas'), drawHomeSilk, { hz: tone.hz, nativePixels: true, fps: 60, t: 0 });
     if (!$('#quickPicks').children.length) paintQuick();
     if (!$('#trending').children.length) paintTrending(); 
     byId('homeGoals').innerHTML = Object.entries(GOALS).map(([id, g]) => `<button class="goal press" type="button" style="--g:${g.color}" data-act="open-goal" data-goal="${id}"><span class="goal-braid" aria-hidden="true"></span><span class="goal-aura" aria-hidden="true">${icon(g.icon)}</span><span class="goal-text"><b>${g.name}</b></span><span class="goal-mark">${icon(g.icon, 'i-16 goal-ic')}</span></button>`).join('');
