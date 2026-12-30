@@ -386,13 +386,13 @@ if (burnCurated) {
 // 7E: server/worker.js parity + rogue LLM reconciliation test
 const workerSrc = fs.readFileSync(path.join(rootDir, 'server/worker.js'), 'utf8')
   .replace(/import SCORES from '\.\/scores\.json';/, 'const SCORES = {};')
-  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { EDITION, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, calibrateScore };');
+  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { EDITION, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, normalizeDarkEnergy, calibrateScore };');
 const workerCtx = { console, Math, Date, JSON, RegExp, Map, Set, Array, Object, Number, String, Boolean, URL, URLSearchParams, Response };
 workerCtx.globalThis = workerCtx;
 vm.createContext(workerCtx);
 vm.runInContext(workerSrc, workerCtx);
 const W = workerCtx.__WORKER__;
-check('server/worker.js EDITION bumped to v5', W.EDITION === 'v5', `edition=${W.EDITION}`);
+check('server/worker.js EDITION bumped to v6', W.EDITION === 'v6', `edition=${W.EDITION}`);
 if (sbLyrics.text) {
   // Simulate the exact broken v3 LLM response (score 77, praising blasphemy, empty darkEnergy) against real Sweet Blasphemy lyrics
   const wReconciled = W.shape({
@@ -437,6 +437,25 @@ const wClean = W.shape({
   dark: 'plays'
 }, 'Sunshine on my face every morning\nGrateful for my friends and family\nPeace and love all day long', { title: 'Morning Light' });
 check('worker.js shape() strips rogue dark flag & theme when 0 receipts exist', !wClean.dark && !wClean.themes.includes('dark') && wClean.darkEnergy.detected === false);
+
+const wCanon = W.normalizeDarkEnergy({
+  detected: true,
+  severity: 'high',
+  summary: 'Strong dark spiritual alignment across 3 lyric receipts (Blasphemy & Anti-Sacred Mockery, Dark Energy).',
+  receipts: [
+    { lyric: 'This is our sweet blasphemy', category: 'Blasphemy & Anti-Sacred Mockery', intent: 'DARK_ALIGNMENT', reason: 'Embraces blasphemy.' },
+    { lyric: 'Allah belanı versin', category: 'Dark Energy', intent: 'DARK_ALIGNMENT', reason: 'In English: "May God curse you." Calls a curse on an ex.' },
+    { lyric: 'Its number is six hundred and sixty-six', category: 'Satanic & Demonic Entities', intent: 'DARK_ALIGNMENT', reason: 'Cites 666.' }
+  ],
+  rebukes: []
+}, 'Mixed');
+check('normalizeDarkEnergy canonicalizes verbose AI category pills and summary cleanly',
+  wCanon.receipts[0].category === 'Blasphemy'
+  && wCanon.receipts[1].category === 'Witchcraft / Hex'
+  && wCanon.receipts[2].category === 'Satanic / 666'
+  && wCanon.summary.includes('(Blasphemy, Witchcraft / Hex, Satanic / 666)')
+  && !/Anti-Sacred Mockery|\(Dark Energy|,\s*Dark Energy\)/i.test(wCanon.summary),
+  `cats=${wCanon.receipts.map((r) => r.category).join('|')} summary=${wCanon.summary}`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

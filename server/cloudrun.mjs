@@ -14,8 +14,8 @@ import { Firestore } from '@google-cloud/firestore';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
 const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || 'acewave-db';
-const EDITION = 'v5';
-const COLLECTION = 'readings_v5';
+const EDITION = 'v6';
+const COLLECTION = 'readings_v6';
 
 // Load static assets into memory once for fast serving (pre-gzip index.html for instant mobile load)
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');

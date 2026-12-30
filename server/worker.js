@@ -53,7 +53,7 @@ Reply with JSON only, in this order:
 
 const THEMES = 'joy love gratitude peace hope confidence prosperity freedom violence degrading despair heartbreak anger paranoia numbing explicit obsession fear dark greed'.split(' ');
 const PLANS = { month: { key: 'acewave_plus_month', cents: 'PRICE_MONTH_CENTS', name: 'ACEWAVE+ Monthly' }, year: { key: 'acewave_plus_year', cents: 'PRICE_YEAR_CENTS', name: 'ACEWAVE+ Yearly' } };
-const EDITION = 'v5'; // Dark Energy & Full Lyric Receipts v2 + zero evidence-free dark claims
+const EDITION = 'v6'; // Dark Energy & Full Lyric Receipts v3: canonical category pills + zero evidence-free dark claims
 
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -312,6 +312,30 @@ function scanDarkEnergy(rawLyrics, title = '') {
   };
 }
 
+function canonicalDarkCategory(cat, lyric = '', reason = '') {
+  const s = String(cat || '').trim();
+  if (/blasphem|anti[\s-]*sacred|mock/i.test(s)) return 'Blasphemy';
+  if (/witch|hex|curse|spell|sorcer|voodoo|occultism/i.test(s)) return 'Witchcraft / Hex';
+  if (/ritual|sacrific|soul\s*pact|blood\s*pact/i.test(s)) return 'Ritual / Soul Pact';
+  if (/666|satanic/i.test(s) && !/demonic/i.test(s)) return 'Satanic / 666';
+  if (/possess|haunt|underworld/i.test(s)) return 'Possession / Underworld';
+  if (/coded|slang/i.test(s)) return 'Coded Occult';
+  if (/demon|satan|entity|entities|devil/i.test(s)) {
+    return /\b(?:666|six[\s-]+six[\s-]+six|six\s+hundred\s+and\s+sixty[\s-]+six|satan|lucifer|antichrist|beelzebub|baphomet|beast)\b/i.test(lyric) ? 'Satanic / 666' : 'Demonic Entity';
+  }
+  const probe = `${lyric} ${reason}`.trim();
+  if (probe) {
+    for (const rule of DARK_TAXONOMY) {
+      if (rule.re.test(lyric)) return rule.category;
+    }
+    for (const rule of DARK_TAXONOMY) {
+      if (rule.re.test(reason)) return rule.category;
+    }
+    if (/\b(?:curse|curses|cursed|calamity|hex|punish|destroy|blind|bel[aâ]|kahretsin|k[öo]r\s+etsin|k[öo]r\s+olsun)\b/i.test(probe)) return 'Witchcraft / Hex';
+  }
+  return text(s, 48) || 'Dark Energy';
+}
+
 function normalizeDarkEnergy(de, title = '') {
   if (!de || typeof de !== 'object') return { detected: false, severity: 'none', summary: 'No dark spiritual, satanic, demonic, or occult imagery detected in the lyrics.', receipts: [], rebukes: [] };
   const rawReceipts = Array.isArray(de.receipts) ? de.receipts : [];
@@ -336,7 +360,7 @@ function normalizeDarkEnergy(de, title = '') {
     if (receipts.length < 50) {
       receipts.push({
         lyric,
-        category: text(item?.category || 'Dark Energy', 48) || 'Dark Energy',
+        category: canonicalDarkCategory(item?.category, lyric, reason),
         intent: 'DARK_ALIGNMENT',
         reason: reason || 'Carries dark spiritual or occult energy.'
       });
@@ -356,7 +380,9 @@ function normalizeDarkEnergy(de, title = '') {
   const computed = computeDarkSeverity(receipts, title);
   const given = allowedSev.includes(String(de.severity || '').toLowerCase()) ? String(de.severity).toLowerCase() : 'none';
   const severity = !detected ? 'none' : (rankSev[given] >= rankSev[computed] ? given : computed);
-  const summary = text(de.summary, 420) || summarizeDarkEnergy(detected, severity, receipts, rebukes);
+  const rawSummary = text(de.summary, 420);
+  const hasVerboseCat = /\b(?:anti[\s-]*sacred\s+mockery|sorcery\s*&\s*occultism|satanic\s*&\s*demonic\s+entities|rituals?,\s*sacrifices?|possession,\s*haunting|coded\s*\/\s*slang\s+occult)\b|\(Dark Energy\b|,\s*Dark Energy\)/i.test(rawSummary);
+  const summary = rawSummary && !hasVerboseCat ? rawSummary : summarizeDarkEnergy(detected, severity, receipts, rebukes);
   return { detected, severity, summary, receipts, rebukes };
 }
 
