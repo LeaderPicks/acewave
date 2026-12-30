@@ -14919,25 +14919,245 @@ void main(){
     g.globalAlpha = 1;
   }
 
-  // One tone as a light meter. Used in the dock, on Home and in the matched frequency card.
+  // Pre-allocated typed buffers for zero-GC dark-energy 3D braided tone waves (Home, Dock, Reading, Share)
+  const TW_MAX_STEPS = 64;
+  const TW_MAX_PTS = TW_MAX_STEPS + 1;
+  const _twX = new Float32Array(TW_MAX_PTS);
+  const _twY = new Float32Array(TW_MAX_PTS);
+  const _twNx = new Float32Array(TW_MAX_PTS);
+  const _twNy = new Float32Array(TW_MAX_PTS);
+  const _twWx = new Float32Array(TW_MAX_PTS);
+  const _twWy = new Float32Array(TW_MAX_PTS);
+  const _tbX = [new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS)];
+  const _tbY = [new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS)];
+  const _tbZ = [new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS), new Float32Array(TW_MAX_PTS)];
+  const SONG_DARK_PAL = { bg: '#070312', core: '#A78BFA', accent: '#60A5FA', body: '#7C3AED', trail: '#3B1678', pale: '#F5EEFF' };
+
+  // Smooth, tangly, energetic 3D braided dark-energy wave echoing the ACEWAVE logo silhouette
+  function paintBraidedWave(g, { w, h, hz = 528, t = 0, amp = 0.5, song = false, small = h < 54 }) {
+    const pal = song ? SONG_DARK_PAL : paletteAt(hz);
+    const uHz = clamp((hz - 396) / (852 - 396), 0, 1);
+    const steps = small ? (PERF.tier === 0 ? 28 : 36) : (PERF.tier === 2 ? 64 : PERF.tier === 1 ? 48 : 36);
+    const pts = steps + 1;
+    const padX = small ? 3 : Math.max(8, w * 0.025);
+    const spanX = Math.max(10, w - padX * 2);
+    const midY = h * (small ? 0.54 : 0.55);
+    const energy = clamp(amp, 0.22, 1.35);
+
+    // 1. Logo-inspired energetic wave spine: tapered tails rising into an organic dark-energy crest
+    const crestAmp = h * (small ? 0.16 : 0.175) * (0.62 + 0.38 * energy);
+    const waveAmp = h * (small ? 0.11 : 0.115) * (0.48 + 0.52 * energy);
+    const kMain = 1.45 + uHz * 0.75;
+    const crestPos = 0.48 + 0.03 * Math.sin(t * 0.65);
+
+    for (let j = 0; j < pts; j++) {
+      const u = j / steps;
+      const edgeEnv = Math.pow(Math.sin(u * Math.PI), 0.78);
+      const dCrest = (u - crestPos) / 0.18;
+      const logoCrest = -Math.exp(-(dCrest * dCrest)) * crestAmp;
+      const undulate = (
+        Math.sin(u * tau * kMain - t * 1.45) * 0.68 +
+        Math.sin(u * tau * (kMain * 1.85) + t * 0.92 + uHz * 3.1) * 0.32
+      ) * waveAmp * edgeEnv;
+      _twX[j] = padX + u * spanX;
+      _twY[j] = midY + logoCrest + undulate;
+    }
+    for (let j = 0; j < pts; j++) {
+      const j0 = j > 0 ? j - 1 : 0;
+      const j1 = j < steps ? j + 1 : steps;
+      const tx = _twX[j1] - _twX[j0];
+      const ty = _twY[j1] - _twY[j0];
+      const inv = 1 / (Math.hypot(tx, ty) || 1);
+      _twNx[j] = -ty * inv;
+      _twNy[j] = tx * inv;
+    }
+
+    const underCasing = blend(pal.bg, '#020206', 0.74);
+    const ucRgb = rgbOf(underCasing).join(',');
+    const paleRgb = rgbOf(pal.pale).join(',');
+    const strandBrightsRgb = [
+      rgbOf(blend(pal.core, pal.pale, 0.16)).join(','),
+      rgbOf(blend(pal.accent, pal.pale, 0.20)).join(','),
+      rgbOf(blend(pal.core, pal.accent, 0.48)).join(',')
+    ];
+
+    g.save();
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    // 2. PASS 1 (lighter): Contained elliptical dark-energy aura (zero edge clipping) + tangly gossamer wisps
+    g.globalCompositeOperation = 'lighter';
+    const auraX = padX + spanX * crestPos;
+    const auraY = h * 0.50;
+    const auraRx = w * 0.46;
+    const auraRy = h * 0.46;
+    g.save();
+    g.translate(auraX, auraY);
+    g.scale(auraRx, auraRy);
+    const aura = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    aura.addColorStop(0, rgba(pal.core, (small ? 0.16 : 0.18) * Math.min(1.15, energy)));
+    aura.addColorStop(0.42, rgba(pal.body, (small ? 0.08 : 0.09) * Math.min(1.15, energy)));
+    aura.addColorStop(0.78, rgba(pal.trail, 0.03));
+    aura.addColorStop(1, rgba(pal.trail, 0));
+    g.fillStyle = aura;
+    g.fillRect(-1.1, -1.1, 2.2, 2.2);
+    g.restore();
+
+    const wispGrad = g.createLinearGradient(padX, 0, padX + spanX, 0);
+    wispGrad.addColorStop(0, rgba(pal.trail, 0));
+    wispGrad.addColorStop(0.14, rgba(pal.body, 0.26));
+    wispGrad.addColorStop(0.50, rgba(pal.accent, 0.36));
+    wispGrad.addColorStop(0.86, rgba(pal.body, 0.26));
+    wispGrad.addColorStop(1, rgba(pal.trail, 0));
+
+    // Soft glowing dark-energy sheath right along the spine
+    traceSmooth(g, _twX, _twY, pts);
+    g.strokeStyle = wispGrad;
+    g.lineWidth = small ? 6.5 : 14;
+    g.globalAlpha = 0.30;
+    g.stroke();
+    g.globalAlpha = 1;
+
+    // Tangly outer energy tendrils weaving organically around the braided core
+    const wispCount = small ? 2 : (PERF.tier === 2 ? 4 : PERF.tier === 1 ? 3 : 2);
+    const wispSpread = h * (small ? 0.20 : 0.21) * (0.60 + 0.38 * energy);
+    g.strokeStyle = wispGrad;
+    for (let f = 0; f < wispCount; f++) {
+      const side = f % 2 === 0 ? 1 : -1;
+      const tier = Math.floor(f / 2);
+      const ph = f * 1.65 + uHz * 2.4;
+      for (let j = 0; j < pts; j++) {
+        const u = j / steps;
+        const env = Math.pow(Math.sin(u * Math.PI), 0.85);
+        const swirl = Math.sin(u * tau * (2.3 + tier * 0.75 + uHz * 0.9) - t * (1.35 + tier * 0.35) + ph);
+        const off = (swirl * 0.76 + side * 0.26 * Math.sin(u * tau * 1.3 + t * 0.7 + ph)) * wispSpread * env;
+        _twWx[j] = _twX[j] + _twNx[j] * off;
+        _twWy[j] = _twY[j] + _twNy[j] * off;
+      }
+      traceSmooth(g, _twWx, _twWy, pts);
+      g.lineWidth = small ? 0.85 : (tier === 0 ? 1.15 : 0.80);
+      g.globalAlpha = tier === 0 ? 0.72 : 0.48;
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+
+    // 3. PASS 2 (source-over): Sleek, tight 3D Over-Under Interlocking 3-Strand ACEWAVE Braid
+    g.globalCompositeOperation = 'source-over';
+    const braidCycles = (small ? 2.6 : 4.2) + uHz * (small ? 1.0 : 1.5);
+    const braidFlow = t * (1.55 + uHz * 0.45);
+    const braidAmp = h * (small ? 0.16 : 0.102) * (0.66 + 0.36 * energy);
+    const ribbonW = small ? 1.85 : clamp(h * 0.025, 2.0, 2.55);
+
+    for (let k = 0; k < 3; k++) {
+      const phi = k * (tau / 3);
+      const bx = _tbX[k], by = _tbY[k], bz = _tbZ[k];
+      for (let j = 0; j < pts; j++) {
+        const u = j / steps;
+        const env = Math.pow(Math.sin(u * Math.PI), 0.82);
+        const pinch = 0.78 + 0.24 * Math.sin(u * tau * 1.8 - t * 0.8 + k);
+        const theta = u * braidCycles * tau - braidFlow + phi;
+        const off = Math.sin(theta) * braidAmp * env * pinch;
+        bx[j] = _twX[j] + _twNx[j] * off;
+        by[j] = _twY[j] + _twNy[j] * off;
+        bz[j] = Math.cos(theta);
+      }
+    }
+
+    // Pass 2a: Continuous recessed dark-energy under-strands
+    const underGrad = g.createLinearGradient(padX, 0, padX + spanX, 0);
+    underGrad.addColorStop(0, rgba(pal.trail, 0));
+    underGrad.addColorStop(0.10, rgba(pal.trail, 0.56));
+    underGrad.addColorStop(0.32, rgba(pal.body, 0.82));
+    underGrad.addColorStop(0.52, rgba(pal.core, 0.88));
+    underGrad.addColorStop(0.76, rgba(pal.body, 0.78));
+    underGrad.addColorStop(0.92, rgba(pal.trail, 0.44));
+    underGrad.addColorStop(1, rgba(pal.trail, 0));
+
+    g.strokeStyle = underGrad;
+    g.lineWidth = ribbonW * 0.92;
+    for (let k = 0; k < 3; k++) {
+      traceSmooth(g, _tbX[k], _tbY[k], pts);
+      g.stroke();
+    }
+
+    // Pass 2b: Elevated over-arches with obsidian undercut shadow + luminous body + subtle inner-crown sheen
+    const cutW = ribbonW + (small ? 1.7 : 2.1);
+    const specW = Math.max(0.6, ribbonW * 0.28);
+    const drawSpec = PERF.tier > 0;
+    for (let k = 0; k < 3; k++) {
+      const bx = _tbX[k], by = _tbY[k], bz = _tbZ[k];
+      const brightRgb = strandBrightsRgb[k];
+      let j = 0;
+      while (j < steps) {
+        while (j < steps && bz[j] < 0.04) j++;
+        if (j >= steps) break;
+        const a = j;
+        while (j < steps && bz[j] >= 0.04) j++;
+        const b = Math.min(steps, j);
+        if (b - a < 2) continue;
+
+        const uMid = (a + b) / (2 * steps);
+        const edgeFade = smoothstep(0.0, 0.14, uMid) * smoothstep(1.0, 0.86, uMid);
+        if (edgeFade <= 0.04) continue;
+
+        traceSmoothSlice(g, bx, by, a, b);
+        // 1) Deep obsidian undercut shadow for crisp 3D dark-energy depth
+        g.strokeStyle = `rgba(${ucRgb},${(0.64 * edgeFade).toFixed(3)})`;
+        g.lineWidth = cutW;
+        g.stroke();
+        // 2) Luminous braided over-strand
+        g.strokeStyle = `rgba(${brightRgb},${(0.92 * edgeFade).toFixed(3)})`;
+        g.lineWidth = ribbonW;
+        g.stroke();
+        // 3) Tapered liquid-glass specular ridge across inner crown only
+        if (drawSpec && b - a >= 3) {
+          traceSmoothSlice(g, bx, by, a + 1, b - 1);
+          g.strokeStyle = `rgba(${paleRgb},${(0.42 * edgeFade).toFixed(3)})`;
+          g.lineWidth = specW;
+          g.stroke();
+        }
+      }
+    }
+
+    // 4. PASS 3 (lighter): Signature ACEWAVE logo crest curl flowing smoothly off the wave peak
+    if (!small) {
+      g.globalCompositeOperation = 'lighter';
+      const peakIdx = Math.round(crestPos * steps);
+      const px = _twX[peakIdx], py = _twY[peakIdx];
+      const curlW = Math.min(w * 0.12, h * 0.56);
+      const curlH = h * (0.16 + 0.05 * energy);
+      const sway = Math.sin(t * 1.15) * 3.5;
+      g.beginPath();
+      g.moveTo(px - curlW * 0.25, py + 2);
+      g.bezierCurveTo(
+        px + curlW * 0.04, py - curlH * 0.78,
+        px + curlW * 0.48 + sway, py - curlH * 1.02,
+        px + curlW * 0.90 + sway, py - curlH * 0.42
+      );
+      const curlGrad = g.createLinearGradient(px - curlW * 0.25, py, px + curlW + sway, py - curlH);
+      curlGrad.addColorStop(0, rgba(pal.core, 0));
+      curlGrad.addColorStop(0.32, rgba(pal.core, 0.52));
+      curlGrad.addColorStop(0.68, rgba(pal.pale, 0.42));
+      curlGrad.addColorStop(1, rgba(pal.accent, 0));
+      g.strokeStyle = curlGrad;
+      g.lineWidth = ribbonW * 0.78;
+      g.stroke();
+    }
+
+    g.restore();
+  }
+
+  // One tone as a dark-energy 3D braided wave. Used in the dock, on Home, and in the matched frequency card.
   function drawTone(s, dt) {
     const hz = s.follow ? player.hz : s.hz;
     const song = s.follow && preview.status === 'playing';
     const on = song || (player.playing && player.hz === hz);
-    s.fps = on ? (PERF.tier === 2 ? 30 : 24) : (PERF.tier === 2 ? 18 : 12);
-    s.amp = ease(s.amp, on ? 0.66 + audio.level() * 0.5 : s.rest ?? 0.34, dt || 1, 3);
-    s.t += dt * (on ? 2.5 : 0.8);
+    s.fps = on ? (PERF.tier === 2 ? 36 : 24) : (PERF.tier === 2 ? 20 : 12);
+    s.amp = ease(s.amp, on ? 0.86 + audio.level() * 0.52 : (s.rest ?? 0.44), dt || 1, 3.2);
+    s.t += dt * (on ? 1.85 : 0.72);
     const { g, w, h, t } = s;
-    const small = h < 50;
-    const k = 0.5 + (hz - 396) / 520;
-    drawColumns(g, {
-      w, h, color: song ? '#8E9AFF' : toneOf(hz).color, glow: small ? 0.16 : 0.26, pitch: small ? 5.4 : clamp(w / 34, 9, 14), dash: small ? 2 : 3.2, gap: small ? 1.7 : 2.9,
-      levels: (i, n) => {
-        const u = i / Math.max(1, n - 1);
-        const shape = 0.34 + 0.66 * Math.abs(wave(i * k + t * 1.25, i * 0.31 - t * 0.9 + hz, i * 1.17 * k + t * 1.9));
-        return s.amp * shape * (0.62 + 0.38 * Math.sin(Math.PI * u)) * 1.18;
-      }
-    });
+    g.clearRect(0, 0, w, h);
+    paintBraidedWave(g, { w, h, hz, t, amp: s.amp, song, small: h < 54 });
   }
 
   // The Aura Score as a ring of light meters. Uses fast fillRect dashes (8x faster than per-dash roundRect paths).
@@ -17481,7 +17701,7 @@ void main(){
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1.5; g.stroke();
     g.save();
     g.translate(618, top);
-    drawColumns(g, { w: 322, h: 138, pitch: 15, dash: 4.6, gap: 4.2, color: tone.color, glow: 0.2, levels: (i, n) => 0.86 * (0.3 + 0.7 * Math.abs(wave(i * 0.8 + tone.hz, i * 0.31 + 1.4, i * 1.27))) * (0.55 + 0.45 * Math.sin((Math.PI * i) / (n - 1))) });
+    paintBraidedWave(g, { w: 322, h: 138, hz: tone.hz, t: 1.4, amp: 0.92, song: false, small: false });
     g.restore();
     g.textAlign = 'left';
     font(700, 60); spacing(-0.055, 60);
