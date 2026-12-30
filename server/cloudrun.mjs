@@ -1,5 +1,5 @@
 // ACEWAVE by Ace of Aura — Google Cloud Run server + Firestore Enterprise global cache.
-// Serves the web app (index.html, logo.png) and the live API:
+// Serves the web app, the Lab recordings and the live API:
 //   GET  /api/status  -> server health, edition, AI/cache availability
 //   POST /api/read    -> global Firestore cache + live lyrics/translation + 5-dimension calibrated reader (or Gemini 2.5 Flash when configured)
 //   POST /api/cache   -> validates and stores Gemini AI readings in shared Firestore cache (re-checked through calibrateScore guardrails)
@@ -28,6 +28,11 @@ const FREQ_ASSETS = new Map(
     return [`/assets/freq/${hz}.webp`, fs.existsSync(p) ? fs.readFileSync(p) : null];
   }).filter(([, buf]) => buf)
 );
+const LAB_AUDIO = new Map(['birds.mp3', ...['breathe-in', 'breathe-out', 'hold-your-breath']
+  .flatMap(name => [name + '.m4a', name + '.wav'])].map(name => {
+  const type = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav' }[path.extname(name)];
+  return ['/public/audio/' + name, { type, bytes: fs.readFileSync(path.join(rootDir, 'public', 'audio', name)) }];
+}));
 const SERVER_SCORES = JSON.parse(fs.readFileSync(path.join(rootDir, 'server/scores.json'), 'utf8'));
 
 // Bootstrap pure 5-dimension scoring + Dark Energy scanner + lyrics + translation functions directly from index.html (single source of truth)
@@ -782,6 +787,11 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/logo.png' && LOGO_PNG) {
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
       return res.end(LOGO_PNG);
+    }
+    if (LAB_AUDIO.has(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) {
+      const { type, bytes } = LAB_AUDIO.get(url.pathname);
+      res.writeHead(200, { 'content-type': type, 'content-length': bytes.length, 'cache-control': 'public, max-age=86400' });
+      return req.method === 'HEAD' ? res.end() : res.end(bytes);
     }
     if (FREQ_ASSETS.has(url.pathname)) {
       res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'public, max-age=31536000, immutable' });

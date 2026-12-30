@@ -2,7 +2,7 @@
 
 Type a song and see what its words do to your mood, your subconscious and your energy.
 
-- `index.html` is the whole app.
+- `index.html` contains the app. Serve it alongside `logo.png`, `assets/freq/` and `public/audio/` on the same origin. The Lab uses local M4A voice clips, WAV copies for browsers without AAC decoding, and a filtered bird recording.
 - `server/` is the small server behind it: it reads new songs line by line, remembers every reading for everyone, and looks after ACEWAVE+ memberships.
 - `wrangler.jsonc` holds the settings, including the prices in cents.
 
