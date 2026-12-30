@@ -50,7 +50,7 @@ sandbox.top = sandbox;
 // Expose internal scoring functions and skip DOM start() inside Node
 const attachCode = mainScript.replace(
   /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkEnergyCard, readOnDevice, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
+  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkAboutFromReceipts, darkEnergyCard, readOnDevice, readCurated, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
 );
 
 vm.createContext(sandbox);
@@ -338,6 +338,105 @@ const deCardHtml = T.darkEnergyCard(de12Reading);
 check('UI renders "12 Dark Energy Receipts Found" + "Show all 12 receipts" expand button (>10)', deCardHtml.includes('12 Dark Energy Receipts Found') && deCardHtml.includes('Show all 12 receipts') && deCardHtml.includes('Extreme Severity'));
 const rebukeCardHtml = T.darkEnergyCard(rebukeReading);
 check('UI renders reassuring rebuke notice + expandable rebuked lines view', rebukeCardHtml.includes('Mentions darkness, but rebukes it — no penalty') && rebukeCardHtml.includes('<details') && rebukeCardHtml.includes('The devil my opp'));
+
+console.log('\n=== 7. Sweet Blasphemy, Zero Evidence-Free Banner Invariant & Worker Parity ===');
+
+// 7A: Live Sweet Blasphemy (Black Veil Brides) — must extract exact verbatim Blasphemy receipts, score <= 15, and NEVER say "devil, demons or dark magic"
+const sbLyrics = await T.findLyrics('Sweet Blasphemy', 'Black Veil Brides', 9000);
+check('Sweet Blasphemy fetches real lyrics', Boolean(sbLyrics.text && sbLyrics.text.length > 400), `len=${sbLyrics.text?.length || 0}`);
+if (sbLyrics.text) {
+  const sbReading = T.completeReading(T.readOnDevice({ title: 'Sweet Blasphemy', artist: 'Black Veil Brides' }, sbLyrics), { title: 'Sweet Blasphemy', artist: 'Black Veil Brides' });
+  const sbDe = sbReading.darkEnergy;
+  const sbCard = T.darkEnergyCard(sbReading);
+  check('Sweet Blasphemy detects Blasphemy with exact verbatim receipts (>= 7 lines incl. repeated chorus)', sbDe?.detected === true && sbDe.receipts.length >= 7 && sbDe.receipts.every((r) => r.category === 'Blasphemy'), `count=${sbDe?.receipts?.length}, sev=${sbDe?.severity}`);
+  check('Sweet Blasphemy quotes "This is our sweet blasphemy", "Silence the crooked holy", and "We are the only glory"',
+    sbDe.receipts.some((r) => /this is our sweet blasphemy/i.test(r.lyric))
+    && sbDe.receipts.some((r) => /silence the crooked holy/i.test(r.lyric))
+    && sbDe.receipts.some((r) => /we are the only glory/i.test(r.lyric)));
+  check('Sweet Blasphemy severity=high and score capped <= 15/100', sbDe.severity === 'high' && sbReading.auraScore <= 15, `score=${sbReading.auraScore}, sev=${sbDe.severity}`);
+  check('Sweet Blasphemy NEVER falsely claims devil, demons, or dark magic anywhere',
+    !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${sbReading.verdictLabel} ${sbReading.summary} ${sbDe.summary} ${(sbReading.negativeParts || []).join(' ')} ${sbCard}`));
+  check('Sweet Blasphemy UI card renders exact receipt count and verbatim quotes', sbCard.includes(`${sbDe.receipts.length} Dark Energy Receipts Found`) && sbCard.includes('This is our sweet blasphemy') && sbCard.includes('Silence the crooked holy'));
+}
+
+// 7B: Ironclad invariant — legacy/malformed API payload with themes:["dark"] & dark:"plays" but NO verified receipts MUST NEVER show a dark warning!
+const phantomPayload = T.completeReading({
+  auraScore: 77,
+  verdictLabel: 'Defiant outcast anthem',
+  summary: 'This song is a defiant anthem for outcasts finding strength together.',
+  themes: ['freedom', 'confidence', 'dark'],
+  dark: 'plays',
+  meters: { weight: 20, lift: 82, strain: 22 }
+}, { title: 'Clean Anthem', artist: 'Test Band' });
+check('No evidence-free dark claims: completeReading strips dark & theme when receipts absent', !phantomPayload.dark && !phantomPayload.themes.includes('dark') && T.darkEnergyCard(phantomPayload) === '');
+
+// 7C: Casual blasphemy idiom vs rebuke vs real blasphemy
+const casualBlasphemy = T.scanDarkEnergy("Comparing him to Jordan is blasphemy\nThat's blasphemy man, we just playing ball", 'Court Talk');
+check('Casual "That\'s blasphemy" idiom triggers 0 receipts', casualBlasphemy.detected === false && casualBlasphemy.receipts.length === 0);
+const rebukeBlasphemy = T.scanDarkEnergy('No blasphemy in this house, I reject blasphemy\nWe stand in gratitude and peace', 'Clean House');
+check('Rebuke "No blasphemy / reject blasphemy" triggers 0 dark penalty and records rebuke', rebukeBlasphemy.detected === false && rebukeBlasphemy.receipts.length === 0 && rebukeBlasphemy.rebukes.length >= 1);
+
+// 7D: Curated toldData song WITHOUT lyrics yet (e.g., Burn by Juice WRLD or The Number of the Beast) never shows evidence-free dark banner
+const burnCurated = T.findCurated('Burn', 'Juice WRLD');
+if (burnCurated) {
+  const burnNoLyrics = T.completeReading(T.readCurated({ title: 'Burn', artist: 'Juice WRLD' }, burnCurated, null), { title: 'Burn', artist: 'Juice WRLD' });
+  check('Curated song without lyrics never emits phantom dark banner', !burnNoLyrics.dark && T.darkEnergyCard(burnNoLyrics) === '');
+}
+
+// 7E: server/worker.js parity + rogue LLM reconciliation test
+const workerSrc = fs.readFileSync(path.join(rootDir, 'server/worker.js'), 'utf8')
+  .replace(/import SCORES from '\.\/scores\.json';/, 'const SCORES = {};')
+  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { EDITION, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, calibrateScore };');
+const workerCtx = { console, Math, Date, JSON, RegExp, Map, Set, Array, Object, Number, String, Boolean, URL, URLSearchParams, Response };
+workerCtx.globalThis = workerCtx;
+vm.createContext(workerCtx);
+vm.runInContext(workerSrc, workerCtx);
+const W = workerCtx.__WORKER__;
+check('server/worker.js EDITION bumped to v5', W.EDITION === 'v5', `edition=${W.EDITION}`);
+if (sbLyrics.text) {
+  // Simulate the exact broken v3 LLM response (score 77, praising blasphemy, empty darkEnergy) against real Sweet Blasphemy lyrics
+  const wReconciled = W.shape({
+    score: 77,
+    label: 'defiant outcast anthem',
+    message: 'This song is a defiant anthem for the outcasts who find their own truth outside of organized religion. It turns the idea of blasphemy into a beautiful act of self-discovery.',
+    dimensions: { malice: 10, toxicity: 15, uplift: 75, wave: 12, aftermath: 78 },
+    flags: { cursed: false, suicidal: false, sadistic: false, hype: true },
+    darkEnergy: { detected: false, severity: 'none', summary: '', receipts: [], rebukes: [] },
+    lines: [],
+    up: ['Outcast unity: Brings people together around self-belief.'],
+    down: ['Rebellious tone: Rejects traditional authority loudly.'],
+    after: 'You feel a surge of restless confidence.',
+    often: 'Feeds rebellious self-reliance.',
+    advice: 'Play it whenever you like.',
+    weight: 18, lift: 84, strain: 22,
+    themes: ['freedom', 'confidence', 'dark'],
+    dark: 'plays'
+  }, sbLyrics.text, { title: 'Sweet Blasphemy' });
+  check('worker.js shape() catches all 7 Sweet Blasphemy receipts even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length >= 7, `count=${wReconciled.darkEnergy?.receipts?.length}`);
+  check('worker.js shape() caps reconciled Sweet Blasphemy score <= 15 and reconciles summary/meters',
+    wReconciled.auraScore <= 15 && wReconciled.deSchema === 2 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
+    `score=${wReconciled.auraScore}, meters=${JSON.stringify(wReconciled.meters)}`);
+  check('worker.js shape() never says devil/demons/dark magic for Sweet Blasphemy',
+    !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${wReconciled.verdictLabel} ${wReconciled.summary} ${wReconciled.darkEnergy.summary} ${wReconciled.darkAbout || ''}`));
+}
+const wClean = W.shape({
+  score: 84,
+  label: 'Uplifting morning energy',
+  message: 'Bright, encouraging song about gratitude, fresh starts, and lifting up the people around you.',
+  dimensions: { malice: 0, toxicity: 5, uplift: 86, wave: 14, aftermath: 88 },
+  flags: { cursed: false, suicidal: false, sadistic: false, hype: false },
+  darkEnergy: { detected: false, severity: 'none', summary: '', receipts: [], rebukes: [] },
+  lines: [],
+  up: ['Grateful outlook: Starts the day on warmth and peace.'],
+  down: ['Light repetition: Keeps the message simple.'],
+  after: 'Leaves you calm and hopeful.',
+  often: 'Feeds optimism.',
+  advice: 'Play it often.',
+  weight: 12, lift: 88, strain: 10,
+  themes: ['joy', 'gratitude', 'dark'],
+  dark: 'plays'
+}, 'Sunshine on my face every morning\nGrateful for my friends and family\nPeace and love all day long', { title: 'Morning Light' });
+check('worker.js shape() strips rogue dark flag & theme when 0 receipts exist', !wClean.dark && !wClean.themes.includes('dark') && wClean.darkEnergy.detected === false);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

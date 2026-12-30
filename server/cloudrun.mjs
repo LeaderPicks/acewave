@@ -14,8 +14,8 @@ import { Firestore } from '@google-cloud/firestore';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
 const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || 'acewave-db';
-const EDITION = 'v4';
-const COLLECTION = 'readings_v4';
+const EDITION = 'v5';
+const COLLECTION = 'readings_v5';
 
 // Load static assets into memory once for fast serving (pre-gzip index.html for instant mobile load)
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
@@ -197,28 +197,29 @@ const GEMINI_PROMPT = `You are ACEWAVE by Ace of Aura. Read a song's full lyrics
 - Witchcraft, Sorcery & Occultism: Witchcraft, witches, warlocks, spells, hexes, curses (including "God curse you", "Allah belanı versin"), jinxes, black magic, dark arts, voodoo, hoodoo, brujeria, santeria, necromancy, Ouija boards, seances, dark tarot/divination, summoning, conjuring, incantations, dark chanting, dark potions/elixirs, dark talismans/amulets.
 - Rituals, Sacrifices & Soul Pacts: Blood rituals, human/animal sacrifice, sacrificial altars, pentagrams, sigils, inverted/upside-down crosses, selling your soul, signing in blood, crossroads deals, pacts/covenants with the devil, dark cults, secret occult ceremonies, bathing/drinking blood.
 - Possession, Haunting & Underworld: Demonic possession, dark entities taking over body/mind, speaking in demonic tongues, summoning the dead, ritualistic graveyard/necromancy imagery, worshipping hell/hellfire/brimstone/abyss/damnation, glorifying death or darkness as a spiritual power.
-- Blasphemy & Anti-Sacred Mockery: Mocking or cursing God/sacred figures, desecrating churches or holy symbols, proclaiming allegiance to hell, calling oneself Satan/the Antichrist/a demon in a dark spiritual sense, praising sin or evil as worship.
+- Blasphemy & Anti-Sacred Mockery: Mocking or cursing God/sacred figures, desecrating churches or holy symbols, proclaiming allegiance to hell, calling oneself Satan/the Antichrist/a demon in a dark spiritual sense, embracing or celebrating blasphemy ("this is our sweet blasphemy"), calling to silence the holy ("silence the crooked holy"), displacing God ("we are the only glory"), or praising sin or evil as worship.
 - Coded / Slang Occult References: "Met at the crossroads," "signed the dotted line for my soul," "left-hand path," "red room ritual," "gave my soul to the game/devil," "talking to spirits/demons" (when welcoming or invoking them).
 
 2. STRICT "EVERY RECEIPT, NO FULL LYRICS" RULE:
 - NEVER return the full lyrics of the song.
 - Extract EVERY SINGLE VERBATIM LINE/BAR touching any category above into darkEnergy.receipts. Do NOT stop at 1-3 examples. Do NOT skip repeated hooks if they contain dark lines.
+- NEVER claim dark energy, demons, Satan, witchcraft, or blasphemy unless you provide the exact verbatim lines in darkEnergy.receipts. Describe ONLY what the quoted lyrics actually say. If darkEnergy.receipts is empty, set darkEnergy.detected to false, severity to "none", dark to "none", and DO NOT include "dark" in "themes".
 - For non-English lyrics, quote the original verbatim line in "lyric" and open "reason" with: In English: "<plain translation>."
 
 3. MANDATORY 3-BUCKET INTENT & CONTEXT CHECK (NO FALSE POSITIVES):
-- DARK_ALIGNMENT: Invokes, glorifies, worships, brags about, performs, threatens with, or willingly aligns with demons, Satan, witchcraft, rituals, curses, or dark spirits -> put in darkEnergy.receipts (HEAVY PENALTY).
+- DARK_ALIGNMENT: Invokes, glorifies, worships, brags about, performs, threatens with, or willingly aligns with demons, Satan, witchcraft, rituals, curses, blasphemy, or dark spirits -> put in darkEnergy.receipts (HEAVY PENALTY).
 - REBUKE_OR_PROTECTION: Mentions the devil, demons, or witchcraft ONLY to reject, fight, expose, pray against, or rebuke them (e.g., "The devil my opp, can't pay me to stop") -> put ONLY in darkEnergy.rebukes (ZERO PENALTY; slight positive boost; NEVER label as Dark Energy).
 - CASUAL_IDIOM: Everyday figures of speech with zero occult weight ("speak of the devil", "hell yeah", "beat the hell out of", "work like a demon" purely about sports/hustle) -> omit from receipts, 0 dark penalty.
 
 4. SCORING IMPACT RULES (TOP PRIORITY):
 - 1-2 mild/passing DARK_ALIGNMENT lines: Heavy deduction; cap score at 35/100 max (severity: "low").
-- Explicit, repeated, or severe DARK_ALIGNMENT (satanic praise, rituals, witchcraft, curses, soul-selling, demonic invocation): Massive deduction; cap score at 15/100 max (severity: "high"), and push toward 1-10 for overtly satanic/ritualistic tracks (severity: "extreme").
+- Explicit, repeated, or severe DARK_ALIGNMENT (satanic praise, rituals, witchcraft, curses, soul-selling, demonic invocation, explicit repeated blasphemy): Massive deduction; cap score at 15/100 max (severity: "high"), and push toward 1-10 for overtly satanic/ritualistic tracks (severity: "extreme").
 - Only REBUKE_OR_PROTECTION lines found: 0 dark penalty + slight protective boost (detected: false, severity: "none").
 - Non-cursed aggressive shock-hype rap (no dark spiritual alignment, curses, sadism, or active suicide) belongs in 20-34, NOT 1-15. Heartbreak/sadness belongs in 36-54.
 - Quote 2-3 representative uncensored lines in "lines" for overall vibe.
 
 Reply with JSON only:
-{"message":"2-3 sentences","score":0,"dimensions":{"malice":0,"toxicity":0,"uplift":0,"wave":0,"aftermath":50},"flags":{"cursed":false,"suicidal":false,"sadistic":false,"hype":false},"darkEnergy":{"detected":false,"severity":"none","summary":"Plain-English verdict on the song's dark/occult presence.","receipts":[{"lyric":"Exact verbatim line","category":"Witchcraft / Hex | Ritual / Soul Pact | Demonic Entity | Satanic / 666 | Possession / Underworld | Blasphemy | Coded Occult","intent":"DARK_ALIGNMENT","reason":"One blunt plain-English sentence explaining what this line is doing spiritually."}],"rebukes":[{"lyric":"Exact verbatim line that rejects darkness","reason":"Rebukes negative energy — no score penalty applied."}]},"label":"3-5 words","lines":[{"line":"","side":"up or down","why":"15-35 words"}],"up":["Lead: sentence"],"down":["Lead: sentence"],"after":"1-2 sentences","often":"1 sentence","advice":"1-2 sentences","weight":0,"lift":0,"strain":0,"themes":["1-3 valid themes"],"dark":"none, mentions, refuses, plays or calls"}`;
+{"message":"2-3 sentences","score":0,"dimensions":{"malice":0,"toxicity":0,"uplift":0,"wave":0,"aftermath":50},"flags":{"cursed":false,"suicidal":false,"sadistic":false,"hype":false},"darkEnergy":{"detected":false,"severity":"none","summary":"Plain-English verdict on the song's dark/occult presence.","receipts":[{"lyric":"Exact verbatim line","category":"Witchcraft / Hex | Ritual / Soul Pact | Demonic Entity | Satanic / 666 | Possession / Underworld | Blasphemy | Coded Occult","intent":"DARK_ALIGNMENT","reason":"One blunt plain-English sentence explaining what this line is doing spiritually."}],"rebukes":[{"lyric":"Exact verbatim line that rejects darkness","reason":"Rebukes negative energy — no score penalty applied."}]},"label":"3-5 words","lines":[{"line":"","side":"up or down","why":"15-35 words"}],"up":["Lead: sentence"],"down":["Lead: sentence"],"after":"1-2 sentences","often":"1 sentence","advice":"1-2 sentences","weight":0,"lift":0,"strain":0,"themes":["1-3 valid themes"],"dark":"none, touch, plays or calls"}`;
 
 async function readWithGemini(title, artist, lyricsText, refScore) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -247,6 +248,7 @@ async function readWithGemini(title, artist, lyricsText, refScore) {
       const summary = cleanText(raw.message, 600);
       if (rawScore === null || summary.length < 30) continue;
       const darkEnergy = ENGINE.verifyAndMergeDarkEnergy(raw.darkEnergy, lyricsText, title);
+      const hasDarkReceipts = Boolean(darkEnergy?.detected && darkEnergy.receipts.length > 0);
       const dims = raw.dimensions ? {
         malice: range(raw.dimensions.malice, 0, 100) ?? 0,
         toxicity: range(raw.dimensions.toxicity, 0, 100) ?? 0,
@@ -263,6 +265,18 @@ async function readWithGemini(title, artist, lyricsText, refScore) {
       const auraScore = dims
         ? ENGINE.calibrateScore({ rawScore, ...dims, flags, darkEnergy })
         : ENGINE.calibrateScore({ rawScore, darkEnergy });
+      // Coherence guardrail if model praised a track while verified dark alignment capped the score
+      if (hasDarkReceipts && rawScore >= 45 && auraScore <= 35 && rawScore - auraScore >= 20) {
+        const coherent = ENGINE.readOnDevice({ title, artist }, { text: lyricsText, instrumental: false }, { score: auraScore });
+        return ENGINE.completeReading({
+          ...coherent,
+          auraScore,
+          ...(dims ? { dimensions: dims, flags } : {}),
+          darkEnergy,
+          engine: 'ACEWAVE AI, line by line',
+          confidence: 'solid'
+        }, { title, artist });
+      }
       const themes = (Array.isArray(raw.themes) ? raw.themes : []).filter((t) => VALID_THEMES.has(t)).slice(0, 3);
       const lines = (Array.isArray(raw.lines) ? raw.lines : [])
         .map((l) => ({ line: cleanText(l?.line, 200), impact: /up/i.test(l?.side) ? 'high' : 'low', why: cleanText(l?.why, 320) }))
