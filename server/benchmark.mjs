@@ -50,7 +50,7 @@ sandbox.top = sandbox;
 // Expose internal scoring functions and skip DOM start() inside Node
 const attachCode = mainScript.replace(
   /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-  'window.__TEST__ = { keepReading, mapTranslatedDarkEnergy, coverSources, coverFields, displayArt, fromDeezer, fromItunes, artAt, findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkAboutFromReceipts, darkEnergyCard, readOnDevice, readCurated, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
+  'window.__TEST__ = { coverage, coverageNotice, preScan, darkAuditInput, parseVerdicts, verifierPrompt, darkCap, saidPart, keepReading, mapTranslatedDarkEnergy, coverSources, coverFields, displayArt, fromDeezer, fromItunes, artAt, findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkAboutFromReceipts, darkEnergyCard, readOnDevice, readCurated, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
 );
 
 vm.createContext(sandbox);
@@ -282,7 +282,7 @@ check('Covers multiple taxonomy categories with severity=extreme', de12.severity
 const de12Reading = T.readOnDevice({ title: 'Midnight Ritual', artist: 'Test Artist' }, { text: twelveDarkLyrics, instrumental: false });
 check('Overtly satanic/ritualistic track pushed into 1-10 (<= 10)', de12Reading.auraScore <= 10, `score=${de12Reading.auraScore}`);
 
-// 6B: 1-2 mild/passing DARK_ALIGNMENT lines inside an otherwise upbeat song -> capped <= 35
+// 6B: Direct demonic invitations require a high severity cap
 const mildDarkLyrics = [
   'I wake up smiling every single day',
   'Sunshine and gratitude fill my heart with joy',
@@ -293,7 +293,7 @@ const mildDarkLyrics = [
   'Then we laugh and chase our dreams together'
 ].join('\n');
 const mildReading = T.readOnDevice({ title: 'Midnight Groove', artist: 'Pop Test' }, { text: mildDarkLyrics, instrumental: false });
-check('1 passing DARK_ALIGNMENT line capped <= 35/100 despite upbeat lyrics', mildReading.darkEnergy?.detected === true && mildReading.darkEnergy.severity === 'low' && mildReading.auraScore <= 35, `score=${mildReading.auraScore}, sev=${mildReading.darkEnergy?.severity}`);
+check('Direct demonic invitation capped <= 15/100 despite upbeat lyrics', mildReading.darkEnergy?.detected === true && mildReading.darkEnergy.severity === 'high' && mildReading.auraScore <= 15, `score=${mildReading.auraScore}, sev=${mildReading.darkEnergy?.severity}`);
 
 // 6C: REBUKE_OR_PROTECTION -> ZERO penalty, detected=false, rebukes populated, slight positive boost
 const rebukeLyrics = [
@@ -349,15 +349,15 @@ if (sbLyrics.text) {
   const sbReading = T.completeReading(T.readOnDevice({ title: 'Sweet Blasphemy', artist: 'Black Veil Brides' }, sbLyrics), { title: 'Sweet Blasphemy', artist: 'Black Veil Brides' });
   const sbDe = sbReading.darkEnergy;
   const sbCard = T.darkEnergyCard(sbReading);
-  check('Sweet Blasphemy detects Blasphemy with exact verbatim receipts (3 unique lines, 7 mentions, ×5 chorus)', sbDe?.detected === true && sbDe.receipts.length === 3 && mentions(sbDe) === 7 && sbCard.includes('×5') && sbDe.receipts.every((r) => r.category === 'Blasphemy'), `count=${sbDe?.receipts?.length}, sev=${sbDe?.severity}`);
-  check('Sweet Blasphemy quotes "This is our sweet blasphemy", "Silence the crooked holy", and "We are the only glory"',
+  check('Sweet Blasphemy detects Blasphemy with exact verbatim receipts (2 unique lines, 6 mentions, ×5 chorus)', sbDe?.detected === true && sbDe.receipts.length === 2 && mentions(sbDe) === 6 && sbCard.includes('×5') && sbDe.receipts.every((r) => r.category === 'Blasphemy'), `count=${sbDe?.receipts?.length}, sev=${sbDe?.severity}`);
+  check('Sweet Blasphemy quotes "This is our sweet blasphemy", "Silence the crooked holy", and excludes "We are the only glory"',
     sbDe.receipts.some((r) => /this is our sweet blasphemy/i.test(r.lyric))
     && sbDe.receipts.some((r) => /silence the crooked holy/i.test(r.lyric))
-    && sbDe.receipts.some((r) => /we are the only glory/i.test(r.lyric)));
+    && !sbDe.receipts.some((r) => /we are the only glory/i.test(r.lyric)));
   check('Sweet Blasphemy severity=high and score capped <= 15/100', sbDe.severity === 'high' && sbReading.auraScore <= 15, `score=${sbReading.auraScore}, sev=${sbDe.severity}`);
   check('Sweet Blasphemy NEVER falsely claims devil, demons, or dark magic anywhere',
     !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${sbReading.verdictLabel} ${sbReading.summary} ${sbDe.summary} ${(sbReading.negativeParts || []).join(' ')} ${sbCard}`));
-  check('Sweet Blasphemy UI card renders exact receipt count and verbatim quotes', sbCard.includes(`3 unique dark lines · ${mentions(sbDe)} total mentions`) && sbCard.includes('This is our sweet blasphemy') && sbCard.includes('Silence the crooked holy'));
+  check('Sweet Blasphemy UI card renders exact receipt count and verbatim quotes', sbCard.includes(`2 unique dark lines · ${mentions(sbDe)} total mentions`) && sbCard.includes('This is our sweet blasphemy') && sbCard.includes('Silence the crooked holy'));
 }
 
 // 7B: Ironclad invariant — legacy/malformed API payload with themes:["dark"] & dark:"plays" but NO verified receipts MUST NEVER show a dark warning!
@@ -385,15 +385,18 @@ if (burnCurated) {
 }
 
 // 7E: server/worker.js parity + rogue LLM reconciliation test
+const engineSource = fs.readFileSync(path.join(rootDir, 'server/darkEnergyScanner.js'), 'utf8').replace('export function createDarkEngine','function createDarkEngine');
+check('Embedded scanner matches Worker module', html.includes(engineSource.replace(/^(?=.)/gm, '  ')));
 const workerSrc = fs.readFileSync(path.join(rootDir, 'server/worker.js'), 'utf8')
+  .replace("import { createDarkEngine } from './darkEnergyScanner.js';", () => engineSource)
   .replace(/import SCORES from '\.\/scores\.json';/, 'const SCORES = {};')
-  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { EDITION, readSong, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, normalizeDarkEnergy, calibrateScore };');
+  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { PROMPT, preScan, darkAuditInput, parseVerdicts, darkCap, EDITION, readSong, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, normalizeDarkEnergy, calibrateScore };');
 const workerCtx = { console, Math, Date, JSON, RegExp, Map, Set, Array, Object, Number, String, Boolean, URL, URLSearchParams, Response };
 workerCtx.globalThis = workerCtx;
 vm.createContext(workerCtx);
 vm.runInContext(workerSrc, workerCtx);
 const W = workerCtx.__WORKER__;
-check('server/worker.js EDITION bumped to v8', W.EDITION === 'v8', `edition=${W.EDITION}`);
+check('server/worker.js EDITION bumped to v9', W.EDITION === 'v9', `edition=${W.EDITION}`);
 if (sbLyrics.text) {
   // Simulate the exact broken v3 LLM response (score 77, praising blasphemy, empty darkEnergy) against real Sweet Blasphemy lyrics
   const wReconciled = W.shape({
@@ -413,9 +416,9 @@ if (sbLyrics.text) {
     themes: ['freedom', 'confidence', 'dark'],
     dark: 'plays'
   }, sbLyrics.text, { title: 'Sweet Blasphemy' });
-  check('worker.js shape() counts all 7 Sweet Blasphemy mentions even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length === 3 && mentions(wReconciled.darkEnergy) >= 7, `count=${wReconciled.darkEnergy?.receipts?.length}`);
+  check('worker.js shape() counts all 6 Sweet Blasphemy mentions even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length === 2 && mentions(wReconciled.darkEnergy) === 6, `count=${wReconciled.darkEnergy?.receipts?.length}`);
   check('worker.js shape() caps reconciled Sweet Blasphemy score <= 15 and reconciles summary/meters',
-    wReconciled.auraScore <= 15 && wReconciled.deSchema === 4 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
+    wReconciled.auraScore <= 15 && wReconciled.deSchema === 5 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
     `score=${wReconciled.auraScore}, meters=${JSON.stringify(wReconciled.meters)}`);
   check('worker.js shape() never says devil/demons/dark magic for Sweet Blasphemy',
     !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${wReconciled.verdictLabel} ${wReconciled.summary} ${wReconciled.darkEnergy.summary} ${wReconciled.darkAbout || ''}`));
@@ -452,9 +455,9 @@ const wCanon = W.normalizeDarkEnergy({
 }, 'Mixed');
 check('normalizeDarkEnergy canonicalizes verbose AI category pills and summary cleanly',
   wCanon.receipts[0].category === 'Blasphemy'
-  && wCanon.receipts[1].category === 'Witchcraft / Hex'
+  && wCanon.receipts[1].category === 'Witchcraft / Spells'
   && wCanon.receipts[2].category === 'Satanic / 666'
-  && wCanon.summary.includes('(Blasphemy, Witchcraft / Hex, Satanic / 666)')
+  && wCanon.summary.includes('(Blasphemy, Witchcraft / Spells, Satanic / 666)')
   && !/Anti-Sacred Mockery|\(Dark Energy|,\s*Dark Energy\)/i.test(wCanon.summary),
   `cats=${wCanon.receipts.map((r) => r.category).join('|')} summary=${wCanon.summary}`);
 
@@ -550,13 +553,13 @@ const legacyItems = [
 ];
 const legacyCard = T.darkEnergyCard({ darkEnergy: { detected: true, severity: 'high', receipts: legacyItems } });
 check('Legacy cards group before numbering and sum existing counts without changing source data',
-  legacyCard.includes('3 unique dark lines · 7 total mentions') &&
-  (legacyCard.match(/class="de-receipt"/g) || []).length === 3 &&
+  legacyCard.includes('2 unique dark lines · 6 total mentions') &&
+  (legacyCard.match(/class="de-receipt"/g) || []).length === 2 &&
   (legacyCard.match(/×5/g) || []).length === 1 && !legacyCard.includes('×1') &&
-  legacyCard.includes('#3') && !legacyCard.includes('#4') && !legacyItems[0].count);
+  legacyCard.includes('#2') && !legacyCard.includes('#3') && !legacyItems[0].count);
 check('Legacy reasons are distinct and exclude stock blasphemy prose',
   !legacyCard.includes('Explicitly embraces') &&
-  new Set([...legacyCard.matchAll(/class="de-reason">([^<]+)/g)].map(m => m[1])).size === 3);
+  new Set([...legacyCard.matchAll(/class="de-reason">([^<]+)/g)].map(m => m[1])).size === 2);
 const sourceHook = Array(5).fill(legacyItems[0].lyric).join('\n');
 for (const [name, engine] of [['client', T], ['worker', W]]) {
   const verified = engine.verifyAndMergeDarkEnergy({
@@ -573,7 +576,7 @@ for (const [name, engine] of [['client', T], ['worker', W]]) {
 
 // A fresh read must bypass both KV and the isolate cache, then replace the cached reading.
 workerCtx.sheetFixture = sourceHook;
-vm.runInContext('findLyrics = async () => globalThis.sheetFixture;', workerCtx);
+vm.runInContext('findLyrics = async () => ({text:globalThis.sheetFixture, lyricsStatus:globalThis.sheetFixture ? "full" : "missing"});', workerCtx);
 let calls = 0;
 const kv = new Map();
 const mockEnv = {
@@ -593,9 +596,82 @@ await testRead(false, mockEnv);
 await testRead(false, { AI: mockEnv.AI });
 const refreshed = await testRead(true, mockEnv);
 await testRead(false, mockEnv);
-check('Worker v8 refresh bypasses cached scans, then shares the updated result',
-  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v8:') &&
-  refreshed.deSchema === 4 && refreshed.darkEnergy?.receipts[0]?.count === 5);
+check('Worker v9 refresh bypasses cached scans, then shares the updated result',
+  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v9:') &&
+  refreshed.deSchema === 5 && refreshed.darkEnergy?.receipts[0]?.count === 5);
+
+// Exercise the deployed request construction, parser, scoring and renderer.
+// The model stub intentionally misses evidence, fabricates a count and
+// tries to promote non-spiritual lines. No live AI key is required.
+console.log('\n=== 9. Hybrid scanner acceptance tests ===');
+const taunt = 'Where is your fucking god?';
+const spellBars = ['You got me bewitched', 'under your spell'];
+const selfWorth = 'We are the only glory';
+const prayerBars = ['Hail Mary, forgive me', 'Blood for blood', "Red for the drink that's mixed with suicide"];
+const protective = "The devil my opp, can't pay me to stop";
+const wrong = 'The group looks to each other for self-worth.';
+const unverified = "Full lyrics couldn't be verified for this track — Dark Energy scan may be incomplete.";
+const hybridCases = [
+  ['Unanswered', [taunt], (de, r) => de.detected && ['high','extreme'].includes(de.severity) &&
+    de.receipts.some(v => v.lyric === taunt && v.category === 'Blasphemy') && r.auraScore <= 15 &&
+    r.lyricExamples.some(q => q.line === taunt)],
+  ['Bewitched', spellBars, (de, r) => de.detected && de.severity === 'medium' && r.auraScore <= 35 &&
+    spellBars.every(lyric => de.receipts.some(v => v.lyric === lyric && v.category === 'Witchcraft / Spells'))],
+  ['Sweet Blasphemy', [...Array(5).fill(legacyItems[0].lyric), selfWorth], (de, r) =>
+    de.detected && de.receipts.length === 1 && de.receipts[0].category === 'Blasphemy' &&
+    de.receipts[0].count === 5 && de.receipts[0].lyric === legacyItems[0].lyric &&
+    !T.darkEnergyCard(r).includes(selfWorth) && T.darkEnergyCard(r).includes('×5') && r.auraScore <= 15],
+  ['King For A Day', prayerBars, de => !de.detected && de.severity === 'none' && !de.receipts.length],
+  ['Praise God', [protective], de => !de.detected && !de.receipts.length && de.rebukes.some(r => r.lyric === protective)
+    && T.calibrateScore({rawScore:75, darkEnergy:de}) >= T.calibrateScore({rawScore:75})],
+  ['Missing lyrics', [], (de, r) => r.lyricsStatus === 'missing' && !de.detected && T.saidPart(r).includes(unverified)]
+];
+for (const [title, bars, verify] of hybridCases) {
+  const words = bars.join('\n');
+  workerCtx.sheetFixture = words;
+  let payloadOK = false;
+  const ai = { run: async (_, {messages}) => {
+    const prompt = messages[0].content;
+    const scan = T.preScan(words, title);
+    payloadOK = prompt.includes(T.verifierPrompt.replace(/^  /gm, '')) && prompt.includes('NOT_DARK_ENERGY')
+      && (!words || messages[1].content.includes(T.darkAuditInput(scan)));
+    const verdicts = scan.preScanCandidates.map(c => ({id:c.id, count:99,
+      intent: c.lyric === protective ? 'REBUKE_OR_PROTECTION' : 'NOT_DARK_ENERGY',
+      reason: c.lyric === protective ? 'The speaker rejects the devil as an opponent.' : wrong }));
+    const sweep = [selfWorth, ...prayerBars, 'I worship Satan'].map(lyric =>
+      ({lyric, intent:'DARK_ALIGNMENT', category:'Blasphemy', reason:wrong}));
+    return { known:true, score:92, message:'This song brings a group of people together to discuss their emotions.',
+      lines: [{line:taunt,side:'down',why:'This is a profane taunt aimed at God.'}],
+      darkEnergy:{verdicts, sweep, receipts:[{lyric:legacyItems[0].lyric,count:99,reason:wrong}]} };
+  } };
+  const response = await W.readSong({json:async()=>({ title, artist:'Test',fresh:true })}, {AI:ai}, {waitUntil:noop}, {});
+  const out = await response.json();
+  const displayed = T.completeReading(out, {title,artist:'Test'});
+  const local = T.scanDarkEnergy(words, title);
+  const ok = payloadOK && response.status === 200 && verify(out.darkEnergy, out) && verify(displayed.darkEnergy, displayed)
+    && JSON.stringify(local.receipts.map(v=>[v.lyric,v.count])) === JSON.stringify(out.darkEnergy.receipts.map(v=>[v.lyric,v.count]));
+  check('HYBRID ' + title, ok, 'status=' + out.lyricsStatus + ', severity=' + out.darkEnergy?.severity + ', unique=' + out.darkEnergy?.receipts.length + ', mentions=' + mentions(out.darkEnergy));
+}
+const longSheet = 'A neutral verse\n'.repeat(900) + 'Before\nUnder your spell!\nAfter\n“UNDER  YOUR SPELL”';
+const longScan = T.preScan(longSheet,'Bewitched');
+const longCandidate = longScan.preScanCandidates.find(v => v.source === 'lyrics');
+check('Full sheet past 12k, title isolated, both contexts and exact counts', longCandidate.exactCount === 2
+  && longCandidate.contexts.length === 2 && longCandidate.contexts[0].previous === 'Before' && longCandidate.contexts[0].next === 'After'
+  && longScan.preScanCandidates[0].source === 'title' && longScan.preScanCandidates[0].exactCount === 0 &&
+  JSON.parse(T.darkAuditInput(longScan)).lyrics === longSheet && !T.scanDarkEnergy('', 'Bewitched').detected);
+check('Low spell severity has a 55 ceiling', T.calibrateScore({rawScore:100, uplift:99, darkEnergy:T.scanDarkEnergy(spellBars[0])}) === 55);
+check('Partial notice and verified-sheet visibility', T.coverageNotice({lyricsStatus:'partial'}).includes(unverified) &&
+  !T.coverageNotice({lyricsStatus:'full'}) && T.coverage(longSheet, false) === 'partial');
+const codedBar = 'My soul was the price';
+const note = {lyric:codedBar, intent:'DARK_ALIGNMENT', category:'Ritual / Soul Pact', reason:'Exchanging a soul for power makes this a spiritual pact.'};
+const codedReview = T.verifyAndMergeDarkEnergy({sweep:[note]},codedBar);
+check('Coded sweep only admits source-backed explanations', codedReview.detected && codedReview.receipts[0].lyric === codedBar &&
+  !T.verifyAndMergeDarkEnergy({sweep:[note]},'I feel afraid').detected &&
+  !T.verifyAndMergeDarkEnergy({sweep:[{...note,reason:wrong}]},codedBar).detected);
+const dismissals = T.preScan('Hail Satan\nThe devil my opp\nBlood ritual');
+const verdicts = dismissals.preScanCandidates.map(({id}) => ({id,intent:'CASUAL_IDIOM',reason:'An ordinary idiom.'}));
+check('Omissions and ungrounded dismissals cannot erase direct evidence', T.parseVerdicts({verdicts},dismissals).size === 3 &&
+  T.verifyAndMergeDarkEnergy({verdicts},dismissals.lyrics).receipts.length === 2);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
