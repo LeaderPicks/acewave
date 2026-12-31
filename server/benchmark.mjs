@@ -396,7 +396,7 @@ workerCtx.globalThis = workerCtx;
 vm.createContext(workerCtx);
 vm.runInContext(workerSrc, workerCtx);
 const W = workerCtx.__WORKER__;
-check('server/worker.js EDITION bumped to v9', W.EDITION === 'v9', `edition=${W.EDITION}`);
+check('server/worker.js EDITION bumped to v10', W.EDITION === 'v10', `edition=${W.EDITION}`);
 if (sbLyrics.text) {
   // Simulate the exact broken v3 LLM response (score 77, praising blasphemy, empty darkEnergy) against real Sweet Blasphemy lyrics
   const wReconciled = W.shape({
@@ -418,7 +418,7 @@ if (sbLyrics.text) {
   }, sbLyrics.text, { title: 'Sweet Blasphemy' });
   check('worker.js shape() counts all 6 Sweet Blasphemy mentions even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length === 2 && mentions(wReconciled.darkEnergy) === 6, `count=${wReconciled.darkEnergy?.receipts?.length}`);
   check('worker.js shape() caps reconciled Sweet Blasphemy score <= 15 and reconciles summary/meters',
-    wReconciled.auraScore <= 15 && wReconciled.deSchema === 5 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
+    wReconciled.auraScore <= 15 && wReconciled.deSchema === 6 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
     `score=${wReconciled.auraScore}, meters=${JSON.stringify(wReconciled.meters)}`);
   check('worker.js shape() never says devil/demons/dark magic for Sweet Blasphemy',
     !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${wReconciled.verdictLabel} ${wReconciled.summary} ${wReconciled.darkEnergy.summary} ${wReconciled.darkAbout || ''}`));
@@ -468,7 +468,7 @@ const ordinary = [
   'I want to die', 'I am afraid of my own thoughts', 'I drown my pain in pills',
   'I fight my inner demons', 'My demons are depression and fear', 'Hell yeah',
   'Speak of the devil', "The devil my opp, can't pay me to stop",
-  'Sometimes I go dancing with the devil after midnight', 'Its number is six hundred and sixty-six',
+  'Its number is six hundred and sixty-six',
   'I would never worship Satan', "I don't hate God", 'They say I sold my soul to the devil',
   'I pray for those who hate God', 'I will not make a pact with the devil',
   'Do you worship Satan?', 'Forgive me for the times I cursed God', 'I have no pact with Satan',
@@ -596,9 +596,9 @@ await testRead(false, mockEnv);
 await testRead(false, { AI: mockEnv.AI });
 const refreshed = await testRead(true, mockEnv);
 await testRead(false, mockEnv);
-check('Worker v9 refresh bypasses cached scans, then shares the updated result',
-  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v9:') &&
-  refreshed.deSchema === 5 && refreshed.darkEnergy?.receipts[0]?.count === 5);
+check('Worker v10 refresh bypasses cached scans, then shares the updated result',
+  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v10:') &&
+  refreshed.deSchema === 6 && refreshed.darkEnergy?.receipts[0]?.count === 5);
 
 // Exercise the deployed request construction, parser, scoring and renderer.
 // The model stub intentionally misses evidence, fabricates a count and
