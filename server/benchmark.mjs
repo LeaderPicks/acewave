@@ -274,8 +274,9 @@ const twelveDarkLyrics = [
   'Just another sunny afternoon in the city',
   'Everybody dancing under clear blue skies'
 ].join('\n');
+const mentions = de => de.receipts.reduce((total, r) => total + r.count, 0);
 const de12 = T.scanDarkEnergy(twelveDarkLyrics, 'Midnight Ritual');
-check('Extracts ALL 12 verbatim dark lines (including repeated dark hook, NEVER capped at 3)', de12.detected === true && de12.receipts.length === 12, `count=${de12.receipts.length}, sev=${de12.severity}`);
+check('Extracts ALL 12 verbatim dark lines (including repeated dark hook, NEVER capped at 3)', de12.detected === true && de12.receipts.length === 11 && mentions(de12) === 12, `count=${de12.receipts.length}, sev=${de12.severity}`);
 check('Never returns neutral non-dark lines as receipts (No Full Lyrics rule)', !de12.receipts.some((r) => /morning sun|avenue|sunny afternoon|blue skies/i.test(r.lyric)));
 check('Covers multiple taxonomy categories with severity=extreme', de12.severity === 'extreme' && new Set(de12.receipts.map((r) => r.category)).size >= 5, `cats=${[...new Set(de12.receipts.map((r) => r.category))].join(', ')}`);
 const de12Reading = T.readOnDevice({ title: 'Midnight Ritual', artist: 'Test Artist' }, { text: twelveDarkLyrics, instrumental: false });
@@ -331,11 +332,11 @@ const merged = T.verifyAndMergeDarkEnergy({
   ],
   rebukes: []
 }, twelveDarkLyrics, 'Midnight Ritual');
-check('verifyAndMergeDarkEnergy drops hallucinated lines and backfills all 12 real receipts', merged.receipts.length === 12 && !merged.receipts.some((r) => /hallucinated/i.test(r.lyric)), `count=${merged.receipts.length}, sev=${merged.severity}`);
+check('verifyAndMergeDarkEnergy drops hallucinated lines and backfills all 12 real receipts', merged.receipts.length === 11 && mentions(merged) === 12 && !merged.receipts.some((r) => /hallucinated/i.test(r.lyric)), `count=${merged.receipts.length}, sev=${merged.severity}`);
 
 // 6F: UI renderer tests (darkEnergyCard)
 const deCardHtml = T.darkEnergyCard(de12Reading);
-check('UI renders "12 Dark Energy Receipts Found" + "Show all 12 receipts" expand button (>10)', deCardHtml.includes('12 Dark Energy Receipts Found') && deCardHtml.includes('Show all 12 receipts') && deCardHtml.includes('Extreme Severity'));
+check('UI renders "11 unique dark lines · 12 total mentions" + "Show all 11 receipts" expand button (>10)', deCardHtml.includes('11 unique dark lines · 12 total mentions') && deCardHtml.includes('Show all 11 receipts') && deCardHtml.includes('Extreme Severity'));
 const rebukeCardHtml = T.darkEnergyCard(rebukeReading);
 check('UI renders reassuring rebuke notice + expandable rebuked lines view', rebukeCardHtml.includes('Mentions darkness, but rebukes it — no penalty') && rebukeCardHtml.includes('<details') && rebukeCardHtml.includes('The devil my opp'));
 
@@ -348,7 +349,7 @@ if (sbLyrics.text) {
   const sbReading = T.completeReading(T.readOnDevice({ title: 'Sweet Blasphemy', artist: 'Black Veil Brides' }, sbLyrics), { title: 'Sweet Blasphemy', artist: 'Black Veil Brides' });
   const sbDe = sbReading.darkEnergy;
   const sbCard = T.darkEnergyCard(sbReading);
-  check('Sweet Blasphemy detects Blasphemy with exact verbatim receipts (>= 7 lines incl. repeated chorus)', sbDe?.detected === true && sbDe.receipts.length >= 7 && sbDe.receipts.every((r) => r.category === 'Blasphemy'), `count=${sbDe?.receipts?.length}, sev=${sbDe?.severity}`);
+  check('Sweet Blasphemy detects Blasphemy with exact verbatim receipts (3 unique lines, 7 mentions, ×5 chorus)', sbDe?.detected === true && sbDe.receipts.length === 3 && mentions(sbDe) === 7 && sbCard.includes('×5') && sbDe.receipts.every((r) => r.category === 'Blasphemy'), `count=${sbDe?.receipts?.length}, sev=${sbDe?.severity}`);
   check('Sweet Blasphemy quotes "This is our sweet blasphemy", "Silence the crooked holy", and "We are the only glory"',
     sbDe.receipts.some((r) => /this is our sweet blasphemy/i.test(r.lyric))
     && sbDe.receipts.some((r) => /silence the crooked holy/i.test(r.lyric))
@@ -356,7 +357,7 @@ if (sbLyrics.text) {
   check('Sweet Blasphemy severity=high and score capped <= 15/100', sbDe.severity === 'high' && sbReading.auraScore <= 15, `score=${sbReading.auraScore}, sev=${sbDe.severity}`);
   check('Sweet Blasphemy NEVER falsely claims devil, demons, or dark magic anywhere',
     !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${sbReading.verdictLabel} ${sbReading.summary} ${sbDe.summary} ${(sbReading.negativeParts || []).join(' ')} ${sbCard}`));
-  check('Sweet Blasphemy UI card renders exact receipt count and verbatim quotes', sbCard.includes(`${sbDe.receipts.length} Dark Energy Receipts Found`) && sbCard.includes('This is our sweet blasphemy') && sbCard.includes('Silence the crooked holy'));
+  check('Sweet Blasphemy UI card renders exact receipt count and verbatim quotes', sbCard.includes(`3 unique dark lines · ${mentions(sbDe)} total mentions`) && sbCard.includes('This is our sweet blasphemy') && sbCard.includes('Silence the crooked holy'));
 }
 
 // 7B: Ironclad invariant — legacy/malformed API payload with themes:["dark"] & dark:"plays" but NO verified receipts MUST NEVER show a dark warning!
@@ -386,13 +387,13 @@ if (burnCurated) {
 // 7E: server/worker.js parity + rogue LLM reconciliation test
 const workerSrc = fs.readFileSync(path.join(rootDir, 'server/worker.js'), 'utf8')
   .replace(/import SCORES from '\.\/scores\.json';/, 'const SCORES = {};')
-  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { EDITION, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, normalizeDarkEnergy, calibrateScore };');
+  .replace(/export default \{[\s\S]*$/, 'globalThis.__WORKER__ = { EDITION, readSong, shape, scanDarkEnergy, verifyAndMergeDarkEnergy, normalizeDarkEnergy, calibrateScore };');
 const workerCtx = { console, Math, Date, JSON, RegExp, Map, Set, Array, Object, Number, String, Boolean, URL, URLSearchParams, Response };
 workerCtx.globalThis = workerCtx;
 vm.createContext(workerCtx);
 vm.runInContext(workerSrc, workerCtx);
 const W = workerCtx.__WORKER__;
-check('server/worker.js EDITION bumped to v6', W.EDITION === 'v6', `edition=${W.EDITION}`);
+check('server/worker.js EDITION bumped to v7', W.EDITION === 'v7', `edition=${W.EDITION}`);
 if (sbLyrics.text) {
   // Simulate the exact broken v3 LLM response (score 77, praising blasphemy, empty darkEnergy) against real Sweet Blasphemy lyrics
   const wReconciled = W.shape({
@@ -412,9 +413,9 @@ if (sbLyrics.text) {
     themes: ['freedom', 'confidence', 'dark'],
     dark: 'plays'
   }, sbLyrics.text, { title: 'Sweet Blasphemy' });
-  check('worker.js shape() catches all 7 Sweet Blasphemy receipts even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length >= 7, `count=${wReconciled.darkEnergy?.receipts?.length}`);
+  check('worker.js shape() counts all 7 Sweet Blasphemy mentions even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length === 3 && mentions(wReconciled.darkEnergy) >= 7, `count=${wReconciled.darkEnergy?.receipts?.length}`);
   check('worker.js shape() caps reconciled Sweet Blasphemy score <= 15 and reconciles summary/meters',
-    wReconciled.auraScore <= 15 && wReconciled.deSchema === 2 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
+    wReconciled.auraScore <= 15 && wReconciled.deSchema === 3 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
     `score=${wReconciled.auraScore}, meters=${JSON.stringify(wReconciled.meters)}`);
   check('worker.js shape() never says devil/demons/dark magic for Sweet Blasphemy',
     !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${wReconciled.verdictLabel} ${wReconciled.summary} ${wReconciled.darkEnergy.summary} ${wReconciled.darkAbout || ''}`));
@@ -456,6 +457,63 @@ check('normalizeDarkEnergy canonicalizes verbose AI category pills and summary c
   && wCanon.summary.includes('(Blasphemy, Witchcraft / Hex, Satanic / 666)')
   && !/Anti-Sacred Mockery|\(Dark Energy|,\s*Dark Energy\)/i.test(wCanon.summary),
   `cats=${wCanon.receipts.map((r) => r.category).join('|')} summary=${wCanon.summary}`);
+
+// Legacy cards and new grouped payloads can coexist in restored libraries.
+const legacyItems = [
+  { lyric: 'This is our sweet blasphemy', reason: 'Explicitly embraces and celebrates blasphemy as defiance against the sacred.' },
+  { lyric: 'Silence the crooked holy', category: 'Blasphemy' },
+  { lyric: 'We are the only glory', category: 'Blasphemy' },
+  { lyric: '  “THIS   IS OUR SWEET BLASPHEMY!”  ', count: '2', category: 'Blasphemy' },
+  { lyric: "'This is our sweet blasphemy';", count: 2 }
+];
+const legacyCard = T.darkEnergyCard({ darkEnergy: { detected: true, severity: 'high', receipts: legacyItems } });
+check('Legacy cards group before numbering and sum existing counts without changing source data',
+  legacyCard.includes('3 unique dark lines · 7 total mentions') &&
+  (legacyCard.match(/class="de-receipt"/g) || []).length === 3 &&
+  (legacyCard.match(/×5/g) || []).length === 1 && !legacyCard.includes('×1') &&
+  legacyCard.includes('#3') && !legacyCard.includes('#4') && !legacyItems[0].count);
+check('Legacy reasons are distinct and exclude stock blasphemy prose',
+  !legacyCard.includes('Explicitly embraces') &&
+  new Set([...legacyCard.matchAll(/class="de-reason">([^<]+)/g)].map(m => m[1])).size === 3);
+const sourceHook = Array(5).fill(legacyItems[0].lyric).join('\n');
+for (const [name, engine] of [['client', T], ['worker', W]]) {
+  const verified = engine.verifyAndMergeDarkEnergy({
+    receipts: [{ ...legacyItems[0], count: 91 }, legacyItems[0], { lyric: 'Never in this source', count: 7 }]
+  }, sourceHook);
+  check(name + ' counts from the sheet instead of multiplying AI and scanner counts',
+    verified.receipts.length === 1 && verified.receipts[0].count === 5 && verified.severity === 'high');
+  const repeated = engine.scanDarkEnergy(Array(54).fill('Hail Satan, prince of darkness hear my call').join('\n'));
+  const ungrouped = { ...repeated, receipts: Array(54).fill({ ...repeated.receipts[0], count: 1 }) };
+  check(name + ' preserves repeats past 50 and identical severity caps',
+    repeated.receipts.length === 1 && repeated.receipts[0].count === 54 && repeated.severity === 'extreme' &&
+    engine.calibrateScore({ rawScore: 88, darkEnergy: repeated }) === engine.calibrateScore({ rawScore: 88, darkEnergy: ungrouped }));
+}
+
+// A fresh read must bypass both KV and the isolate cache, then replace the cached reading.
+workerCtx.sheetFixture = sourceHook;
+vm.runInContext('findLyrics = async () => globalThis.sheetFixture;', workerCtx);
+let calls = 0;
+const kv = new Map();
+const mockEnv = {
+  AI: { run: async () => {
+    calls++;
+    return { score: 85, message: 'The chorus brings a group of outsiders together through defiance.', darkEnergy: { receipts: [] } };
+  } },
+  READINGS: { get: async key => kv.get(key), put: async (key, data) => kv.set(key, JSON.parse(data)) }
+};
+const testRead = async (fresh, env) => {
+  const req = { json: async () => ({ title: 'Sample chorus', artist: 'Test', fresh }) };
+  const response = await W.readSong(req, env, { waitUntil: noop }, {});
+  return response.json();
+};
+await testRead(false, mockEnv);
+await testRead(false, mockEnv);
+await testRead(false, { AI: mockEnv.AI });
+const refreshed = await testRead(true, mockEnv);
+await testRead(false, mockEnv);
+check('Worker v7 refresh bypasses cached scans, then shares the updated result',
+  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v7:') &&
+  refreshed.deSchema === 3 && refreshed.darkEnergy?.receipts[0]?.count === 5);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

@@ -1113,7 +1113,8 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
 .hero-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .hero-acts .btn-light { min-height: 52px; font-size: 15.5px; }
 .hero-acts .btn:not(.btn-light) { min-height: 48px; padding: 0 12px; }
-.hero-acts .btn-light, .hero-acts .btn.wide { grid-column: 1 / -1; }
+.hero-acts [data-act="share"], .hero-acts [data-act="rescan"] { font-size: 13px; min-width: 0; white-space: normal; }
+.hero-acts .btn-light { grid-column: 1 / -1; }
 
 .match { overflow: hidden; isolation: isolate; display: grid; gap: 14px; border-radius: 32px; }
 .match-a, .match-b { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -1228,7 +1229,9 @@ textarea.field { padding: 15px 18px; border-radius: 20px; line-height: 1.5; resi
   background: rgba(239, 68, 68, .18); border: 1px solid rgba(248, 113, 113, .30); overflow-wrap: anywhere;
 }
 .de-card[data-sev="low"] .de-cat { color: #fde68a; background: rgba(245, 158, 11, .16); border-color: rgba(251, 191, 36, .30); }
-.de-idx { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.de-times { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px; color: #fff1f4;
+  background: linear-gradient(120deg, #8b213f, #552879); border: 1px solid #f789a566; font-size: 14px; font-weight: 750; }
+.de-idx { white-space: nowrap; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .de-receipt blockquote {
   margin: 9px 0 8px; padding: 2px 0 2px 11px; border-left: 2.5px solid rgba(248, 113, 113, .65);
   font-size: 15px; line-height: 1.5; font-weight: 650; letter-spacing: -.012em; color: #fff;
@@ -2979,8 +2982,8 @@ html.lite .hero-bg img { filter: none; opacity: .14; }
     queue: 'acewave_queue_v2',
     playlists: 'acewave_playlists_v3',
     links: 'acewave_direct_links_v7',
-    scores: 'acewave_canonical_scores_v6',
-    locks: 'acewave_locked_scores_v5',
+    scores: 'acewave_canonical_scores_v7',
+    locks: 'acewave_locked_scores_v7',
     history: 'acewave_history_v1',
     platform: 'acewave_platform_v1',
     player: 'acewave_player_v1',
@@ -11933,20 +11936,102 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     }
 
     // Specific, truthful plain-English reasons for anti-sacred defiance lines
-    if (matchedRule?.id === 'blasphemy-defiance') {
-      if (/silence\s+the\s+(?:crooked\s+)?holy/i.test(line)) {
-        return { intent: 'DARK_ALIGNMENT', reason: 'Calls to silence what is holy, framing sacred faith as corrupt authority to overthrow.' };
-      }
-      if (/we\s+are\s+the\s+only\s+glory/i.test(line)) {
-        return { intent: 'DARK_ALIGNMENT', reason: 'Claims human self-glory as the only glory, deliberately displacing God and the sacred.' };
-      }
-      if (/blasphem/i.test(line)) {
-        return { intent: 'DARK_ALIGNMENT', reason: 'Explicitly embraces and celebrates blasphemy as defiance against the sacred.' };
-      }
+    const insight = lineInsight(line);
+    if (insight) return { intent: 'DARK_ALIGNMENT', reason: insight };
+    return { intent: 'DARK_ALIGNMENT', reason: matchedRule?.reason || 'Carries dark spiritual or occult imagery.' };
+  }
+
+  // The display key never replaces the original quotation.
+  function receiptKey(line) {
+    return String(line || '').toLowerCase().trim()
+      .replace(/^[\s"'“”‘’]+|[\s"'“”‘’.,!?;:]+$/gu, '').replace(/\s+/gu, ' ');
+  }
+
+  function receiptCount(item) {
+    const n = Number(item?.count);
+    return Number.isSafeInteger(n) && n > 0 ? n : 1;
+  }
+
+  function totalMentions(items) {
+    return items.reduce((sum, item) => sum + receiptCount(item), 0);
+  }
+
+  // Specific readings for recognized images when the model omits a line or repeats filler.
+  function lineInsight(line) {
+    if (/\bcrossroads\b.*\b(?:deal|pact|devil)\b/i.test(line)) return 'The crossroads gives the bargain a setting where the speaker has to choose which way their life will go.';
+    if (/\bouija\b/i.test(line)) return 'The board gives the speaker a way to ask for an answer from someone beyond the living.';
+    if (/\b(?:blood|sacrifice)\b.*\baltar\b/i.test(line)) return 'Placing blood on an altar makes the act sound like an offering meant to win something in return.';
+    if (/\bspit(?:ting)? on the cross\b/i.test(line)) return 'Spitting on a symbol of faith makes the rejection a public gesture of contempt.';
+    if (/\b(?:god|lord|allah)\s+(?:curse|damn|punish|strike|destroy)\s+you\b/i.test(line)) return 'The speaker wants a higher power to punish the person they blame, turning anger into a prayer for revenge.';
+    if (/\b(?:i am|i’m|i'm) my own god\b/i.test(line)) return 'The speaker claims the final say over right and wrong, leaving no room for a higher authority.';
+    if (/\b(?:upside down|inverted) cross\b/i.test(line)) return 'Turning the cross upside down gives the speaker a visible way to challenge a familiar religious symbol.';
+    if (/\b(?:walk|follow|take)\b.*\bleft.hand path\b/i.test(line)) return 'The speaker describes stepping outside accepted beliefs as a choice they are willing to make.';
+    if (/\b(?:summon|conjure|call on)\b.*\b(?:spirits?|demons?)\b/i.test(line)) return 'Asking a presence to appear puts the speaker in the role of seeking contact.';
+    if (/\b(?:i|we) (?:cast|put|laid)\b.*\b(?:curse|spell|hex)\b/i.test(line)) return 'The speaker claims the power to change what happens to somebody else without their consent.';
+    if (/our sweet blasphemy/i.test(line)) return 'Calling it “sweet” turns an accusation into a shared source of pride. The chorus gives outsiders something to sing together.';
+    if (/silence the crooked holy/i.test(line)) return 'The singer questions who gets to speak for faith. Calling those authorities “crooked” suggests they have abused that trust.';
+    if (/we are the only glory/i.test(line)) return 'The group looks to each other for a sense of worth. “Only” shuts out the need for anyone else’s approval.';
+    if (/\b(?:sell|sold|trade|traded|sign\w*)\b.*\bsoul\b/i.test(line)) return 'The bargain puts a price on personal freedom. What the speaker wants now could cost them control of their future.';
+    if (/\b(?:hex|curse|spell)\b.*\byou\b/i.test(line)) return 'Addressing someone directly turns the spell into a threat meant to make that person feel powerless.';
+    if (/\b(?:hail|praise|worship)\s+(?:satan|lucifer)\b/i.test(line)) return 'The speaker uses the language of worship to declare allegiance to the figure they address.';
+    if (/\b(?:demons?|spirits?)\b.*\btaking over\b/i.test(line)) return 'The image of another presence taking control makes the speaker sound like a passenger in their own body.';
+    if (/\b(?:666|six six six)\b.*\b(?:forehead|skin|body)\b/i.test(line)) return 'Wearing the mark on the body makes the speaker’s allegiance visible to everyone around them.';
+    return '';
+  }
+
+  // Compare the commentary, excluding any required translation.
+  function reasonSignature(reason) {
+    return receiptKey(reason.replace(/^In English:\s*“[^”]+”\s*/i, ''))
+      .replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
+  }
+
+  function sameExplanation(words, prior) {
+    if (words.slice(0, 6).join(' ') === prior.slice(0, 6).join(' ')) return true;
+    const a = new Set(words), b = new Set(prior);
+    return [...a].filter(w => b.has(w)).length >= .8 * Math.max(a.size, b.size);
+  }
+
+  function groupReceipts(items) {
+    const groups = new Map();
+    for (const item of items) {
+      const lyric = String(item?.lyric || item?.line || '').trim();
+      const key = receiptKey(lyric);
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key, { lyric, count: 0, categories: new Set(), reasons: new Set() });
+      const group = groups.get(key);
+      group.count += receiptCount(item);
+      const category = String(item.category || '').trim();
+      if (category && !/^(?:dark energy|unknown|other|none|n\/a)$/i.test(category)) group.categories.add(category);
+      const reason = text(item.reason || item.why, 260);
+      if (!reason || sameExplanation(reasonSignature(reason), reasonSignature(lyric))) continue;
+      if (/^(?:explicitly embraces and celebrates|carries dark spiritual|this line (?:is|shows) dark energy)/i.test(reason)) continue;
+      if (!DARK_TAXONOMY.some(rule => rule.reason === reason)) group.reasons.add(reason);
     }
 
-    // 3. Verified DARK_ALIGNMENT
-    return { intent: 'DARK_ALIGNMENT', reason: matchedRule?.reason || 'Carries dark spiritual or occult imagery.' };
+    const used = [];
+    const result = [];
+    for (const { lyric, count, categories, reasons } of groups.values()) {
+      const inferred = DARK_TAXONOMY.find(rule => rule.re.test(lyric));
+      const specific = [...categories].find(cat => DARK_TAXONOMY.some(rule => rule.category === cat));
+      const category = categories.has(inferred?.category) ? inferred.category
+        : specific || inferred?.category || categories.values().next().value || 'Dark Energy';
+      const insight = lineInsight(lyric);
+      if (insight) reasons.add(insight);
+      // Favor specific detail and retain the translation when supplied.
+      const rank = reason => (/^In English/i.test(reason) ? 500 : 0)
+        + (reason === insight ? 20 : 0) + Math.min(150, reason.length);
+      const ordered = [...reasons].sort((a, b) => rank(b) - rank(a));
+      let reason = '';
+      for (const candidate of ordered) {
+        const signature = reasonSignature(candidate);
+        if (signature.length && used.some(prior => sameExplanation(signature, prior))) continue;
+        reason = candidate;
+        if (signature.length) used.push(signature);
+        break;
+      }
+      result.push({ lyric, category, intent: 'DARK_ALIGNMENT', count, reason });
+    }
+    return result;
   }
 
   function computeDarkSeverity(receipts, title = '') {
@@ -11956,23 +12041,23 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     const uniqueLines = new Set();
     const isExtremeBlasphemy = (lyric) => DARK_TAXONOMY[0].re.test(lyric) || DARK_TAXONOMY[1].re.test(lyric);
     for (const r of receipts) {
-      uniqueLines.add(plain(r.lyric));
+      uniqueLines.add(receiptKey(r.lyric));
       if (r._tier === 'extreme') {
-        extremeHits += 1;
+        extremeHits += receiptCount(r);
       } else if (r._tier === 'high') {
-        highHits += 1;
+        highHits += receiptCount(r);
       } else if (/^(?:Satanic \/ 666|Ritual \/ Soul Pact|Witchcraft \/ Hex)$/i.test(r.category)) {
-        extremeHits += 1;
+        extremeHits += receiptCount(r);
       } else if (/^Blasphemy$/i.test(r.category)) {
-        if (isExtremeBlasphemy(r.lyric || '')) extremeHits += 1;
-        else highHits += 1;
+        if (isExtremeBlasphemy(r.lyric || '')) extremeHits += receiptCount(r);
+        else highHits += receiptCount(r);
       } else if (/^(?:Demonic Entity|Possession \/ Underworld|Coded Occult)$/i.test(r.category)) {
-        highHits += 1;
+        highHits += receiptCount(r);
       }
     }
     const severeTitle = DARK_SEVERE_TITLE_RE.test(plain(title));
-    if (extremeHits >= 2 || (extremeHits >= 1 && receipts.length >= 3) || (highHits >= 6 && uniqueLines.size >= 4) || (severeTitle && receipts.length >= 1)) return 'extreme';
-    if (extremeHits >= 1 || highHits >= 2 || receipts.length >= 3 || uniqueLines.size >= 3) return 'high';
+    if (extremeHits >= 2 || (extremeHits >= 1 && totalMentions(receipts) >= 3) || (highHits >= 6 && uniqueLines.size >= 4) || (severeTitle && receipts.length >= 1)) return 'extreme';
+    if (extremeHits >= 1 || highHits >= 2 || totalMentions(receipts) >= 3 || uniqueLines.size >= 3) return 'high';
     return 'low';
   }
 
@@ -11990,7 +12075,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     const counts = new Map();
     for (const r of de.receipts) {
       const label = map[r.category] || 'dark spiritual imagery';
-      counts.set(label, (counts.get(label) || 0) + 1);
+      counts.set(label, (counts.get(label) || 0) + receiptCount(r));
     }
     return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([label]) => label).join(' and ');
   }
@@ -12008,23 +12093,23 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     const onlyWitchcraft = uniqCats.length === 1 && /^Witchcraft \/ Hex$/i.test(uniqCats[0]);
     if (onlyBlasphemy) {
       if (severity === 'extreme') {
-        return `Severe blasphemy and anti-sacred mockery appear across ${plural(receipts.length, 'verbatim line')}, heavily weighing down the song’s spiritual energy.`;
+        return `Severe blasphemy and anti-sacred mockery appear across ${plural(totalMentions(receipts), 'lyric mention')}, heavily weighing down the song’s spiritual energy.`;
       }
       if (severity === 'high') {
-        return `Explicit blasphemy and anti-sacred defiance appear across ${plural(receipts.length, 'verbatim line')}, pulling the song’s spiritual energy down regardless of its upbeat sound.`;
+        return `Explicit blasphemy and anti-sacred defiance appear across ${plural(totalMentions(receipts), 'lyric mention')}, pulling the song’s spiritual energy down regardless of its upbeat sound.`;
       }
-      return `Contains ${plural(receipts.length, 'blasphemous line')} that introduces anti-sacred spiritual weight and lowers the overall energy score.`;
+      return `Contains ${plural(totalMentions(receipts), 'blasphemous line')} that introduces anti-sacred spiritual weight and lowers the overall energy score.`;
     }
     if (onlyWitchcraft) {
-      return `Explicit curses, spells, or witchcraft imagery appear across ${plural(receipts.length, 'verbatim line')} (${cats}), weighing heavily on the song’s energy regardless of its beat.`;
+      return `Explicit curses, spells, or witchcraft imagery appear across ${plural(totalMentions(receipts), 'lyric mention')} (${cats}), weighing heavily on the song’s energy regardless of its beat.`;
     }
     if (severity === 'extreme') {
-      return `Severe dark energy detected across ${plural(receipts.length, 'verbatim line')} (${cats}), heavily anchoring the track in dark spiritual alignment.`;
+      return `Severe dark energy detected across ${plural(totalMentions(receipts), 'lyric mention')} (${cats}), heavily anchoring the track in dark spiritual alignment.`;
     }
     if (severity === 'high') {
-      return `Explicit dark spiritual energy appears across ${plural(receipts.length, 'verbatim line')} (${cats}), weighing heavily on the song’s aura regardless of its beat.`;
+      return `Explicit dark spiritual energy appears across ${plural(totalMentions(receipts), 'lyric mention')} (${cats}), weighing heavily on the song’s aura regardless of its beat.`;
     }
-    return `Contains ${plural(receipts.length, 'dark-aligned line')} (${cats}) that introduces dark spiritual weight and lowers the overall energy score.`;
+    return `Contains ${plural(totalMentions(receipts), 'dark-aligned line')} (${cats}) that introduces dark spiritual weight and lowers the overall energy score.`;
   }
 
   function scanDarkEnergy(rawLyrics, title = '') {
@@ -12034,7 +12119,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
       if (!line || NOT_SUNG.test(line) || CREDIT.test(line)) continue;
       rawLines.push(line);
     }
-    const receipts = [];
+    const rawHits = [];
     const rebukes = [];
     const seenRebukes = new Set();
 
@@ -12057,25 +12142,23 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
         }
         continue;
       }
-      if (receipts.length < 50) {
-        receipts.push({
-          lyric: line,
-          category: matched.category,
-          intent: 'DARK_ALIGNMENT',
-          reason: verdict.reason,
-          _tier: matched.tier
-        });
-      }
+      rawHits.push({
+        lyric: line,
+        category: matched.category,
+        intent: 'DARK_ALIGNMENT',
+        reason: verdict.reason,
+        _tier: matched.tier
+      });
     }
 
+    const receipts = groupReceipts(rawHits);
     const detected = receipts.length > 0;
-    const severity = computeDarkSeverity(receipts, title);
-    const cleanReceipts = receipts.map(({ lyric, category, intent, reason }) => ({ lyric, category, intent, reason }));
+    const severity = computeDarkSeverity(rawHits, title);
     return {
       detected,
       severity,
       summary: summarizeDarkEnergy(detected, severity, receipts, rebukes),
-      receipts: cleanReceipts,
+      receipts,
       rebukes
     };
   }
@@ -12108,7 +12191,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     if (!de || typeof de !== 'object') return null;
     const rawReceipts = Array.isArray(de.receipts) ? de.receipts : [];
     const rawRebukes = Array.isArray(de.rebukes) ? de.rebukes : [];
-    const receipts = [];
+    const rawHits = [];
     const rebukes = [];
     const seenRebukes = new Set();
 
@@ -12126,14 +12209,12 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
         }
         continue;
       }
-      if (receipts.length < 50) {
-        receipts.push({
-          lyric,
-          category: canonicalDarkCategory(item?.category, lyric, reason),
-          intent: 'DARK_ALIGNMENT',
-          reason: reason || 'Carries dark spiritual or occult energy.'
-        });
-      }
+      rawHits.push({
+        lyric,
+        category: canonicalDarkCategory(item?.category, lyric, reason),
+        intent: 'DARK_ALIGNMENT',
+        count: receiptCount(item), reason
+      });
     }
     for (const item of rawRebukes) {
       const lyric = verbatim(item?.lyric || item?.line || '').slice(0, 260);
@@ -12146,6 +12227,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
         reason: text(item?.reason || item?.why || 'Rebukes negative energy — no score penalty applied.', 260)
       });
     }
+    const receipts = groupReceipts(rawHits);
     const detected = receipts.length > 0;
     const allowedSev = ['none', 'low', 'high', 'extreme'];
     const rankSev = { none: 0, low: 1, high: 2, extreme: 3 };
@@ -12170,8 +12252,18 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
       const line = verbatim(raw.replace(/\[[^\]]*\]/g, ' ')).replace(/^[-–—•\s]+/, '');
       if (line && !NOT_SUNG.test(line) && !CREDIT.test(line)) rawLines.push(line);
     }
+    // Count from the source sheet, never by adding AI and scanner reports together.
+    const occurrences = new Map();
+    const originals = new Map();
+    for (const line of rawLines) {
+      const key = receiptKey(line);
+      if (!originals.has(key)) originals.set(key, line);
+      occurrences.set(key, (occurrences.get(key) || 0) + 1);
+    }
     const findReal = (quote) => {
       const qk = plain(quote);
+      const exact = originals.get(receiptKey(quote));
+      if (exact) return exact;
       if (qk.length < 5) return null;
       return rawLines.find((l) => plain(l) === qk)
         || rawLines.find((l) => { const lk = plain(l); return lk.length >= 8 && (lk.includes(qk) || qk.includes(lk)); })
@@ -12190,8 +12282,8 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
         verifiedRebukes.push({ lyric: real, reason: rb.reason });
       }
     }
-    // Count how many times each normalized line appears in AI receipts vs scanner receipts
-    const aiCounts = new Map();
+    const aligned = new Map(scanned.receipts.map(r => [receiptKey(r.lyric), r.count]));
+    const covered = new Set();
     for (const rc of norm.receipts) {
       const real = findReal(rc.lyric);
       if (!real) continue;
@@ -12203,20 +12295,13 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
         verifiedRebukes.push({ lyric: real, reason: 'Rebukes negative energy — no score penalty applied.' });
         continue;
       }
-      aiCounts.set(k, (aiCounts.get(k) || 0) + 1);
-      verifiedReceipts.push({ lyric: real, category: rc.category, intent: 'DARK_ALIGNMENT', reason: rc.reason });
+      const key = receiptKey(real);
+      if (covered.has(key)) continue;
+      covered.add(key);
+      verifiedReceipts.push({ ...rc, lyric: real, count: aligned.get(key) || occurrences.get(key) });
     }
-
-    // Backstop: merge any dark lines caught by our exhaustive taxonomy that AI skipped (including repeated hooks),
-    // unless AI explicitly classified that line as a rebuke
-    const seenFromScan = new Map();
     for (const sc of scanned.receipts) {
-      const k = plain(sc.lyric);
-      if (rebukeKeys.has(k)) continue;
-      const used = (seenFromScan.get(k) || 0) + 1;
-      seenFromScan.set(k, used);
-      if (used <= (aiCounts.get(k) || 0)) continue;
-      if (verifiedReceipts.length < 50) verifiedReceipts.push(sc);
+      if (!covered.has(receiptKey(sc.lyric)) && !rebukeKeys.has(plain(sc.lyric))) verifiedReceipts.push(sc);
     }
     for (const srb of scanned.rebukes) {
       const k = plain(srb.lyric);
@@ -12227,8 +12312,10 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
 
     return normalizeDarkEnergy({
       detected: verifiedReceipts.length > 0,
-      severity: verifiedReceipts.length === norm.receipts.length ? norm.severity : 'none',
-      summary: verifiedReceipts.length === norm.receipts.length && verifiedReceipts.length > 0 && norm.summary ? norm.summary : '',
+      // Preserve contextual severity only when all evidence and counts agree.
+      severity: verifiedReceipts.length === norm.receipts.length && verifiedReceipts.every((r, i) =>
+        receiptKey(r.lyric) === receiptKey(norm.receipts[i].lyric) && r.count === norm.receipts[i].count)
+        ? norm.severity : 'none',
       receipts: verifiedReceipts,
       rebukes: verifiedRebukes
     }, title);
@@ -12257,7 +12344,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     };
     return {
       ...de,
-      receipts: (de.receipts || []).map((r) => ({ ...r, ...mapLine(r.lyric, r.reason) })),
+      receipts: groupReceipts((de.receipts || []).map((r) => ({ ...r, ...mapLine(r.lyric, r.reason) }))),
       rebukes: (de.rebukes || []).map((r) => ({ ...r, ...mapLine(r.lyric, r.reason) }))
     };
   }
@@ -12304,7 +12391,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
 
     // Guardrail A2: Strict Dark Energy Priority Caps (Section 4)
     if (hasDarkReceipts) {
-      const n = de.receipts.length;
+      const n = totalMentions(de.receipts);
       if (de.severity === 'extreme') {
         const cap = Math.max(2, 10 - Math.min(7, Math.floor((n - 1) / 2)));
         score = Math.min(score, cap);
@@ -12327,7 +12414,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     if (!genuinelyCursed) {
       const floor = flags.hype || w >= 4 ? 23 : 19;
       if (score < floor) score = floor + Math.min(6, Math.max(0, w * 0.35 + u * 0.05));
-      if (hasDarkReceipts) score = Math.min(score, de.receipts.length >= 2 ? 32 : 35);
+      if (hasDarkReceipts) score = Math.min(score, totalMentions(de.receipts) >= 2 ? 32 : 35);
     }
     return Math.round(clamp(score, 1, 98));
   }
@@ -12643,7 +12730,7 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
     // Strip 'dark' whenever there are no verified receipts so prose/themes never fabricate dark claims
     let effActs = hasDark ? acts.slice() : acts.filter((a) => a.id !== 'dark');
     if (hasDark && !effActs.some((a) => a.id === 'dark')) {
-      effActs.unshift({ id: 'dark', w: 12, side: -1, lines: darkEnergy.receipts.length, hook: darkEnergy.receipts.length, peak: 3.4 });
+      effActs.unshift({ id: 'dark', w: 12, side: -1, lines: totalMentions(darkEnergy.receipts), hook: totalMentions(darkEnergy.receipts), peak: 3.4 });
     }
     const cleanRead = read && !hasDark ? { ...read, acts: Object.fromEntries(Object.entries(read.acts).filter(([k]) => k !== 'dark')) } : read;
     const themes = themesOf(effActs);
@@ -13134,8 +13221,8 @@ Michael Franti|2 The Sound Of Sunshine @ Jovanotti`;
 
 2. STRICT "EVERY RECEIPT, NO FULL LYRICS" EXTRACTION RULE:
    - NEVER return or display the full lyrics of the song.
-   - Extract EVERY SINGLE VERBATIM LINE/BAR from <lyrics> that touches any category above.
-   - Do NOT stop at 1-3 examples. Do NOT summarize, skip repeated hooks if they contain dark lines, or paraphrase. If a song has 12 separate dark lines, return ALL 12 verbatim inside darkEnergy.receipts.
+   - Return EVERY unique DARK_ALIGNMENT lyric exactly ONCE in darkEnergy.receipts. Quote the first occurrence verbatim. Ignore case, outer quotes, spacing and trailing punctuation when matching repeats. Each "count" must be a positive integer equal to the exact number of aligned occurrences in the supplied lyrics. Count every repeated hook toward severity and score. Never stop at a sample.
+   - Each reason must give a different, line-specific interpretation in 1–2 brief, natural English sentences. Explain what the speaker wants, implies or encourages here, using a concrete detail and its context. No generic spiritual labels, stock judgments, restating the lyric, invented intent, repeated openings or paraphrased templates. Compare all reasons and rewrite overlaps before responding. Preserve English translations for non-English lines.
    - NEVER claim dark energy, demons, Satan, witchcraft, or blasphemy in summary/themes/dark unless you include the exact verbatim receipts proving it. Describe ONLY what the quoted lyrics actually say (e.g. never call blasphemy "demons or dark magic").
    - For non-English lyrics, quote the original verbatim line in "lyric" and open "reason" with a brief English translation.
 
@@ -13170,7 +13257,7 @@ EXPLAIN THE EXACT NUMBER
 
 REAL LYRICS, UNCENSORED
 - "lyricExamples" holds 2 or 3 representative lines copied word for word from <lyrics> that prove the overall vibe. Never censor or star out words.
-- "darkEnergy.receipts" holds EVERY SINGLE verbatim DARK_ALIGNMENT line/bar from <lyrics> (including repeated dark hooks — never truncate to 1-3!). If darkEnergy.receipts is empty, set darkEnergy.detected to false, severity to "none", and DO NOT include "dark" in "themes".
+- "darkEnergy.receipts" holds each distinct verbatim DARK_ALIGNMENT line from <lyrics> once, with its exact count. If darkEnergy.receipts is empty, set darkEnergy.detected to false, severity to "none", and DO NOT include "dark" in "themes".
 
 STYLE
 - Write for a casual listener: short, blunt, plain-English sentences. Clear and grounded. No academic words, no emoji, no em dashes.
@@ -13190,7 +13277,8 @@ Reply with JSON only, using exactly these keys:
         "lyric": "Exact verbatim line from song",
         "category": "Witchcraft / Hex | Ritual / Soul Pact | Demonic Entity | Satanic / 666 | Possession / Underworld | Blasphemy | Coded Occult",
         "intent": "DARK_ALIGNMENT",
-        "reason": "One blunt, plain-English sentence explaining what this line is doing spiritually."
+        "count": 1,
+        "reason": "One or two sentences explaining this specific line in context."
       }
     ],
     "rebukes": [
@@ -13273,7 +13361,7 @@ Reply with JSON only, using exactly these keys:
       meters: safeMeters,
       engine: raw.engine || base.engine, confidence: raw.confidence || base.confidence || 'solid', themes,
       ...(dark ? { dark, darkAbout: about } : {}),
-      deSchema: 2,
+      deSchema: 3,
       ...(raw.provisional ? { provisional: true } : {}), ...(raw.partial ? { partial: true } : {}), ...(raw.pasted ? { pasted: true } : {}), ...(raw.foreign ? { foreign: true } : {})
     };
   }
@@ -13453,17 +13541,21 @@ Reply with JSON only, using exactly these keys:
     const known = knownScore(track.title, track.artist);
     const curated = known?.curated || null;
     const saved = known?.saved?.fullAnalysis;
-    const needsDarkUpgrade = Boolean(saved && (!saved.darkEnergy || (saved.deSchema || 0) < 2 || (saved.dark && !saved.darkEnergy?.detected)));
+    const needsDarkUpgrade = Boolean(saved && (!saved.darkEnergy || (saved.deSchema || 0) < 3 || (saved.dark && !saved.darkEnergy?.detected)));
     const canRecompute = !curated && (fresh || Boolean(lyricsText) || Boolean(saved?.foreign) || needsDarkUpgrade || (AI.ready && saved && !/^ACEWAVE AI/i.test(saved.engine || '')));
     const lock = canRecompute ? null : known ? { score: known.score, themes: known.lock?.themes || known.saved?.fullAnalysis?.themes || [] } : Number(track.lockedScore) ? { score: Number(track.lockedScore) } : null;
     const written = curated && (curated.kind === 'vault' || toldOf(curated.entry.title, curated.entry.artist));
     await server.ready;
-    const deeper = server.reader && (!written || Boolean(lyricsText) || needsDarkUpgrade) && (!isUnknownArtist(track.artist) || Boolean(lyricsText));
+    const deeper = (server.reader || fresh) && (fresh || !written || Boolean(lyricsText) || needsDarkUpgrade) && (!isUnknownArtist(track.artist) || Boolean(lyricsText));
     if (lock && saved && saved.auraScore === lock.score && !fresh && !lyricsText && !needsDarkUpgrade && !(deeper && saved.engine !== DEEP_READ && !saved.pasted)) return saved;
-    const reads = deeper ? server.read(track, { lyrics: lyricsText }).catch(() => null) : null;
+    const reads = deeper ? server.read(track, { lyrics: lyricsText, fresh }).catch(() => null) : null;
     if (deeper && lock && saved && saved.auraScore === lock.score && !fresh && !needsDarkUpgrade && !(await reads)) return saved;
 
     onStep('lyrics');
+    if (fresh) {
+      lyricCache.delete(songKey(songName(track.title), track.artist));
+      lyricsPause = 0;
+    }
     const asked = lyricsText ? { text: lyricsText, instrumental: false } : fetchLyrics(track.title, track.artist);
     let lyrics = await ((lock && !AI.ready) || deeper ? Promise.race([asked, wait(LYRICS_WAIT).then(() => NO_LYRICS)]) : asked);
     onStep('meaning');
@@ -13475,7 +13567,7 @@ Reply with JSON only, using exactly these keys:
     const usableDeep = deep && !deep.foreign && !/not in english/i.test(deep.summary || '');
     if (usableDeep) {
       // If server response lacks darkEnergy (e.g. legacy backend) or we haven't verified lyrics yet, wait briefly for full lyrics
-      if (!lyrics.text && !lyricsText && asked && (!deep.darkEnergy || (deep.deSchema || 0) < 2)) {
+      if (!lyrics.text && !lyricsText && asked && (!deep.darkEnergy || (deep.deSchema || 0) < 3)) {
         const late = await Promise.race([asked, wait(4500).then(() => NO_LYRICS)]).catch(() => NO_LYRICS);
         if (late?.text) {
           lyrics = late;
@@ -13510,7 +13602,7 @@ Reply with JSON only, using exactly these keys:
         };
       }
     // Curated readings written by hand stay exactly as they were written (with receipts added from lyrics)
-    } else if (AI.ready && curated?.kind !== 'vault' && !(curated && toldOf(curated.entry.title, curated.entry.artist))) {
+    } else if (AI.ready && (fresh || (curated?.kind !== 'vault' && !(curated && toldOf(curated.entry.title, curated.entry.artist))))) {
       try {
         // Preserve full lyrics including repeated hooks so AI extracts every dark receipt
         const words = lyrics.text ? `\n\n<lyrics>\n${unstar(lyrics.text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n').slice(0, 9500)}\n</lyrics>` : lyrics.instrumental ? '\n\nThis track is an instrumental with no lyrics.' : '';
@@ -13536,7 +13628,7 @@ Reply with JSON only, using exactly these keys:
             ...(curated ? { hz: local.hz } : {})
           };
         }
-        if (raw.dimensions) server.saveCache(track, reading);
+        if (raw.dimensions && !lyricsText) server.saveCache(track, completeReading(reading, track));
       } catch { /* the on-device reading stands */ }
     } else if (lyrics.text && (local.foreign || (curated && !(local.lyricExamples || []).length && isForeign(readSong(lyrics.text))))) {
       const translated = await translateLyricsToEnglish(lyrics.text).catch(() => null);
@@ -13562,6 +13654,10 @@ Reply with JSON only, using exactly these keys:
       }
     }
 
+    if (fresh && reading === local && !lyrics.text && !lyrics.instrumental && saved) {
+      toast('Refresh unavailable. Showing your saved scan.');
+      return saved;
+    }
     const base = reading === local || local.auraScore === reading.auraScore ? local : null;
     const done = completeReading({ ...reading, ...(lyricsText ? { pasted: true } : {}), ...(deep || lyrics.text || lyrics.instrumental ? {} : { partial: true }) }, track, base);
     if (!done.provisional) keepReading(track, done, Boolean(deep || canRecompute));
@@ -13696,8 +13792,8 @@ Reply with JSON only, using exactly these keys:
       const unread = tracks.slice(0, MAX_AUDIT_TRACKS).filter((t) => t.artist && !isUnknownArtist(t.artist) && !knownScore(t.title, t.artist));
       await pooled(unread, 6, async (t) => {
         const deep = await server.read(t, { peek: true }).catch(() => null);
-        // Only cache peeked server readings that include the verified v2 Dark Energy schema
-        if (deep && deep.darkEnergy && (deep.deSchema || 0) >= 2) {
+        // Only cache peeked server readings that include the verified v3 Dark Energy schema
+        if (deep && deep.darkEnergy && (deep.deSchema || 0) >= 3) {
           keepReading(t, completeReading({ ...deep, engine: DEEP_READ, confidence: 'solid' }, t), true);
         }
       });
@@ -16973,7 +17069,7 @@ void main(){
   // ------------------------------------------------------------
   // One number per song, everywhere. Past scans and playlists follow the locked score.
   // ------------------------------------------------------------
-  const RULES = 4; // the scoring rules a scan was made under
+  const RULES = 5; // the scoring rules a scan was made under
 
   function syncScores() {
     let [scans, lists] = [false, false];
@@ -17125,21 +17221,25 @@ void main(){
     const s = {
       reader: false, edition: '', plans: null, ask,
       // One request per song, shared by the search list and the reading page
-      read(track, { peek = false, lyrics = '' } = {}) {
-        const key = songKey(track.title, track.artist || 'unknown');
-        if (!lyrics && readings.has(key)) return readings.get(key);
-        if (!s.reader || (!peek && !lyrics && Date.now() < restUntil)) return Promise.reject(new Error('Resting'));
+      read(track, { peek = false, lyrics = '', fresh = false } = {}) {
+        const key = 'v7:' + songKey(track.title, track.artist || 'unknown');
+        if (!fresh && !lyrics && readings.has(key)) return readings.get(key);
+        if ((!s.reader && !fresh) || (!fresh && !peek && !lyrics && Date.now() < restUntil)) return Promise.reject(new Error('Resting'));
         const payload = {
           title: songName(track.title),
           artist: track.artist || '',
           ...(track.directUrl ? { directUrl: track.directUrl } : {}),
           ...(lyrics ? { lyrics } : {}),
-          ...(peek ? { peek } : {})
+          ...(peek ? { peek } : {}),
+          ...(fresh ? { fresh: true } : {})
         };
-        const reading = ask('read', payload, 34000);
+        const reading = ask('read', payload, 34000).then(answer => {
+          if (answer.deSchema !== 3) throw new Error('Outdated scan');
+          return answer;
+        });
         if (!lyrics) readings.set(key, reading);
         reading.catch((err) => {
-          if (!lyrics) readings.delete(key);
+          if (readings.get(key) === reading) readings.delete(key);
           if (err.message === 'resting') restUntil = Date.now() + 15 * 60000; else if (err.message === 'busy') restUntil = Date.now() + 20000;
         });
         return reading;
@@ -18602,14 +18702,16 @@ void main(){
     }
   }
 
-  // Opens a past scan at once when its verified v2 reading is on this device, otherwise reads it again
+  // Opens a past scan at once when its verified v3 reading is on this device, otherwise reads it again
   function openReading(item, { silent = false } = {}) {
     const known = knownScore(item.title, item.artist);
     const saved = known?.saved?.fullAnalysis;
-    const savedReady = Boolean(saved && saved.auraScore === known.score && (saved.deSchema || 0) >= 2 && (saved.darkEnergy || saved.provisional || saved.engine === 'Instrumental'));
+    const savedReady = Boolean(saved && saved.auraScore === known.score && (saved.deSchema || 0) >= 3 && (saved.darkEnergy || saved.provisional || saved.engine === 'Instrumental'));
+    const past = state.history.some(h => songKey(h.title, h.artist) === songKey(item.title, item.artist));
     const reading = savedReady ? saved
+      : !silent && past ? null
       : known?.curated && (!AI.ready || known.curated.kind === 'vault' || silent) ? { ...completeReading(readCurated(item, known.curated), item), partial: true } : null;
-    if (!reading && !silent) { scanSong(item, { others: [], again: state.history.some((h) => songKey(h.title, h.artist) === songKey(item.title, item.artist)) }); return; }
+    if (!reading && !silent) { scanSong(item, { others: [], again: past }); return; }
     scan = null;
     scanTurn += 1;
     state.others = [];
@@ -18709,17 +18811,20 @@ void main(){
 
   function darkEnergyCard(r) {
     const de = r?.darkEnergy;
-    if (de?.detected && Array.isArray(de.receipts) && de.receipts.length > 0) {
-      const n = de.receipts.length;
+    // Always regroup, even for an old saved reading opened without a network request.
+    const unique = Array.isArray(de?.receipts) ? groupReceipts(de.receipts) : [];
+    if (de?.detected && unique.length) {
+      const n = unique.length;
+      const mentions = totalMentions(unique);
       const sev = ['low', 'high', 'extreme'].includes(de.severity) ? de.severity : 'high';
       const sevLabel = { extreme: 'Extreme Severity', high: 'High Severity', low: 'Low Severity' }[sev];
       const itemHtml = (item, idx) => `<article class="de-receipt">
-          <div class="de-meta"><span class="de-cat">${esc(item.category || 'Dark Energy')}</span><span class="de-idx">#${idx + 1}</span></div>
+          <div class="de-meta"><span class="de-cat">${esc(item.category || 'Dark Energy')}</span><span class="de-idx">#${idx + 1}${item.count > 1 ? `<strong class="de-times">×${item.count}</strong>` : ''}</span></div>
           <blockquote>&ldquo;${esc(item.lyric)}&rdquo;</blockquote>
-          <p class="de-reason">${esc(item.reason)}</p>
+          ${item.reason ? `<p class="de-reason">${esc(item.reason)}</p>` : ''}
         </article>`;
-      const initial = de.receipts.slice(0, 10);
-      const overflow = de.receipts.slice(10);
+      const initial = unique.slice(0, 10);
+      const overflow = unique.slice(10);
       const rebukesSub = Array.isArray(de.rebukes) && de.rebukes.length > 0
         ? `<details class="de-details"><summary>Also found ${plural(de.rebukes.length, 'rebuked line')} (no penalty on these)</summary><div class="de-list">${de.rebukes.map((rb) => `<article class="de-rebuke-item"><blockquote>&ldquo;${esc(rb.lyric)}&rdquo;</blockquote><p>${esc(rb.reason)}</p></article>`).join('')}</div></details>`
         : '';
@@ -18727,11 +18832,11 @@ void main(){
         <div class="de-head">
           <div class="de-head-main">${icon('shield-alert', 'i-22')}<div class="min-w-0">
             <h2 class="de-title" id="h-dark-receipts">Dark Energy Receipts</h2>
-            <p class="de-count">${n} Dark Energy ${n === 1 ? 'Receipt' : 'Receipts'} Found</p>
+            <p class="de-count">${plural(n, 'unique dark line')} · ${plural(mentions, 'total mention')}</p>
           </div></div>
           <span class="de-sev" data-sev="${sev}">${sevLabel}</span>
         </div>
-        ${de.summary ? `<p class="de-summary">${esc(de.summary)}</p>` : ''}
+        ${de.summary ? `<p class="de-summary">${esc(n < de.receipts.length ? summarizeDarkEnergy(true, sev, unique, de.rebukes || []) : de.summary)}</p>` : ''}
         <div class="de-list">${initial.map((item, i) => itemHtml(item, i)).join('')}</div>
         ${overflow.length ? `<div class="de-list" id="deMoreList" hidden>${overflow.map((item, i) => itemHtml(item, i + 10)).join('')}</div>
         <div class="de-more-wrap"><button class="btn btn-sm press" type="button" data-act="toggle-receipts" data-total="${n}" aria-expanded="false">Show all ${n} receipts</button></div>` : ''}
@@ -18762,7 +18867,7 @@ void main(){
     const first = e.id === 'low' ? 1 : 0;
     const quotes = r.lyricExamples || [];
     const curated = knownScore(r.title, r.artist)?.curated;
-    const again = [r.partial || !curated ? '<button type="button" data-act="paste-lyrics">Paste lyrics</button>' : '', curated ? '' : '<button type="button" data-act="rescan">read it again</button>'].filter(Boolean).join(' or ');
+    const again = r.partial || !curated ? '<button type="button" data-act="paste-lyrics">Paste lyrics</button>' : '';
     const noLines = r.provisional || r.engine === 'Instrumental' ? ''
       : !r.partial ? `<section class="card card-pad lines-note">${icon('text-quote')}<p class="sub">No single line stands out here. The score comes from the message as a whole.</p></section>`
         : r.lookedUp && visit(r).reach ? reachNote(visit(r).reach, 'retry-lyrics')
@@ -18824,7 +18929,8 @@ void main(){
           <div class="hero-acts">${heroPlay(r)}
             <button class="btn press" type="button" data-act="preview" data-preview="${esc(songKey(r.title, r.artist))}" data-label="Preview" aria-label="Play 30 second preview">${icon('play', 'i-16 i-fill')}<span>Preview</span></button>
             <button class="btn press" type="button" data-act="save">${icon('list-plus', 'i-16')}<span>Save</span></button>
-            <button class="btn press wide" type="button" data-act="share">${icon('share', 'i-16')}<span>Share Aura Card</span></button>
+            <button class="btn press" type="button" data-act="rescan">Refresh scan</button>
+            <button class="btn press" type="button" data-act="share">${icon('share', 'i-16')}<span>Share Aura Card</span></button>
           </div>
         </section>
         ${r.provisional && visit(r).reach ? reachNote(visit(r).reach, 'retry-lyrics') : ''}${r.provisional ? `<section class="card card-pad verdict" data-e="mid">${icon('file-question')}<div class="flex-1"><h2 class="h3">No score guessed — lyrics needed</h2><p class="sub mt-1">ACEWAVE won't make up a score for a song it hasn't read. Paste the lyrics below to score it for real.</p></div><button class="btn btn-primary btn-sm press" type="button" data-act="paste-lyrics">Paste lyrics</button></section>` : ''}

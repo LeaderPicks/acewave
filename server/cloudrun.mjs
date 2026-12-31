@@ -14,8 +14,8 @@ import { Firestore } from '@google-cloud/firestore';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
 const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || 'acewave-db';
-const EDITION = 'v6';
-const COLLECTION = 'readings_v6';
+const EDITION = 'v7';
+const COLLECTION = 'readings_v7';
 
 // Load static assets into memory once for fast serving (pre-gzip index.html for instant mobile load)
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
@@ -156,14 +156,14 @@ function docIdOf(songKey) {
 }
 
 async function cacheGet(songKey) {
-  if (MEM_CACHE.has(songKey)) return MEM_CACHE.get(songKey);
+  if (MEM_CACHE.has(EDITION + ':' + songKey)) return MEM_CACHE.get(EDITION + ':' + songKey);
   if (!db) return null;
   try {
     const snap = await db.collection(COLLECTION).doc(docIdOf(songKey)).get();
     if (snap.exists) {
       const data = snap.data();
       if (data?.reading && data.edition === EDITION) {
-        MEM_CACHE.set(songKey, data.reading);
+        MEM_CACHE.set(EDITION + ':' + songKey, data.reading);
         return data.reading;
       }
     }
@@ -174,7 +174,7 @@ async function cacheGet(songKey) {
 }
 
 async function cacheSet(songKey, reading, meta = {}) {
-  MEM_CACHE.set(songKey, reading);
+  MEM_CACHE.set(EDITION + ':' + songKey, reading);
   if (MEM_CACHE.size > 2000) {
     const oldest = MEM_CACHE.keys().next().value;
     if (oldest) MEM_CACHE.delete(oldest);
@@ -207,7 +207,8 @@ const GEMINI_PROMPT = `You are ACEWAVE by Ace of Aura. Read a song's full lyrics
 
 2. STRICT "EVERY RECEIPT, NO FULL LYRICS" RULE:
 - NEVER return the full lyrics of the song.
-- Extract EVERY SINGLE VERBATIM LINE/BAR touching any category above into darkEnergy.receipts. Do NOT stop at 1-3 examples. Do NOT skip repeated hooks if they contain dark lines.
+- Return EVERY unique DARK_ALIGNMENT lyric exactly ONCE in darkEnergy.receipts. Quote the first occurrence verbatim. Ignore case, outer quotes, spacing and trailing punctuation when matching repeats. Each "count" must be a positive integer equal to the exact number of aligned occurrences in the supplied lyrics. Count every repeated hook toward severity and score. Never stop at a sample.
+- Each reason must give a different, line-specific interpretation in 1–2 brief, natural English sentences. Explain what the speaker wants, implies or encourages here, using a concrete detail and its context. No generic spiritual labels, stock judgments, restating the lyric, invented intent, repeated openings or paraphrased templates. Compare all reasons and rewrite overlaps before responding. Preserve English translations for non-English lines.
 - NEVER claim dark energy, demons, Satan, witchcraft, or blasphemy unless you provide the exact verbatim lines in darkEnergy.receipts. Describe ONLY what the quoted lyrics actually say. If darkEnergy.receipts is empty, set darkEnergy.detected to false, severity to "none", dark to "none", and DO NOT include "dark" in "themes".
 - For non-English lyrics, quote the original verbatim line in "lyric" and open "reason" with: In English: "<plain translation>."
 
@@ -224,7 +225,7 @@ const GEMINI_PROMPT = `You are ACEWAVE by Ace of Aura. Read a song's full lyrics
 - Quote 2-3 representative uncensored lines in "lines" for overall vibe.
 
 Reply with JSON only:
-{"message":"2-3 sentences","score":0,"dimensions":{"malice":0,"toxicity":0,"uplift":0,"wave":0,"aftermath":50},"flags":{"cursed":false,"suicidal":false,"sadistic":false,"hype":false},"darkEnergy":{"detected":false,"severity":"none","summary":"Plain-English verdict on the song's dark/occult presence.","receipts":[{"lyric":"Exact verbatim line","category":"Witchcraft / Hex | Ritual / Soul Pact | Demonic Entity | Satanic / 666 | Possession / Underworld | Blasphemy | Coded Occult","intent":"DARK_ALIGNMENT","reason":"One blunt plain-English sentence explaining what this line is doing spiritually."}],"rebukes":[{"lyric":"Exact verbatim line that rejects darkness","reason":"Rebukes negative energy — no score penalty applied."}]},"label":"3-5 words","lines":[{"line":"","side":"up or down","why":"15-35 words"}],"up":["Lead: sentence"],"down":["Lead: sentence"],"after":"1-2 sentences","often":"1 sentence","advice":"1-2 sentences","weight":0,"lift":0,"strain":0,"themes":["1-3 valid themes"],"dark":"none, touch, plays or calls"}`;
+{"message":"2-3 sentences","score":0,"dimensions":{"malice":0,"toxicity":0,"uplift":0,"wave":0,"aftermath":50},"flags":{"cursed":false,"suicidal":false,"sadistic":false,"hype":false},"darkEnergy":{"detected":false,"severity":"none","summary":"Plain-English verdict on the song's dark/occult presence.","receipts":[{"lyric":"Exact verbatim line","category":"Witchcraft / Hex | Ritual / Soul Pact | Demonic Entity | Satanic / 666 | Possession / Underworld | Blasphemy | Coded Occult","intent":"DARK_ALIGNMENT","count":1,"reason":"One or two sentences explaining this specific line in context."}],"rebukes":[{"lyric":"Exact verbatim line that rejects darkness","reason":"Rebukes negative energy — no score penalty applied."}]},"label":"3-5 words","lines":[{"line":"","side":"up or down","why":"15-35 words"}],"up":["Lead: sentence"],"down":["Lead: sentence"],"after":"1-2 sentences","often":"1 sentence","advice":"1-2 sentences","weight":0,"lift":0,"strain":0,"themes":["1-3 valid themes"],"dark":"none, touch, plays or calls"}`;
 
 async function readWithGemini(title, artist, lyricsText, refScore) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -308,7 +309,7 @@ async function readWithGemini(title, artist, lyricsText, refScore) {
   return null;
 }
 
-async function computeServerReading(title, artist, pastedLyrics = '') {
+async function computeServerReading(title, artist, pastedLyrics = '', fresh = false) {
   const track = { title, artist };
   const curated = pastedLyrics ? null : ENGINE.findCurated(ENGINE.songName(title), artist);
   const lyrics = pastedLyrics
@@ -316,7 +317,7 @@ async function computeServerReading(title, artist, pastedLyrics = '') {
     : await ENGINE.findLyrics(ENGINE.songName(title), artist, 9000).catch(() => ({ text: '', instrumental: false }));
 
   // 1. If Gemini API key is configured server-side & lyrics exist, run full native multilingual Gemini 2.5 Flash
-  if (lyrics.text && process.env.GEMINI_API_KEY && curated?.kind !== 'vault') {
+  if (lyrics.text && process.env.GEMINI_API_KEY && (fresh || curated?.kind !== 'vault')) {
     const ref = SERVER_SCORES[ENGINE.songKey(title, artist)] ?? null;
     const aiReading = await readWithGemini(title, artist, lyrics.text, ref);
     if (aiReading) return aiReading;
@@ -880,11 +881,11 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'song' }, cors);
       }
       if (!pastedLyrics) {
-        const cached = await cacheGet(key);
+        const cached = body.fresh === true && !body.peek ? null : await cacheGet(key);
         if (cached) return sendJson(res, 200, cached, cors);
         if (body.peek) return sendJson(res, 404, { error: 'unread' }, cors);
       }
-      const reading = await computeServerReading(title, artist || 'Unknown', pastedLyrics);
+      const reading = await computeServerReading(title, artist || 'Unknown', pastedLyrics, body.fresh === true);
       if (!reading) return sendJson(res, 404, { error: 'words' }, cors);
       if (!pastedLyrics && !reading.foreign && !reading.provisional) {
         cacheSet(key, reading, { title, artist }).catch(() => {});
@@ -898,6 +899,7 @@ const server = http.createServer(async (req, res) => {
       const title = cleanText(body?.title, 120);
       const artist = cleanText(body?.artist, 120);
       const r = body?.reading;
+      if (r?.deSchema !== 3) return sendJson(res, 400, { error: 'outdated' }, cors);
       const key = ENGINE.songKey(title, artist);
       if (!title || !artist || !r || typeof r !== 'object' || !r.dimensions || key.startsWith('|') || key.endsWith('|')) {
         return sendJson(res, 400, { error: 'invalid' }, cors);
