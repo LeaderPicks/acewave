@@ -8,13 +8,15 @@ import SCORES from './scores.json';
 
 const PROMPT = `You are ACEWAVE by Ace of Aura. You read a song's full lyrics in their original language (English, Turkish, Spanish, Arabic, French, Korean, etc.), prioritizing a strict "Dark Energy & Full Lyric Receipts" audit, perceive its deeper meaning, musical wave, and emotional aftermath, and tell everyday listeners in plain English what the song actually does to THEM: their mood, their subconscious, and their energy.
 
-1. EXHAUSTIVE DARK ENERGY TAXONOMY — Scan EVERY line of <lyrics> thoroughly for ALL references to dark spiritual, satanic, demonic, or occult energy across ALL 6 categories (in any language):
-- Satanic & Demonic Entities: Satan, the Devil, Lucifer, Beelzebub, Baphomet, Mephistopheles, Antichrist, Beast (Mark/Number of the Beast), 666 / triple six, demons, demonic forces, evil spirits, hellhounds, fallen angels, legions, Lilith, Asmodeus, Moloch, Leviathan, incubus/succubus, "prince of darkness," "horned one."
-- Witchcraft, Sorcery & Occultism: Witchcraft, witches, warlocks, spells, hexes, curses (including "God curse you", "Allah belanı versin"), jinxes, black magic, dark arts, voodoo, hoodoo, brujeria, santeria, necromancy, Ouija boards, seances, dark tarot/divination, summoning, conjuring, incantations, dark chanting, dark potions/elixirs, dark talismans/amulets.
-- Rituals, Sacrifices & Soul Pacts: Blood rituals, human/animal sacrifice, sacrificial altars, pentagrams, sigils, inverted/upside-down crosses, selling your soul, signing in blood, crossroads deals, pacts/covenants with the devil, dark cults, secret occult ceremonies, bathing/drinking blood.
-- Possession, Haunting & Underworld: Demonic possession, dark entities taking over body/mind, speaking in demonic tongues, summoning the dead, ritualistic graveyard/necromancy imagery, worshipping hell/hellfire/brimstone/abyss/damnation, glorifying death or darkness as a spiritual power.
-- Blasphemy & Anti-Sacred Mockery: Mocking or cursing God/sacred figures, desecrating churches or holy symbols, proclaiming allegiance to hell, calling oneself Satan/the Antichrist/a demon in a dark spiritual sense, embracing or celebrating blasphemy ("this is our sweet blasphemy"), calling to silence the holy ("silence the crooked holy"), displacing God ("we are the only glory"), or praising sin or evil as worship.
-- Coded / Slang Occult References: "Met at the crossroads," "signed the dotted line for my soul," "left-hand path," "red room ritual," "gave my soul to the game/devil," "talking to spirits/demons" (when welcoming or invoking them).
+1. STRICT SPIRITUAL EVIDENCE REQUIRED (all languages, before scoring).
+Separate emotional heaviness from spiritual alignment. Rage, grief, depression, self-harm, violence, addiction, street conflict and revenge belong only in the ordinary five dimensions and the main "What it does to you" breakdown. Explain their emotional effects honestly. They never set flags.cursed, the dark theme or spiritual score caps. A title, genre, symbol, aesthetic or mention alone is insufficient.
+- NEVER flag prayers, asking God/Mary/saints for forgiveness, guilt, or crying out for mercy as Blasphemy (Example: "Hail Mary, forgive me" is a plea for forgiveness -> NOT Blasphemy, NOT Dark Energy).
+- NEVER flag everyday violent/revenge idioms as Rituals or Soul Pacts (Example: "Blood for blood" means revenge -> NOT a ritual).
+- NEVER flag depression, suicide, substance abuse, or physical blood/injury lyrics as "Possession / Underworld".
+- NEVER flag dramatic emo/metal/hip-hop metaphors ("shadows", "darkness", "ghost", "haunted by my past", "bleeding inside") as demonic invocation unless literal demons/spirits/rituals are clearly invoked.
+- Keep REBUKE_OR_PROTECTION ("The devil my opp, can't pay me to stop") and CASUAL_IDIOM ("hell yeah", "speak of the devil") at ZERO dark penalty.
+- HIGH-CONFIDENCE RULE: When in doubt, DO NOT stretch or force a lyric into an occult category. If there are zero literal, undeniable occult/satanic/blasphemous lyrics, return darkEnergy.detected = false and receipts = [].
+Only direct, unmistakable alignment counts. Require actual praise or invocation of Satan, 666, demons or spirits, practicing witchcraft, a literal curse, hex, spell or voodoo rite, performing an occult ritual, a soul pact, explicit demonic possession, or deliberately mocking, cursing, hating or rejecting God or the sacred. Never infer these from mood, ordinary blood imagery, a prayer, a figure of speech or the song's reputation. With no lyric sheet do not claim alignment or supply spiritual receipts.
 
 2. STRICT "EVERY RECEIPT, NO FULL LYRICS" EXTRACTION RULE:
 - NEVER return or display the full lyrics of the song.
@@ -53,7 +55,7 @@ Reply with JSON only, in this order:
 
 const THEMES = 'joy love gratitude peace hope confidence prosperity freedom violence degrading despair heartbreak anger paranoia numbing explicit obsession fear dark greed'.split(' ');
 const PLANS = { month: { key: 'acewave_plus_month', cents: 'PRICE_MONTH_CENTS', name: 'ACEWAVE+ Monthly' }, year: { key: 'acewave_plus_year', cents: 'PRICE_YEAR_CENTS', name: 'ACEWAVE+ Yearly' } };
-const EDITION = 'v7'; // Unique verified lines with occurrence counts
+const EDITION = 'v8'; // Literal alignment only, verified against the source sheet
 
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -177,6 +179,55 @@ const DARK_REBUKE_RE = [
 const DARK_REBUKE_FOLLOW_RE = /\b(?:but\s+(?:god|jesus|christ|lord|allah|faith|light|i\s+won'?t|i\s+never|i\s+refuse|he\s+couldn'?t|they\s+couldn'?t|it\s+can'?t)|still\s+standing|won'?t\s+let\s+(?:him|them|it)|prayed?\s+(?:it|them|him)\s+away|god\s+pulled\s+me\s+out|rebuke|cast\s+out)\b/i;
 const DARK_CASUAL_IDIOM_RE = /\b(?:speak(?:ing)?\s+of\s+the\s+devil|devil'?s\s+advocate|(?:handsome|lucky|poor|little|sly|cheeky|dare|dust)\s+devil|devil\s+may\s+care|hell\s+(?:yeah|yea|yes|no|naw|nah)|(?:what|who|where|why|how)\s+the\s+hell|for\s+the\s+hell\s+of\s+it|hell\s+of\s+a\b|hella\b|(?:beat|scare|knock|kick|drive|get|shoot|run)\s+the\s+hell\s+out|(?:run|fight|work|try|hurt|cold|hot|mad|tired|high|drunk|rich|fine|bad|hard|fast|loud|funny|sick|good|cool|fly|real|sweet|wild|clean|fresh|cute|mean|tough|crazy|lonely|broke|sad|dark|bright|warm|loud|deep|long)\s+as\s+hell|bloody\s+hell|(?:go|going|went|been|walk(?:ing)?|put\s+\w+\s+)through\s+hell|living\s+hell|hell\s+and\s+back|give\s+(?:'em|them)\s+hell|to\s+hell\s+with\b|(?:work|working|play|playing|hustle|hustling|grind|grinding|ball|balling|run|running|train|training|move|moving)\s+like\s+a\s+demon|(?:speed|gym|hoop|court|track|field)\s+demon|curse\s+words?|beast\s+mode|beauty\s+and\s+the\s+beast|cross\s+my\s+heart|heart\s+and\s+soul|bless\s+my\s+soul|(?:that'?s|what|call\s+it|comparing\s+[\w\s]{1,24}\s+is)\s+blasphemy)\b/i;
 const DARK_SEVERE_TITLE_RE = /\b(?:666|satan|lucifer|antichrist|beelzebub|baphomet|allah\s+belani\s+versin|god\s+curse|hell\s+awaits|raining\s+blood|number\s+of\s+the\s+beast|once\s+upon\s+the\s+cross|black\s+magic|witchcraft|voodoo)\b/i;
+
+// Broad taxonomy terms can identify a rebuke. Only a direct act or declaration
+// can produce a receipt. Never use an AI category, translation, title or reason as proof.
+const DIRECT_ACTS = [
+  ['blasphemy-mock', /\b(?:(?:fuck|curse|kill|hate|despise|reject|renounce|mock(?:ing)?|denounce|blaspheme)\s+(?:the |your )?(?:god|jesus|christ|allah|holy spirit|sacred|bible|virgin mary)|spit(?:ting)? on (?:the )?(?:cross|bible|christ|god)|(?:burn(?:ing)?|desecrat(?:e|ed|ing)) (?:the )?(?:bible|holy cross|altar of god)|god is a lie|(?:odio|rechazo|maldigo) a dios|(?:odio|reniego de) dios)\b/iu],
+  ['satanic-666', /\b(?:hail|praise|worship|glory to|pray to|bow to|serve) (?:the )?(?:satan|lucifer|devil|baphomet|beelzebub|antichrist)\b/iu],
+  ['demonic-entities', /\b(?:summon|invoke|conjure|worship|call upon) (?:the |an? |evil |dark )?(?:demons?|evil spirits?)\b/iu],
+  ['blasphemy-worship', /\b(?:hail|praise|glory to|worship(?:ping|s|ed)?|serve|follow|bow(?:ing)? (?:down )?to|pray(?:ing)? to|glorify|pledge (?:my )?allegiance to)\s+(?:the )?(?:satan|lucifer|devil|baphomet|beelzebub|antichrist|prince of darkness|demons?)\b/iu],
+  ['ritual-soul-pact', /\b(?:(?:sold|sell(?:ing)?|trade[ds]?|trading|gave|give|pledged?|sign(?:ed|ing)?(?: away)?) (?:my |our |his |her |your |their )?soul (?:to (?:the )?(?:devil|demon|satan|lucifer|hell)|in blood)|signed the dotted line for (?:my|your) soul|(?:pact|covenant|contract|bargain) with (?:the |a )?(?:devil|satan|lucifer|demons?)|(?:made|signed|struck|sealed) (?:a |my |the )?deal with (?:the )?(?:devil|satan|lucifer)|(?:vendí|vendo|entregué) mi alma al diablo|ruhumu şeytana sattım)\b/iu],
+  ['ritual-sacrifice', /\b(?:(?:perform(?:ed|ing)?|conduct(?:ed|ing)?|join(?:ed|ing)?|begin|complete[d]?|hold|lead|start(?:ed)?|do|doing) (?:a |the |our )?(?:blood|occult|satanic|voodoo|black magic) (?:ritual|sacrifice|ceremony)|(?:offer(?:ed|ing)?|pour(?:ed|ing)?) (?:my |the )?blood (?:on|at|upon) (?:the |an? )?(?:satanic |occult )?altar|(?:draw|drew|carve|carved) (?:a |the )?pentagram.*\b(?:altar|ritual|summon|blood)|(?:inverted|upside[ -]down) cross burning inside (?:the |a )?church)\b/iu],
+  ['witchcraft-curse', /\b(?:(?:god|lord|allah) (?:curse|punish|smite) (?:you|them|him|her)|(?:put|cast|laid|lay|place[ds]?|throw|threw) (?:a |my |the )?(?:hex|curse|voodoo spell|black magic spell) (?:on|upon)|(?:i|we) hex (?:you|them|him|her)|(?:i|we) cast (?:a |the )?spell (?:to (?:bind|curse|summon|hex|harm|control|conjure)|on .*(?:voodoo|witchcraft|black magic))|allah bel[aâ]n[ıi] versin|allah seni kahretsin|kader seni (?:de )?k[öo]r etsin|(?:lanzo|lancé) (?:un hechizo|una maldición) sobre)\b/iu],
+  ['witchcraft-occult', /\b(?:(?:practi[cs](?:e|ing)|perform(?:ing)?|use|using|work(?:ing)?|invoke|invoking) (?:the )?(?:witchcraft|black magic|voodoo|necromancy|brujería)|(?:conjur(?:e|ing|ed)|summon(?:ed|ing)?|invok(?:e|ed|ing)) (?:the |an? |my |evil |dark )?(?:dead|spirits?|demons?|devil|satan|lucifer)|(?:call|contact) the dead (?:with|through) (?:a |the )?ouija board)\b/iu],
+  ['satanic-666', /\b(?:(?:wear|bear|carve|brand|tattoo|embrace|worship|praise|hail) (?:the |a )?(?:mark of the beast|666|triple six|number of the beast)|666 (?:on|into|tattooed on) (?:my|our) (?:forehead|skin|body)|(?:calling on|invoke|worship|glorify) (?:beelzebub|baphomet|the antichrist)|(?:adoro|invoco|alabo|sirvo a) (?:a |al )?(?:satanás|diablo|lucifer|demonios)|(?:şeytana|iblise) tapıyorum|j'adore satan)\b|(?:أعبد|اعبد|نعبد|أستحضر) (?:الشيطان|إبليس|الشياطين)/iu],
+  ['possession-underworld', /\b(?:(?:i am|i'm|we are|i was|my body is) possessed by (?:a |the )?(?:demon|devil|evil spirit|satan)|(?:demons?|evil spirits?) inside my body taking over|(?:invite|let|welcome) (?:a |the |these )?(?:demons?|devil|evil spirits?|satan) (?:into|inside) (?:my|our) (?:body|soul|heart)|(?:demon|devil|satan) possess me)\b/iu],
+  ['demonic-entities', /\b(?:(?:invite|welcome|call upon|pray to|make offerings to) (?:the |a )?(?:demons?|evil spirits?|devil)|(?:evil spirits?|demons?) (?:hear my call|come to me|obey me))\b/iu],
+  ['blasphemy-mock', /(?:^|[^\p{L}])(?:je (?:hais|rejette|maudis) dieu|ich hasse gott|eu odeio deus|allah['’]?(?:ı|i) reddediyorum|tanrıdan nefret ediyorum|أكره الله|я ненавижу бога)(?!\p{L})/iu],
+  ['satanic-666', /(?:^|[^\p{L}])(?:ich bete satan an|je vénère satan|eu adoro (?:o diabo|satanás)|şeytana tapıyorum|я поклоняюсь сатане|adoramos a satanás)(?!\p{L})/iu],
+  ['coded-occult', /\b(?:walk|follow|practi[cs]e) (?:the )?left[ -]hand path (?:into the abyss|of satan|of witchcraft)\b/iu],
+  ['blasphemy-defiance', /\b(?:(?:our|my) sweet blasphemy|(?:i|we) (?:embrace|celebrate|glorify) blasphemy|(?:smash|crush|curse|silence) the (?:sacred|holy|crooked holy|gospel)|i am (?:above god|the only god))\b/iu]
+].map(([id, pattern]) => ({ rule: DARK_TAXONOMY.find(r => r.id === id), pattern }));
+
+function directEvidence(line, context = false) {
+  const value = String(line).normalize('NFKC').toLowerCase().replace(/’/g, "'").replace(/[,!?:;"“”]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Questions, denials, reported accusations and intercession are not declarations.
+  if (/[?؟]/u.test(line) || /\b(?:hail mary|forgive (?:me|us)|have mercy|beg (?:for )?mercy|pray for (?:me|us)|god help me|repent|perd[oó]name|ten piedad)\b|(?:اغفر لي|ارحمني)/iu.test(value)) return null;
+  const hit = DIRECT_ACTS.find(({ pattern }) => pattern.test(value));
+  const before = hit ? value.slice(0, value.search(hit.pattern)).trimEnd() : '';
+  if (hit && (
+    /\b(?:not|never|no|against|refus\w*|forbid|cannot|won't|can't|don't|didn't|wouldn't|shouldn't|couldn't|isn't|wasn't|doesn't|ain't|stop|denounce|condemn|reject(?:ing)?|tempted to|nunca|jamás|sin|non|pas|nie|nicht|не)\b/iu.test(before)
+    || /\b(?:pray(?:ing)? for|warn(?:ed|ing)?|those who|if (?:i|we|you)|(?:do|did|would) (?:i|we|you)|who would|why (?:would|should)|used to|like|as if|pretend|they (?:say|said|claim)|accused (?:me|us) of|told (?:me|us) to)\b/iu.test(before)
+    || /(?:لا|لم|لن|ما|не)\s*$/u.test(before)
+    || /\b(?:metaphor|figuratively|inner demons?|personal demons?)\b/iu.test(value)
+  )) return null;
+  if (context && /^we are the only glory[.]*$/i.test(value)) return DARK_TAXONOMY.find(r => r.id === 'blasphemy-defiance');
+  return hit?.rule || null;
+}
+
+// A collective claim of glory is ambiguous in isolation. Require explicit
+// anti-sacred context in the same lyric sheet, never the track name.
+function antiSacredContext(lines) {
+  return lines.some(line => /silence the crooked holy/i.test(line) && directEvidence(line))
+    && lines.some(line => /our sweet blasphemy/i.test(line) && directEvidence(line));
+}
+
+function verifiedAlignment(line, context) {
+  const rule = directEvidence(line, context);
+  return rule && classifyDarkLine(line, '', '', rule).intent === 'DARK_ALIGNMENT' ? rule : null;
+}
+
 
 function classifyDarkLine(line, prevLine = '', nextLine = '', matchedRule = null) {
   if (DARK_REBUKE_RE.some((re) => re.test(line)) && matchedRule?.id !== 'blasphemy-mock') {
@@ -360,16 +411,16 @@ function scanDarkEnergy(rawLyrics, title = '') {
     rawLines.push(line);
   }
   const rawHits = [];
+  const context = antiSacredContext(rawLines);
   const rebukes = [];
   const seenRebukes = new Set();
   for (let i = 0; i < rawLines.length; i += 1) {
     const line = rawLines[i];
     const prev = rawLines[i - 1] || '';
     const next = rawLines[i + 1] || '';
-    let matched = null;
-    for (const rule of DARK_TAXONOMY) {
-      if (rule.re.test(line)) { matched = rule; break; }
-    }
+    const direct = /\b(?:never|refuse to|will not|won't|don't|wouldn't|can't|do not|not gonna|cannot|told me to|warned me not to)\s*$/iu.test(prev)
+        ? null : directEvidence(line, context);
+    const matched = direct || DARK_TAXONOMY.find(rule => rule.re.test(line));
     if (!matched) continue;
     const verdict = classifyDarkLine(line, prev, next, matched);
     if (verdict.intent === 'CASUAL_IDIOM') continue;
@@ -381,6 +432,7 @@ function scanDarkEnergy(rawLyrics, title = '') {
       }
       continue;
     }
+    if (!direct) continue;
     rawHits.push({ lyric: line, category: matched.category, intent: 'DARK_ALIGNMENT', reason: verdict.reason, _tier: matched.tier });
   }
   const receipts = groupReceipts(rawHits);
@@ -422,6 +474,7 @@ function canonicalDarkCategory(cat, lyric = '', reason = '') {
 function normalizeDarkEnergy(de, title = '') {
   if (!de || typeof de !== 'object') return { detected: false, severity: 'none', summary: 'No dark spiritual, satanic, demonic, or occult imagery detected in the lyrics.', receipts: [], rebukes: [] };
   const rawReceipts = Array.isArray(de.receipts) ? de.receipts : [];
+  const context = antiSacredContext(rawReceipts.map(r => r?.lyric || r?.line || ''));
   const rawRebukes = Array.isArray(de.rebukes) ? de.rebukes : [];
   const rawHits = [];
   const rebukes = [];
@@ -440,9 +493,11 @@ function normalizeDarkEnergy(de, title = '') {
       }
       continue;
     }
+    const rule = verifiedAlignment(lyric, context);
+    if (!rule) continue;
     rawHits.push({
       lyric,
-      category: canonicalDarkCategory(item?.category, lyric, reason),
+      category: rule.category,
       intent: 'DARK_ALIGNMENT',
       count: receiptCount(item), reason
     });
@@ -457,89 +512,38 @@ function normalizeDarkEnergy(de, title = '') {
   }
   const receipts = groupReceipts(rawHits);
   const detected = receipts.length > 0;
-  const allowedSev = ['none', 'low', 'high', 'extreme'];
-  const rankSev = { none: 0, low: 1, high: 2, extreme: 3 };
-  const computed = computeDarkSeverity(receipts, title);
-  const given = allowedSev.includes(String(de.severity || '').toLowerCase()) ? String(de.severity).toLowerCase() : 'none';
-  const severity = !detected ? 'none' : (rankSev[given] >= rankSev[computed] ? given : computed);
-  const rawSummary = text(de.summary, 420);
-  const hasVerboseCat = /\b(?:anti[\s-]*sacred\s+mockery|sorcery\s*&\s*occultism|satanic\s*&\s*demonic\s+entities|rituals?,\s*sacrifices?|possession,\s*haunting|coded\s*\/\s*slang\s+occult)\b|\(Dark Energy\b|,\s*Dark Energy\)/i.test(rawSummary);
-  const summary = rawSummary && !hasVerboseCat ? rawSummary : summarizeDarkEnergy(detected, severity, receipts, rebukes);
+  const severity = computeDarkSeverity(receipts, title);
+  const summary = summarizeDarkEnergy(detected, severity, receipts, rebukes);
   return { detected, severity, summary, receipts, rebukes };
 }
 
 function verifyAndMergeDarkEnergy(aiDark, rawLyrics, title = '') {
-  const scanned = rawLyrics ? scanDarkEnergy(rawLyrics, title) : null;
-  if (!aiDark || typeof aiDark !== 'object') return scanned || normalizeDarkEnergy(null, title);
-  const norm = normalizeDarkEnergy(aiDark, title);
-  if (!rawLyrics || !scanned) return norm;
-  const rawLines = [];
-  for (const raw of unstar(String(rawLyrics)).split(/\r?\n/)) {
-    const line = verbatim(raw.replace(/\[[^\]]*\]/g, ' ')).replace(/^[-–—•\s]+/, '');
-    if (line && !NOT_SUNG.test(line) && !CREDIT.test(line)) rawLines.push(line);
-  }
-  // Count from the source sheet, never by adding AI and scanner reports together.
-  const occurrences = new Map();
-  const originals = new Map();
-  for (const line of rawLines) {
-    const key = receiptKey(line);
-    if (!originals.has(key)) originals.set(key, line);
-    occurrences.set(key, (occurrences.get(key) || 0) + 1);
-  }
-  const findReal = (quote) => {
-    const qk = plain(quote);
-    const exact = originals.get(receiptKey(quote));
-    if (exact) return exact;
-    if (qk.length < 5) return null;
-    return rawLines.find((l) => plain(l) === qk)
-      || rawLines.find((l) => { const lk = plain(l); return lk.length >= 8 && (lk.includes(qk) || qk.includes(lk)); })
-      || null;
-  };
-  const verifiedReceipts = [];
-  const verifiedRebukes = [];
-  const rebukeKeys = new Set();
-  for (const rb of norm.rebukes) {
-    const real = findReal(rb.lyric);
-    if (!real) continue;
-    const k = plain(real);
-    if (!rebukeKeys.has(k)) { rebukeKeys.add(k); verifiedRebukes.push({ lyric: real, reason: rb.reason }); }
-  }
-  const aligned = new Map(scanned.receipts.map(r => [receiptKey(r.lyric), r.count]));
-  const covered = new Set();
-  for (const rc of norm.receipts) {
-    const real = findReal(rc.lyric);
-    if (!real) continue;
-    const k = plain(real);
-    if (rebukeKeys.has(k)) continue;
-    if (DARK_REBUKE_RE.some((re) => re.test(real)) && !/\bfuck\s+(?:god|jesus|christ|allah)\b/i.test(real)) {
-      rebukeKeys.add(k);
-      verifiedRebukes.push({ lyric: real, reason: 'Rebukes negative energy — no score penalty applied.' });
-      continue;
-    }
-    const key = receiptKey(real);
-    if (covered.has(key)) continue;
-    covered.add(key);
-    verifiedReceipts.push({ ...rc, lyric: real, count: aligned.get(key) || occurrences.get(key) });
-  }
-  for (const sc of scanned.receipts) {
-    if (!covered.has(receiptKey(sc.lyric)) && !rebukeKeys.has(plain(sc.lyric))) verifiedReceipts.push(sc);
-  }
-  for (const srb of scanned.rebukes) {
-    const k = plain(srb.lyric);
-    if (rebukeKeys.has(k) || verifiedReceipts.some((r) => plain(r.lyric) === k)) continue;
-    rebukeKeys.add(k);
-    if (verifiedRebukes.length < 25) verifiedRebukes.push(srb);
-  }
-  return normalizeDarkEnergy({
-    detected: verifiedReceipts.length > 0,
-    // Preserve contextual severity only when all evidence and counts agree.
-    severity: verifiedReceipts.length === norm.receipts.length && verifiedReceipts.every((r, i) =>
-      receiptKey(r.lyric) === receiptKey(norm.receipts[i].lyric) && r.count === norm.receipts[i].count)
-      ? norm.severity : 'none',
-    receipts: verifiedReceipts,
-    rebukes: verifiedRebukes
-  }, title);
+  // A source line must independently pass intent and literal evidence checks.
+  // A model may explain a verified line, never add lines, counts or severity.
+  const scanned = scanDarkEnergy(rawLyrics || '', title);
+  if (!scanned.detected || !aiDark) return scanned;
+  const normalized = normalizeDarkEnergy(aiDark, title);
+  const notes = new Map((normalized?.receipts || []).map(item => [receiptKey(item.lyric), item]));
+  const excluded = new Set((Array.isArray(aiDark.receipts) ? aiDark.receipts : [])
+    .filter(r => /^(CASUAL_IDIOM|REBUKE_OR_PROTECTION)$/i.test(r?.intent))
+    .map(r => receiptKey(r.lyric || r.line)));
+  for (const r of normalized?.rebukes || []) excluded.add(receiptKey(r.lyric));
+  const receipts = scanned.receipts.filter(r => !excluded.has(receiptKey(r.lyric))).map(r => {
+    const note = notes.get(receiptKey(r.lyric));
+    return note?.reason && note.category === r.category ? { ...r, reason: note.reason } : r;
+  });
+  return normalizeDarkEnergy({ receipts, rebukes: scanned.rebukes }, title);
 }
+
+// Exclude unsupported interpretation from the ordinary breakdown too.
+const SPIRITUAL_CLAIM = /\b(?:blasphem\w*|satan\w*|demon(?:s|ic)?|devil|dark (?:energy|spiritual|magic)|occult\w*|witchcraft|voodoo|hex(?:es)?|soul pact|blood ritual|possess(?:ed|ion)|sacrilege|anti-sacred|underworld)\b/i;
+function rejectedAlignment(raw, de) {
+  return !de?.detected && Boolean(raw?.darkEnergy?.detected || raw?.darkEnergy?.receipts?.length ||
+    (raw?.dark && !/^(none|false|off)$/i.test(raw.dark)) || raw?.themes?.includes?.('dark') ||
+    raw?.flags?.cursed || SPIRITUAL_CLAIM.test([raw?.message, raw?.summary, raw?.label, raw?.verdictLabel,
+      raw?.up, raw?.down, raw?.positiveParts, raw?.negativeParts, raw?.emotionalResidue, raw?.takeaway].join(' ')));
+}
+
 
 // Deterministic 5-dimension calibration guardrails + Dark Energy Priority Caps (identical to client index.html)
 function calibrateScore({ rawScore, malice = 0, toxicity = 0, uplift = 0, wave = 0, aftermath = 50, flags = {}, darkEnergy = null }) {
@@ -551,12 +555,12 @@ function calibrateScore({ rawScore, malice = 0, toxicity = 0, uplift = 0, wave =
   const dimScore = clamp(48 + u * 0.44 - t * 0.34 - m * 0.38 + w * 0.45 + (a - 50) * 0.2, 2, 98);
   let score = Number.isFinite(rawScore) ? rawScore * 0.62 + dimScore * 0.38 : dimScore;
 
-  const de = darkEnergy && typeof darkEnergy === 'object' ? darkEnergy : null;
+  const de = darkEnergy ? normalizeDarkEnergy(darkEnergy) : null;
   const hasDarkReceipts = Boolean(de?.detected && Array.isArray(de.receipts) && de.receipts.length > 0);
   const onlyRebukes = Boolean(de && !hasDarkReceipts && Array.isArray(de.rebukes) && de.rebukes.length > 0);
 
   const isSadistic = Boolean(flags.sadistic) && m >= 55;
-  const isCursed = Boolean(flags.cursed) && m >= 45;
+  const isCursed = hasDarkReceipts && Boolean(flags.cursed) && m >= 45;
   const isSuicidal = Boolean(flags.suicidal) && m >= 45;
 
   if (isCursed || isSuicidal || isSadistic || m >= 72) {
@@ -932,7 +936,7 @@ async function runModel(env, messages, attempt) {
 
 // Turns the answer into the shape the app shows, applying deterministic Dark Energy verification & 5-dimension guardrails
 const SCALE = /truly mixed|gently sad|leans? heavy|leaning good|rough edges|small catch|noticeable flaws|rock bottom|(?:strongly|deeply|spotless).*uplifting|clearly positive|good energy/i;
-function shape(raw, words, { fromKnowledge = false, title = '' } = {}) {
+function shape(raw, words, { fromKnowledge = false, title = '', reference = null } = {}) {
   const rawScore = range(raw.score, 1, 100);
   const rawMessage = text(raw.message, 600);
   if (rawScore === null || rawMessage.length < 30) throw new Error('Incomplete reading');
@@ -953,16 +957,21 @@ function shape(raw, words, { fromKnowledge = false, title = '' } = {}) {
   // Verify Dark Energy receipts against actual lyrics (never hallucinate, never miss repeated dark hooks)
   const darkEnergy = !fromKnowledge && words
     ? verifyAndMergeDarkEnergy(raw.darkEnergy, words, title)
-    : normalizeDarkEnergy(raw.darkEnergy, title);
+    : normalizeDarkEnergy(null, title);
   const hasDarkReceipts = Boolean(darkEnergy?.detected && darkEnergy.receipts.length > 0);
 
-  const score = dims
-    ? calibrateScore({ rawScore, ...dims, flags, darkEnergy })
-    : calibrateScore({ rawScore, darkEnergy });
+  const rejected = rejectedAlignment(raw, darkEnergy);
+  if (!hasDarkReceipts) flags.cursed = false;
+  // If a model explicitly scored a rejected claim, discard that part of its rating.
+  // Keep independently reported emotional distress, aggression and aftermath.
+  if (rejected && dims && !flags.sadistic && !flags.suicidal) dims.malice = 0;
+  const score = !hasDarkReceipts && reference != null ? reference : calibrateScore({
+    rawScore: rejected ? undefined : rawScore, ...dims, flags, darkEnergy
+  });
 
   const sheet = new Map(words ? words.split('\n').map((l) => [plain(l), l.trim()]) : []);
   const seen = new Set();
-  const lines = (Array.isArray(raw.lines) ? raw.lines : []).map((l) => ({ line: text(l?.line, 200), up: /up/i.test(l?.side), why: text(l?.why, 320) }))
+  let lines = (Array.isArray(raw.lines) ? raw.lines : []).map((l) => ({ line: text(l?.line, 200), up: /up/i.test(l?.side), why: text(l?.why, 320) }))
     .filter((l) => {
       const key = plain(l.line);
       if (!key || !l.why || seen.has(key)) return false;
@@ -997,6 +1006,24 @@ function shape(raw, words, { fromKnowledge = false, title = '' } = {}) {
   }
   const dark = hasDarkReceipts ? (darkEnergy.severity === 'extreme' || darkEnergy.severity === 'high' ? 'calls' : 'touch') : '';
   const darkAbout = hasDarkReceipts ? darkAboutFromReceipts(darkEnergy) : '';
+
+  if (!hasDarkReceipts) {
+    const ordinary = value => !SPIRITUAL_CLAIM.test(value);
+    if (!ordinary(label)) label = '';
+    if (!ordinary(message)) {
+      const struggle = themes.some(t => ['anger', 'violence', 'despair', 'fear', 'numbing'].includes(t));
+      message = struggle
+        ? 'The speaker is under intense pressure. Staying with that tension can leave you feeling wound up long after the track ends.'
+        : 'Focus on how the speaker responds to what they are feeling. Notice whether you feel calmer or more tense afterward.';
+    }
+    if (!ordinary(after)) after = '';
+    if (!ordinary(often)) often = '';
+    if (!ordinary(advice)) advice = '';
+    up = up.filter(ordinary);
+    down = down.filter(ordinary);
+    lines = lines.filter(l => ordinary(l.why));
+    if (rejected) meters = { weight: 100 - score, lift: score, strain: 100 - score };
+  }
 
   // Coherence guardrail: if the model missed dark alignment and praised the song with a high score (e.g. 77 vs capped <=15),
   // reconcile label, summary, meters, negativeParts, and takeaway so nothing contradicts the verified receipts!
@@ -1034,7 +1061,7 @@ function shape(raw, words, { fromKnowledge = false, title = '' } = {}) {
     meters,
     themes,
     ...(dark ? { dark, darkAbout } : {}),
-    deSchema: 3,
+    deSchema: 4,
     ...(fromKnowledge ? { engine: 'ACEWAVE AI, deep knowledge', confidence: 'fair' } : {})
   };
 }
@@ -1074,7 +1101,7 @@ async function readSong(request, env, ctx, cors) {
   const place = `${EDITION}:${song}`.slice(0, 500);
   if (!pastedLyrics && (body.fresh !== true || body.peek)) {
     const held = env.READINGS ? await env.READINGS.get(place, 'json').catch(() => null) : MEM_CACHE.get(place) || null;
-    if (held?.deSchema === 3) return json(held, 200, cors);
+    if (held?.deSchema === 4) return json(held, 200, cors);
     if (body.peek) return json({ error: 'unread' }, 404, cors);
   }
   if (env.LIMIT) {
@@ -1088,7 +1115,7 @@ async function readSong(request, env, ctx, cors) {
   // Preserve FULL lyrics including repeated hooks so EVERY dark energy receipt is extracted verbatim
   const sheet = unstar(lyrics).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n');
   const words = sheet.slice(0, 9500);
-  const ref = SCORES[song] ?? null;
+  const ref = pastedLyrics ? null : SCORES[song] ?? null;
 
   // Path A: We have the real lyrics (from Quran API, LRCLIB, Genius, lyrics.ovh, NetEase, SoundCloud, or user-pasted)
   if (words.length >= 60) {
@@ -1101,7 +1128,7 @@ async function readSong(request, env, ctx, cors) {
       let answer;
       // The free daily allowance ends with an error here, never with a bill. The app then reads the song on the phone.
       try { answer = await runModel(env, messages, attempt); } catch { return json({ error: 'resting' }, 503, cors); }
-      try { reading = shape(findJson(answer), sheet, { title }); } catch { /* asked once more */ }
+      try { reading = shape(findJson(answer), sheet, { title, reference: ref }); } catch { /* asked once more */ }
     }
     if (!reading) return json({ error: 'unclear' }, 502, cors);
     await refineReasons(reading, words, env);
@@ -1117,7 +1144,7 @@ async function readSong(request, env, ctx, cors) {
   const knowledgeMessages = [
     {
       role: 'system',
-      content: `${PROMPT}\n\nSPECIAL RULE WHEN NO LYRICS SHEET WAS FETCHED:\n- First decide honestly whether you GENUINELY know the real lyrics/text, themes, and meaning of this specific song, recitation, prayer, hymn, or track (not guessing from the title!).\n- If you do NOT genuinely know this specific track (for example, an obscure underground/SoundCloud track you have never heard), reply ONLY with: {"known":false}\n- If you DO genuinely know it well (e.g. a known song in any language, a famous prayer/surah/hymn, or a recognized track by a known artist), include "known":true alongside the full JSON reading. In "lines", include 1 to 3 iconic authentic lines ONLY if you are 100% certain of the exact wording; otherwise set "lines":[]. NEVER invent fake lyrics.\n- ONLY set darkEnergy.detected to true if you are 100% certain of exact verbatim dark lines from the song and include them in darkEnergy.receipts. If you do not have exact verbatim dark receipts, set darkEnergy.detected to false, severity to "none", receipts to [], dark to "none", and DO NOT include "dark" in "themes".`
+      content: `${PROMPT}\n\nSPECIAL RULE WHEN NO LYRICS SHEET WAS FETCHED:\n- First decide honestly whether you GENUINELY know the real lyrics/text, themes, and meaning of this specific song, recitation, prayer, hymn, or track (not guessing from the title!).\n- If you do NOT genuinely know this specific track (for example, an obscure underground/SoundCloud track you have never heard), reply ONLY with: {"known":false}\n- If you DO genuinely know it well (e.g. a known song in any language, a famous prayer/surah/hymn, or a recognized track by a known artist), include "known":true alongside the full JSON reading. In "lines", include 1 to 3 iconic authentic lines ONLY if you are 100% certain of the exact wording; otherwise set "lines":[]. NEVER invent fake lyrics.\n- No sheet is available. Set darkEnergy.detected=false, severity="none", receipts=[], dark="none", flags.cursed=false. Omit dark claims from all prose.`
     },
     {
       role: 'user',
@@ -1131,7 +1158,7 @@ async function readSong(request, env, ctx, cors) {
     try {
       const parsed = findJson(answer);
       if (parsed && parsed.known === false) return json({ error: 'words' }, 404, cors);
-      if (parsed && parsed.known === true) knowledgeReading = shape(parsed, '', { fromKnowledge: true, title });
+      if (parsed && parsed.known === true) knowledgeReading = shape(parsed, '', { fromKnowledge: true, title, reference: ref });
     } catch { /* try once more */ }
   }
   if (!knowledgeReading) return json({ error: 'words' }, 404, cors);

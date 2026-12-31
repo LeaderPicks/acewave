@@ -50,7 +50,7 @@ sandbox.top = sandbox;
 // Expose internal scoring functions and skip DOM start() inside Node
 const attachCode = mainScript.replace(
   /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-  'window.__TEST__ = { findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkAboutFromReceipts, darkEnergyCard, readOnDevice, readCurated, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
+  'window.__TEST__ = { keepReading, mapTranslatedDarkEnergy, coverSources, coverFields, displayArt, fromDeezer, fromItunes, artAt, findCurated, knownScore, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, darkAboutFromReceipts, darkEnergyCard, readOnDevice, readCurated, findLyrics, translateLyricsToEnglish, songKey, baseTitle, toldOf, isOtherVersion, WANTS_VERSION, linkKey, bestMatch, plain, METERS, metersFor, meterBars, meterLevel, completeReading };'
 );
 
 vm.createContext(sandbox);
@@ -289,7 +289,7 @@ const mildDarkLyrics = [
   'Celebrating peace and love with everyone I know',
   'Dancing in the light, feeling blessed and free',
   'Good vibes all around, lifting up my friends',
-  'Sometimes I go dancing with the devil after midnight',
+  'I invite the demons to my table tonight',
   'Then we laugh and chase our dreams together'
 ].join('\n');
 const mildReading = T.readOnDevice({ title: 'Midnight Groove', artist: 'Pop Test' }, { text: mildDarkLyrics, instrumental: false });
@@ -393,7 +393,7 @@ workerCtx.globalThis = workerCtx;
 vm.createContext(workerCtx);
 vm.runInContext(workerSrc, workerCtx);
 const W = workerCtx.__WORKER__;
-check('server/worker.js EDITION bumped to v7', W.EDITION === 'v7', `edition=${W.EDITION}`);
+check('server/worker.js EDITION bumped to v8', W.EDITION === 'v8', `edition=${W.EDITION}`);
 if (sbLyrics.text) {
   // Simulate the exact broken v3 LLM response (score 77, praising blasphemy, empty darkEnergy) against real Sweet Blasphemy lyrics
   const wReconciled = W.shape({
@@ -415,7 +415,7 @@ if (sbLyrics.text) {
   }, sbLyrics.text, { title: 'Sweet Blasphemy' });
   check('worker.js shape() counts all 7 Sweet Blasphemy mentions even if LLM missed them', wReconciled.darkEnergy?.detected === true && wReconciled.darkEnergy.receipts.length === 3 && mentions(wReconciled.darkEnergy) >= 7, `count=${wReconciled.darkEnergy?.receipts?.length}`);
   check('worker.js shape() caps reconciled Sweet Blasphemy score <= 15 and reconciles summary/meters',
-    wReconciled.auraScore <= 15 && wReconciled.deSchema === 3 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
+    wReconciled.auraScore <= 15 && wReconciled.deSchema === 4 && wReconciled.meters.lift <= 30 && wReconciled.meters.weight >= 68 && !/beautiful act/i.test(wReconciled.summary),
     `score=${wReconciled.auraScore}, meters=${JSON.stringify(wReconciled.meters)}`);
   check('worker.js shape() never says devil/demons/dark magic for Sweet Blasphemy',
     !/\b(?:devil|demons?|dark magic|satan|witchcraft)\b/i.test(`${wReconciled.verdictLabel} ${wReconciled.summary} ${wReconciled.darkEnergy.summary} ${wReconciled.darkAbout || ''}`));
@@ -446,7 +446,7 @@ const wCanon = W.normalizeDarkEnergy({
   receipts: [
     { lyric: 'This is our sweet blasphemy', category: 'Blasphemy & Anti-Sacred Mockery', intent: 'DARK_ALIGNMENT', reason: 'Embraces blasphemy.' },
     { lyric: 'Allah belanı versin', category: 'Dark Energy', intent: 'DARK_ALIGNMENT', reason: 'In English: "May God curse you." Calls a curse on an ex.' },
-    { lyric: 'Its number is six hundred and sixty-six', category: 'Satanic & Demonic Entities', intent: 'DARK_ALIGNMENT', reason: 'Cites 666.' }
+    { lyric: 'I wear the mark of the beast', category: 'Satanic & Demonic Entities', intent: 'DARK_ALIGNMENT', reason: 'Cites 666.' }
   ],
   rebukes: []
 }, 'Mixed');
@@ -457,6 +457,88 @@ check('normalizeDarkEnergy canonicalizes verbose AI category pills and summary c
   && wCanon.summary.includes('(Blasphemy, Witchcraft / Hex, Satanic / 666)')
   && !/Anti-Sacred Mockery|\(Dark Energy|,\s*Dark Energy\)/i.test(wCanon.summary),
   `cats=${wCanon.receipts.map((r) => r.category).join('|')} summary=${wCanon.summary}`);
+
+// v8. Challenge every boundary with a plausible but unsupported model response.
+const ordinary = [
+  'Hail Mary, forgive me', 'Lord have mercy on me', 'Blood for blood', 'Bloodless vein',
+  'We are the shadows', 'I am haunted by my past', 'Bleeding inside', 'I feel like a ghost',
+  'I want to die', 'I am afraid of my own thoughts', 'I drown my pain in pills',
+  'I fight my inner demons', 'My demons are depression and fear', 'Hell yeah',
+  'Speak of the devil', "The devil my opp, can't pay me to stop",
+  'Sometimes I go dancing with the devil after midnight', 'Its number is six hundred and sixty-six',
+  'I would never worship Satan', "I don't hate God", 'They say I sold my soul to the devil',
+  'I pray for those who hate God', 'I will not make a pact with the devil',
+  'Do you worship Satan?', 'Forgive me for the times I cursed God', 'I have no pact with Satan',
+  'I used to feel like I was possessed by a demon', 'I will never practice witchcraft',
+  'No adoro a Satanás', 'لا أعبد الشيطان'
+];
+const bogus = { detected: true, severity: 'extreme', receipts: ordinary.map((lyric, i) =>
+  ({ lyric, count: 30, category: ['Blasphemy', 'Ritual / Soul Pact', 'Possession / Underworld'][i % 3],
+    intent: 'DARK_ALIGNMENT', reason: 'The speaker invokes demons and embraces occult rituals.' })) };
+const sheet8 = ordinary.join('\n');
+const directActs = ['I worship Satan', 'I summon demons', 'I cast a hex on you', 'We practice voodoo',
+  'I sold my soul to the devil', 'I am possessed by a demon', 'I hate God', 'I reject God',
+  'I wear the mark of the beast', 'I perform a satanic ritual', 'Adoro a Satanás', 'أعبد الشيطان'];
+for (const [name, api] of [['client', T], ['worker', W]]) {
+  const rejects = ordinary.filter(line => api.scanDarkEnergy(line, 'Satanic Ritual').detected);
+  check(name + ' rejects prayer, revenge, pain, metaphor, denial and idiom even with a provocative title', !rejects.length, rejects.join(' | '));
+  const missed = directActs.filter(line => !api.scanDarkEnergy(line).detected);
+  check(name + ' keeps literal invocation, worship, pacts, possession, sacrilege and witchcraft', !missed.length, missed.join(' | '));
+  for (const de of [api.normalizeDarkEnergy(bogus), api.verifyAndMergeDarkEnergy(bogus, sheet8)]) {
+    check(name + ' rejects unsupported AI categories, counts and severity', !de.detected && !de.receipts.length && de.severity === 'none');
+  }
+  const mixed = api.verifyAndMergeDarkEnergy(bogus, sheet8 + '\nI worship Satan\nI worship Satan');
+  check(name + ' retains only actual direct evidence and counts it from the source', mixed.receipts.length === 1 && mentions(mixed) === 2);
+  check(name + ' applies no occult cap from a hallucinated flag', api.calibrateScore({ rawScore: 88, malice: 46, flags: { cursed: true }, darkEnergy: bogus })
+    === api.calibrateScore({ rawScore: 88, malice: 46 }));
+}
+const badModel = { score: 6, message: 'These lyrics summon demons and endorse a soul pact as a response to pain.',
+  themes: ['dark', 'anger', 'despair'], dimensions: { malice: 97, toxicity: 66, uplift: 8, wave: -6, aftermath: 24 },
+  flags: { cursed: true }, darkEnergy: bogus };
+const repaired = W.shape(badModel, sheet8);
+check('Unsupported model claims cannot trigger an occult cap or survive in the ordinary breakdown',
+  repaired.auraScore > 15 && repaired.auraScore < 50 && !repaired.flags.cursed && !repaired.dark && !repaired.darkAbout
+  && !repaired.themes.includes('dark') && !/demon|soul pact/i.test(repaired.summary), String(repaired.auraScore));
+const blind = W.shape({ ...badModel, darkEnergy: { detected: true, receipts: [{ lyric: directActs[0] }] } }, '', { fromKnowledge: true });
+check('A model without a source sheet cannot issue a warning', !blind.darkEnergy.detected && !blind.dark);
+check('Old unsupported receipts cannot produce a warning on render', !T.darkEnergyCard({ darkEnergy: bogus, dark: 'calls' }));
+const king = { title: 'King For A Day', artist: 'Pierce The Veil' };
+const kingReference = serverScores[T.songKey(king.title, king.artist)];
+const kingWords = await T.findLyrics(king.title, king.artist, 9000).catch(() => ({}));
+const kingText = kingWords.text || sheet8;
+const kingDetail = W.shape(badModel, kingText, { ...king, reference: kingReference });
+check('King For A Day has no occult warning and agrees with the catalog badge',
+  !kingDetail.darkEnergy.detected && !T.scanDarkEnergy(kingText, king.title).detected
+  && kingDetail.auraScore === T.knownScore(king.title, king.artist)?.score && kingDetail.auraScore === 23,
+  (kingWords.text ? 'live sheet' : 'adversarial fixture') + ', score=' + kingDetail.auraScore);
+
+const apple = T.fromItunes({ artworkUrl100: 'https://is1-ssl.mzstatic.com/cover/100x100bb.jpg' });
+const dzArt = 'https://cdn-images.dzcdn.net/images/cover/item/250x250-000000-80-0-0.jpg';
+const dz = T.fromDeezer({ album: { cover_medium: dzArt, cover: 'http://api.deezer.com/album/1/image' } });
+const spArt = 'https://i.scdn.co/image/album';
+check('iTunes retains its original and Deezer gets no invented size', apple.artwork.endsWith('/100x100bb.jpg') &&
+  T.artAt(apple.artwork, 400).endsWith('/600x600bb.jpg') && T.artAt(dz.artwork, 120) === dzArt && dz.artworkAlternates[0].startsWith('https:'));
+check('Spotify and YouTube metadata map to ordinary cover URLs', T.coverSources({ album: { images: [{ url: spArt }] } })[0] === spArt &&
+  T.coverSources({ thumbnail_url: spArt })[0] === spArt && T.coverSources({ youtubeId: 'icXUkIfZxyg' })[0].endsWith('/hqdefault.jpg'));
+const coverHtml = T.displayArt({ ...king, ...T.coverFields(apple, dz) }, 400);
+check('Image fallbacks preserve original and alternate covers without CORS or generated artwork', coverHtml.includes(apple.artwork)
+  && coverHtml.includes(dzArt) && !/crossorigin|background:url/i.test(coverHtml) && coverHtml.includes('referrerpolicy="no-referrer"') && coverHtml.includes('loading="lazy"'));
+
+const translatedOnly = T.scoreSong(T.readSong('I worship Satan'), 'Metaphor', 'Blood for blood');
+check('An inaccurate translation cannot introduce spiritual severity', !translatedOnly.darkEnergy.detected && translatedOnly.darkEnergy.severity === 'none');
+const orig = 'Allah belanı versin';
+const localized = T.mapTranslatedDarkEnergy(T.scanDarkEnergy(orig), { pairs: [{ orig, en: 'May God curse you' }] });
+check('Translation annotates the exact verified source lyric', localized.receipts[0]?.lyric === orig && localized.receipts[0].reason.includes('May God curse you'));
+const testTrack = { title: 'Badge lifecycle', artist: 'Test artist' };
+for (const auraScore of [28, 61]) {
+  T.keepReading(testTrack, T.completeReading({ auraScore, darkEnergy: { detected: false, receipts: [] } }, testTrack), true);
+  check('Badge reads latest final detail score of ' + auraScore, T.knownScore(testTrack.title, testTrack.artist).score === auraScore);
+}
+check('Client, Worker and Cloud Run all contain the strict prompt rules', [html, workerSrc, fs.readFileSync(path.join(rootDir, 'server/cloudrun.mjs'), 'utf8')].every(source =>
+  ['NEVER flag prayers', 'NEVER flag everyday violent/revenge idioms', 'NEVER flag depression, suicide',
+    'NEVER flag dramatic emo/metal/hip-hop metaphors', 'at ZERO dark penalty', 'HIGH-CONFIDENCE RULE: When in doubt'].every(rule => source.includes(rule))));
+check('Hero primary is Preview and secondary platform link precedes Save',
+  /class="hero-acts">\s*<button class="btn btn-light press hero-preview"[^>]*data-act="preview"[^]*?\$\{heroPlay\(r\)\}\s*<button [^>]*data-act="save"/.test(html));
 
 // Legacy cards and new grouped payloads can coexist in restored libraries.
 const legacyItems = [
@@ -511,9 +593,9 @@ await testRead(false, mockEnv);
 await testRead(false, { AI: mockEnv.AI });
 const refreshed = await testRead(true, mockEnv);
 await testRead(false, mockEnv);
-check('Worker v7 refresh bypasses cached scans, then shares the updated result',
-  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v7:') &&
-  refreshed.deSchema === 3 && refreshed.darkEnergy?.receipts[0]?.count === 5);
+check('Worker v8 refresh bypasses cached scans, then shares the updated result',
+  calls === 2 && kv.size === 1 && [...kv.keys()][0].startsWith('v8:') &&
+  refreshed.deSchema === 4 && refreshed.darkEnergy?.receipts[0]?.count === 5);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

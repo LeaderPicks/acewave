@@ -14,8 +14,8 @@ import { Firestore } from '@google-cloud/firestore';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
 const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || 'acewave-db';
-const EDITION = 'v7';
-const COLLECTION = 'readings_v7';
+const EDITION = 'v8';
+const COLLECTION = 'readings_v8';
 
 // Load static assets into memory once for fast serving (pre-gzip index.html for instant mobile load)
 const INDEX_HTML = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
@@ -76,7 +76,7 @@ function loadEngine() {
   sandbox.top = sandbox;
   const code = mainScript.replace(
     /if \(hot\?\.ready\) hot\.ready\(start\); else start\(hot\?\.data \?\? \{\}\);/,
-    'window.__ENGINE__ = { findCurated, readSong, scoreSong, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, mapTranslatedDarkEnergy, readOnDevice, readCurated, readWithLyrics, completeReading, findLyrics, translateLyricsToEnglish, mapTranslatedQuotes, songKey, baseTitle, songName, plain, isForeign, rankActs, titlesMatch, artistsMatch, primaryArtist, isOtherVersion, REMIX_ARTIST, THEMES };'
+    'window.__ENGINE__ = { findCurated, readSong, scoreSong, rejectedAlignment, calibrateScore, scanDarkEnergy, normalizeDarkEnergy, verifyAndMergeDarkEnergy, mapTranslatedDarkEnergy, readOnDevice, readCurated, readWithLyrics, completeReading, findLyrics, translateLyricsToEnglish, mapTranslatedQuotes, songKey, baseTitle, songName, plain, isForeign, rankActs, titlesMatch, artistsMatch, primaryArtist, isOtherVersion, REMIX_ARTIST, THEMES };'
   );
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
@@ -162,7 +162,7 @@ async function cacheGet(songKey) {
     const snap = await db.collection(COLLECTION).doc(docIdOf(songKey)).get();
     if (snap.exists) {
       const data = snap.data();
-      if (data?.reading && data.edition === EDITION) {
+      if (data?.reading?.deSchema === 4 && data.edition === EDITION) {
         MEM_CACHE.set(EDITION + ':' + songKey, data.reading);
         return data.reading;
       }
@@ -197,13 +197,15 @@ async function cacheSet(songKey, reading, meta = {}) {
 
 const GEMINI_PROMPT = `You are ACEWAVE by Ace of Aura. Read a song's full lyrics in their original language (English, Turkish, Spanish, Arabic, French, Korean, etc.), prioritizing a strict "Dark Energy & Full Lyric Receipts" audit, and tell everyday listeners in plain English what the song does to THEM.
 
-1. EXHAUSTIVE DARK ENERGY TAXONOMY — Scan EVERY line of <lyrics> for ALL references to dark spiritual, satanic, demonic, or occult energy:
-- Satanic & Demonic Entities: Satan, the Devil, Lucifer, Beelzebub, Baphomet, Mephistopheles, Antichrist, Beast (Mark/Number of the Beast), 666 / triple six, demons, demonic forces, evil spirits, hellhounds, fallen angels, legions, Lilith, Asmodeus, Moloch, Leviathan, incubus/succubus, "prince of darkness," "horned one."
-- Witchcraft, Sorcery & Occultism: Witchcraft, witches, warlocks, spells, hexes, curses (including "God curse you", "Allah belanı versin"), jinxes, black magic, dark arts, voodoo, hoodoo, brujeria, santeria, necromancy, Ouija boards, seances, dark tarot/divination, summoning, conjuring, incantations, dark chanting, dark potions/elixirs, dark talismans/amulets.
-- Rituals, Sacrifices & Soul Pacts: Blood rituals, human/animal sacrifice, sacrificial altars, pentagrams, sigils, inverted/upside-down crosses, selling your soul, signing in blood, crossroads deals, pacts/covenants with the devil, dark cults, secret occult ceremonies, bathing/drinking blood.
-- Possession, Haunting & Underworld: Demonic possession, dark entities taking over body/mind, speaking in demonic tongues, summoning the dead, ritualistic graveyard/necromancy imagery, worshipping hell/hellfire/brimstone/abyss/damnation, glorifying death or darkness as a spiritual power.
-- Blasphemy & Anti-Sacred Mockery: Mocking or cursing God/sacred figures, desecrating churches or holy symbols, proclaiming allegiance to hell, calling oneself Satan/the Antichrist/a demon in a dark spiritual sense, embracing or celebrating blasphemy ("this is our sweet blasphemy"), calling to silence the holy ("silence the crooked holy"), displacing God ("we are the only glory"), or praising sin or evil as worship.
-- Coded / Slang Occult References: "Met at the crossroads," "signed the dotted line for my soul," "left-hand path," "red room ritual," "gave my soul to the game/devil," "talking to spirits/demons" (when welcoming or invoking them).
+1. STRICT SPIRITUAL EVIDENCE REQUIRED (all languages, before scoring).
+Separate emotional heaviness from spiritual alignment. Rage, grief, depression, self-harm, violence, addiction, street conflict and revenge belong only in the ordinary five dimensions and the main "What it does to you" breakdown. Explain their emotional effects honestly. They never set flags.cursed, the dark theme or spiritual score caps. A title, genre, symbol, aesthetic or mention alone is insufficient.
+- NEVER flag prayers, asking God/Mary/saints for forgiveness, guilt, or crying out for mercy as Blasphemy (Example: "Hail Mary, forgive me" is a plea for forgiveness -> NOT Blasphemy, NOT Dark Energy).
+- NEVER flag everyday violent/revenge idioms as Rituals or Soul Pacts (Example: "Blood for blood" means revenge -> NOT a ritual).
+- NEVER flag depression, suicide, substance abuse, or physical blood/injury lyrics as "Possession / Underworld".
+- NEVER flag dramatic emo/metal/hip-hop metaphors ("shadows", "darkness", "ghost", "haunted by my past", "bleeding inside") as demonic invocation unless literal demons/spirits/rituals are clearly invoked.
+- Keep REBUKE_OR_PROTECTION ("The devil my opp, can't pay me to stop") and CASUAL_IDIOM ("hell yeah", "speak of the devil") at ZERO dark penalty.
+- HIGH-CONFIDENCE RULE: When in doubt, DO NOT stretch or force a lyric into an occult category. If there are zero literal, undeniable occult/satanic/blasphemous lyrics, return darkEnergy.detected = false and receipts = [].
+Only direct, unmistakable alignment counts. Require actual praise or invocation of Satan, 666, demons or spirits, practicing witchcraft, a literal curse, hex, spell or voodoo rite, performing an occult ritual, a soul pact, explicit demonic possession, or deliberately mocking, cursing, hating or rejecting God or the sacred. Never infer these from mood, ordinary blood imagery, a prayer, a figure of speech or the song's reputation. With no lyric sheet do not claim alignment or supply spiritual receipts.
 
 2. STRICT "EVERY RECEIPT, NO FULL LYRICS" RULE:
 - NEVER return the full lyrics of the song.
@@ -255,6 +257,7 @@ async function readWithGemini(title, artist, lyricsText, refScore) {
       if (rawScore === null || summary.length < 30) continue;
       const darkEnergy = ENGINE.verifyAndMergeDarkEnergy(raw.darkEnergy, lyricsText, title);
       const hasDarkReceipts = Boolean(darkEnergy?.detected && darkEnergy.receipts.length > 0);
+      if (ENGINE.rejectedAlignment(raw, darkEnergy)) continue;
       const dims = raw.dimensions ? {
         malice: range(raw.dimensions.malice, 0, 100) ?? 0,
         toxicity: range(raw.dimensions.toxicity, 0, 100) ?? 0,
@@ -268,7 +271,7 @@ async function readWithGemini(title, artist, lyricsText, refScore) {
         sadistic: Boolean(raw.flags.sadistic),
         hype: Boolean(raw.flags.hype)
       } : {};
-      const auraScore = dims
+      const auraScore = !hasDarkReceipts && refScore != null ? refScore : dims
         ? ENGINE.calibrateScore({ rawScore, ...dims, flags, darkEnergy })
         : ENGINE.calibrateScore({ rawScore, darkEnergy });
       // Coherence guardrail if model praised a track while verified dark alignment capped the score
@@ -318,7 +321,7 @@ async function computeServerReading(title, artist, pastedLyrics = '', fresh = fa
 
   // 1. If Gemini API key is configured server-side & lyrics exist, run full native multilingual Gemini 2.5 Flash
   if (lyrics.text && process.env.GEMINI_API_KEY && (fresh || curated?.kind !== 'vault')) {
-    const ref = SERVER_SCORES[ENGINE.songKey(title, artist)] ?? null;
+    const ref = pastedLyrics ? null : SERVER_SCORES[ENGINE.songKey(title, artist)] ?? null;
     const aiReading = await readWithGemini(title, artist, lyrics.text, ref);
     if (aiReading) return aiReading;
   }
@@ -329,7 +332,7 @@ async function computeServerReading(title, artist, pastedLyrics = '', fresh = fa
     if (lyrics.text && (!(reading.lyricExamples || []).length || !reading.darkEnergy?.detected) && ENGINE.isForeign(ENGINE.readSong(lyrics.text))) {
       const tr = await ENGINE.translateLyricsToEnglish(lyrics.text).catch(() => null);
       if (tr?.text) {
-        reading = ENGINE.readCurated(track, curated, { text: tr.text, instrumental: false });
+        reading = ENGINE.readCurated(track, curated, { text: tr.text, sourceText: lyrics.text, instrumental: false });
         reading.lyricExamples = ENGINE.mapTranslatedQuotes(reading.lyricExamples, tr);
         if (reading.darkEnergy) reading.darkEnergy = ENGINE.mapTranslatedDarkEnergy(reading.darkEnergy, tr);
       }
@@ -343,7 +346,7 @@ async function computeServerReading(title, artist, pastedLyrics = '', fresh = fa
       const tr = await ENGINE.translateLyricsToEnglish(lyrics.text).catch(() => null);
       if (!tr?.text) return null; // never return or cache an untranslated "Not in English" reading
       const trRead = ENGINE.readSong(tr.text);
-      const { score, confidence, dimensions, darkEnergy } = ENGINE.scoreSong(trRead, title, tr.text);
+      const { score, confidence, dimensions, darkEnergy } = ENGINE.scoreSong(trRead, title, lyrics.text);
       const r = ENGINE.readWithLyrics({
         ...track, score, acts: ENGINE.rankActs(trRead),
         darkEnergy: ENGINE.mapTranslatedDarkEnergy(darkEnergy, tr),
@@ -518,7 +521,7 @@ async function resolveSpotifyIdServer(title, artist, isrc = '') {
   return bestAny ? bestAny.id : null;
 }
 
-async function resolveAppleUrlServer(title, artist) {
+async function resolveAppleTrackServer(title, artist) {
   const t = String(title || '').trim();
   const a = String(artist || '').trim();
   if (!t) return null;
@@ -544,9 +547,9 @@ async function resolveAppleUrlServer(title, artist) {
   try {
     const u = new URL(hit.trackViewUrl);
     u.searchParams.delete('uo');
-    return u.toString();
+    return { appleUrl: u.toString(), artwork: hit.artworkUrl100 || hit.artworkUrl60 };
   } catch {
-    return hit.trackViewUrl;
+    return { appleUrl: hit.trackViewUrl, artwork: hit.artworkUrl100 || hit.artworkUrl60 };
   }
 }
 
@@ -719,8 +722,10 @@ async function resolveTrackLinks(title, artist, opts = {}) {
       }));
     }
     if (needAp) {
-      jobs.push(resolveAppleUrlServer(t, a).then((url) => {
-        if (url) out.appleUrl = url; else out._apMiss = true;
+      jobs.push(resolveAppleTrackServer(t, a).then(hit => {
+        if (!hit) { out._apMiss = true; return; }
+        out.appleUrl = hit.appleUrl;
+        if (hit.artwork) out.artwork = hit.artwork;
       }));
     }
     if (needYt) {
@@ -752,6 +757,7 @@ function stripLinkMeta(obj) {
   const clean = {};
   if (obj.spotifyTrackId) clean.spotifyTrackId = obj.spotifyTrackId;
   if (obj.appleUrl) clean.appleUrl = obj.appleUrl;
+  if (obj.artwork) clean.artwork = obj.artwork;
   if (obj.youtubeId) clean.youtubeId = obj.youtubeId;
   if (obj.ytMusicId) clean.ytMusicId = obj.ytMusicId;
   return clean;
@@ -899,7 +905,7 @@ const server = http.createServer(async (req, res) => {
       const title = cleanText(body?.title, 120);
       const artist = cleanText(body?.artist, 120);
       const r = body?.reading;
-      if (r?.deSchema !== 3) return sendJson(res, 400, { error: 'outdated' }, cors);
+      if (r?.deSchema !== 4) return sendJson(res, 400, { error: 'outdated' }, cors);
       const key = ENGINE.songKey(title, artist);
       if (!title || !artist || !r || typeof r !== 'object' || !r.dimensions || key.startsWith('|') || key.endsWith('|')) {
         return sendJson(res, 400, { error: 'invalid' }, cors);
@@ -920,8 +926,19 @@ const server = http.createServer(async (req, res) => {
         sadistic: Boolean(r.flags.sadistic),
         hype: Boolean(r.flags.hype)
       } : {};
-      const darkEnergy = ENGINE.normalizeDarkEnergy(r.darkEnergy, title);
-      const calibrated = ENGINE.calibrateScore({ rawScore, ...dims, flags, darkEnergy });
+      // A submitted breakdown is not a source sheet. Recheck positive
+      // claims against independently retrieved lyrics before sharing them.
+      let darkEnergy = ENGINE.normalizeDarkEnergy(r.darkEnergy, title);
+      if (darkEnergy?.detected) {
+        const sheet = await ENGINE.findLyrics(ENGINE.songName(title), artist, 9000).catch(() => null);
+        if (!sheet?.text) return sendJson(res, 400, { error: 'unverified' }, cors);
+        darkEnergy = ENGINE.verifyAndMergeDarkEnergy(r.darkEnergy, sheet.text, title);
+      }
+      if (ENGINE.rejectedAlignment(r, darkEnergy)) return sendJson(res, 400, { error: 'unverified' }, cors);
+      // Calibrate the original rating exactly once, never the displayed result again.
+      const modelScore = range(r.modelScore, 1, 100) ?? rawScore;
+      const calibrated = !darkEnergy?.detected && SERVER_SCORES[key] != null ? SERVER_SCORES[key]
+        : ENGINE.calibrateScore({ rawScore: modelScore, ...dims, flags, darkEnergy });
       const cleanReading = ENGINE.completeReading({
         auraScore: calibrated,
         dimensions: dims,
